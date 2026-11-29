@@ -1,0 +1,65 @@
+# Piano d'azione – Prototipo del brodo primordiale
+
+Ultimo aggiornamento: 28/11/2026
+
+Gli step per costruire il prototipo descritto nel [documento tecnico](brodo-primordiale-documento-tecnico.md), nell'ordine in cui farli. Ogni step finisce con qualcosa di verificabile. Il contesto generale è nel [documento di game design](game-design-document.md).
+
+## Come riprendere
+
+1. Leggere la tabella degli step qui sotto: lo stato dice dove siamo.
+2. Leggere "Prossime azioni" e "Note aperte" in fondo.
+3. Le decisioni prese sono già scritte nei documenti a cui si riferiscono; il registro delle decisioni qui sotto dice solo quando e dove.
+
+## Step
+
+| #   | Step                                                                                                                                                                                        | Fatto quando                                                             | Stato   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
+| 0   | **Fondamenta:** `createRng(seed)` in forge, struttura `src/sim/` (pura) + entità `soup` con `copy-on-dispatch` e orologio a tick fissi, velocità pausa/1×/4×/16×, test di determinismo      | I test passano e stesso seme dà stesso stato                             | Fatto   |
+| 1   | **Ambiente senza renderer:** griglia nascosta dei campi, fluido (smorzamento, diffusione, trasporto), temperatura dalle sorgenti, mattoni e lipidi; agenti mossi dalla corrente interpolata | Test su conservazione della massa, determinismo e diffusione plausibile  | Da fare |
+| 2   | **Prima vista e pennello:** campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni                                                                            | Si vede l'acqua muoversi col dito e si sa quanto costa un tick           | Da fare |
+| 3   | **Replicatori:** genoma, tratti, indice spaziale, raccolta, ciclo termico, copia, mutazione, decadimento, riciclo                                                                           | Un test per ogni regola; a schermo la popolazione cresce e si stabilizza | Da fare |
+| 4   | **Lotti e metriche:** script da riga di comando, i 3 giocatori simulati, metriche (popolazione, tratti medi, Shannon, fissazioni neutrali, catastrofe da errore)                            | Primo verdetto sui criteri 2, 3 e 4 con soli replicatori liberi          | Da fare |
+| 5   | **Taratura** dei parametri sulla base dei lotti                                                                                                                                             | Selezione e deriva visibili in modo affidabile                           | Da fare |
+| 6   | **Protocellule:** incapsulamento, vantaggi e svantaggi, divisione                                                                                                                           | Criterio 1: nascono da sole in una buona quota dei lotti                 | Da fare |
+| 7   | **Livello di gioco:** riserva di forza, registrazione e riproduzione degli input (e forse il riavvolgimento)                                                                                | Una partita registrata si rigioca identica                               | Da fare |
+| 8   | **Osservatorio e playtest:** grafici di popolazione e tratti, prove con tester                                                                                                              | Criterio 5: si capisce perché la popolazione cambia                      | Da fare |
+
+Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia per capire se le correnti danno soddisfazione al tocco. I lotti (step 4) vengono prima delle protocellule perché il ciclo termico obbligatorio potrebbe far morire tutto senza giocatore, ed è meglio scoprirlo subito.
+
+## Step 0 – cosa c'è
+
+- **Forge**, pubblicato:
+  - `createRng(seed)` in `@inglorious/utils` 5.5.0 (`math/rng.js`).
+  - `@inglorious/store` 12.9.5: in `devMode` il congelamento dello stato non salta più in errore sugli array tipizzati.
+  - `@inglorious/engine` 24.3.0: `@inglorious/store` è una dipendenza peer (come per web), e i template `js`/`ijs` di create-game lo elencano.
+- **Four Fs:**
+  - `src/sim/parameters.js` e `src/sim/soup.js`: stato della simulazione, `createSoup`, `stepSoup`, `runSoup`, e al confine `agentPosition` e `tankSize`, che restituiscono vettori `v()`. Per ora gli agenti hanno solo moto browniano con pareti riflettenti: un segnaposto per verificare determinismo e disegno, che diventerà il moto dei replicatori.
+  - `src/game.ijs`: tipo `Soup` (orologio a tick fissi, velocità, disegno), `Hud`, comandi (Spazio pausa, freccia destra più veloce, freccia sinistra più lento). Il gioco demo delle monete è stato rimosso.
+  - `test/soup.test.js` (determinismo, ripresa da una copia, pareti) e `test/game.test.js` (ritmo dei tick, velocità, pausa).
+  - `scripts/simulate.js` (`pnpm simulate [tick] [seme]`): simulazione senza renderer, misura la velocità.
+  - `@inglorious/store` è elencato tra le dipendenze, così il gioco e l'engine usano la stessa copia (verificato con `pnpm why`) e si possono importare `fsm` e `scenes`.
+
+## Prossime azioni
+
+1. Partire con lo step 1.
+
+## Registro delle decisioni
+
+| Data       | Decisione                                                                                                                                                             | Dove è scritta                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 28/11/2026 | Mattoni e lipidi come concentrazioni, mostrati a schermo come puntini campionati                                                                                      | Documento tecnico, Entità e Questioni aperte |
+| 28/11/2026 | Spazio continuo per gli agenti, campi su una griglia nascosta letta per interpolazione; indice spaziale per il vicinato                                               | Documento tecnico, Ambiente                  |
+| 28/11/2026 | Tutta la simulazione in un'unica entità `soup` con array tipizzati, nucleo puro in `src/sim/`, store con `copy-on-dispatch`                                           | Documento tecnico, Architettura              |
+| 28/11/2026 | Casualità con `createRng(seed)` di forge, stato del generatore dentro lo stato della simulazione                                                                      | Documento tecnico, Architettura              |
+| 28/11/2026 | Orologio a tick fissi nel tipo `Soup` invece del sistema `ticks` dell'engine                                                                                          | Documento tecnico, Architettura              |
+| 28/11/2026 | Lotti automatici prima delle protocellule                                                                                                                             | Questo documento, Step                       |
+| 28/11/2026 | _Four Fs_ resta nome in codice; titolo definitivo da scegliere                                                                                                        | Documento di game design, Visione            |
+| 28/11/2026 | File di documentazione con nomi in kebab-case                                                                                                                         | Questo documento                             |
+| 28/11/2026 | `v()` e IngloriousScript ovunque tranne nel nucleo `src/sim/`, che resta ad array tipizzati (13 volte più veloce, misurato); coordinate `v(x, 0, z)` come nell'engine | Documento tecnico, Architettura              |
+| 28/11/2026 | `@inglorious/store` sempre elencato esplicitamente accanto all'engine; in forge diventa dipendenza peer di engine e ssx                                               | Questo documento, Step 0                     |
+
+## Note aperte
+
+- **Sistema `ticks` di forge:** azzera il tempo avanzato a ogni scatto invece di riportarlo al frame dopo, quindi il ritmo reale dipende dal frame rate (con `dt = 0,016`, come nei test, 30 tick al secondo diventano circa 21). Possibile miglioramento in forge.
+- **`devMode`:** ora si può accendere (store 12.9.5), ma resta spento per default: i Redux DevTools potrebbero rallentare serializzando i campi a ogni evento. Da provare quando i campi esistono.
+- **Titolo:** da scegliere (candidati nel documento di game design).

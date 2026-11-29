@@ -1,0 +1,205 @@
+# Brodo primordiale – Documento tecnico del prototipo
+
+Nov 28, 2026 · @Matteo Antony Mistretta
+
+Modello astratto della prima fase del gioco: nessuna variabile chiamata "evoluzione", solo regole locali da cui mutazione, selezione e deriva devono emergere.
+
+## Obiettivo e criteri di successo
+
+Il prototipo non deve simulare correttamente l'origine della vita: deve dimostrare che regole semplici producono dinamiche evolutive interessanti, e che le correnti del giocatore contano.
+
+Il prototipo è riuscito se:
+
+1. **Emergenza:** in una parte significativa delle simulazioni automatiche nascono protocellule, senza regole scritte apposta per farle nascere.
+2. **Selezione visibile:** i tratti medi della popolazione cambiano in modo diverso a seconda dell'ambiente.
+3. **Deriva visibile:** in popolazioni piccole alcune varianti neutrali diventano dominanti per caso.
+4. **Agency:** un giocatore che usa bene le correnti ottiene risultati misurabilmente diversi da uno che non fa nulla.
+5. **Leggibilità:** un tester capisce perché la popolazione cambia senza che il gioco glielo spieghi.
+
+## Modello del tempo
+
+Nella fase molecolare non c'è un individuo da pilotare, quindi il tempo scorre in modo continuo, a tick fissi.
+
+- **Tick di simulazione:** passo fisso (30 al secondo a velocità normale), indipendente dal frame rate. Ogni tick aggiorna fluido, risorse e replicatori. Nessun calcolo usa il tempo trascorso tra un frame e l'altro: la simulazione conta i tick, così il risultato non dipende dal dispositivo.
+- **Velocità regolabile:** pausa, 1×, 4×, 16×. La velocità moltiplica solo il ritmo dell'orologio che fa scattare i tick, non la durata di un tick. In modalità senza renderer la simulazione gira alla massima velocità possibile.
+- **Generazioni sovrapposte:** non c'è un "passo generazionale" globale. Ogni replicatore si copia quando le condizioni lo permettono, quindi generazioni diverse convivono.
+- **Determinismo:** ogni simulazione parte da un seme casuale. Stesso seme e stessi input del giocatore danno lo stesso risultato: serve per i test e per il riavvolgimento.
+
+Nelle fasi successive, con un individuo controllato, il tempo della popolazione si ferma durante la sua vita (vedi [documento di game design](game-design-document.md)). Gli step di sviluppo del prototipo sono nel [piano d'azione](piano-d-azione.md).
+
+## Entità
+
+Il mondo è una vasca 2D continua con sei tipi di entità; solo replicatori e protocellule hanno un genoma.
+
+| Entità              | Rappresentazione                                                                 | Ruolo                                                   |
+| ------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Mattone (monomero)  | Concentrazione su griglia nascosta; a schermo puntini campionati                 | Risorsa consumata per copiarsi; 4 tipi, uno per simbolo |
+| Lipide              | Concentrazione su griglia nascosta                                               | Materiale per le membrane                               |
+| Replicatore         | Agente con posizione continua e genoma                                           | Si copia usando i mattoni vicini                        |
+| Protocellula        | Agente con posizione continua, membrana, replicatori interni e scorta di mattoni | Si divide quando cresce; viene selezionata come gruppo  |
+| Sorgente calda      | Punto fisso                                                                      | Produce mattoni e calore                                |
+| Superficie minerale | Zona fissa (forma libera)                                                        | Velocizza l'assemblaggio delle copie                    |
+
+## Genoma e proprietà
+
+Il genoma è una stringa di simboli; i tratti si calcolano dalla stringa, e ogni vantaggio ha un costo, così nessuna strategia vince sempre.
+
+**Struttura.** Una sequenza di 32 simboli su un alfabeto di 4 (A, B, C, D), divisa in regioni:
+
+| Regione | Lunghezza | Tratto                                | Come si calcola                  |
+| ------- | --------- | ------------------------------------- | -------------------------------- |
+| R       | 6         | Velocità di copia                     | Quota di simboli A nella regione |
+| F       | 6         | Fedeltà di copia                      | Quota di simboli B               |
+| S       | 6         | Stabilità (resistenza al decadimento) | Quota di simboli C               |
+| M       | 6         | Affinità per i lipidi                 | Quota di simboli D               |
+| N       | 8         | Nessuno (regione neutrale)            | Non influisce su nulla           |
+
+Ogni tratto vale da 0 a 1. La regione N serve a misurare la deriva: le mutazioni lì non hanno effetto, quindi ciò che vi si diffonde lo fa per puro caso.
+
+**Compromessi:**
+
+- **Composizione e risorse:** per copiarsi un replicatore consuma un mattone per ogni simbolo, dello stesso tipo. Un genoma ricco di A richiede tanti mattoni A: se nella zona scarseggiano, la velocità non serve. La composizione del genoma si adatta così alle risorse locali.
+- **Velocità contro fedeltà:** copiare in fretta aumenta il tasso di errore. Errore per simbolo = errore base × (1 + velocità) × (1 − fedeltà × 0,9).
+- **Stabilità contro tempo:** un replicatore stabile decade più lentamente, ma la copia richiede più tick.
+- **Soglia di errore:** se l'errore totale per copia diventa troppo alto, le copie degenerano e la linea collassa. È un fenomeno reale (la "catastrofe da errore" di Eigen) e deve emergere da solo, non essere programmato.
+
+## Regole
+
+Poche regole locali, applicate a ogni replicatore a ogni tick; tutto il resto deve emergere.
+
+### Replicazione
+
+1. **Raccolta:** il replicatore assorbe dall'intorno (raggio r) i mattoni che gli servono, uno per simbolo del genoma, fino ad averne la scorta completa.
+2. **Ciclo termico:** la copia parte solo dopo che il replicatore è passato da una zona calda (separazione dei filamenti) e poi da una fredda (assemblaggio). Sono le correnti a portarlo da una zona all'altra.
+3. **Copia:** dura un certo numero di tick: base × (1 + stabilità) / (0,5 + velocità). Su una superficie minerale la durata si dimezza.
+4. **Nascita:** la copia compare accanto al genitore, a una distanza casuale entro un piccolo raggio. Se entro il raggio di affollamento ci sono già troppi replicatori (densità massima), la copia fallisce e i mattoni tornano nell'ambiente.
+
+### Mutazione
+
+Durante la copia ogni simbolo ha una probabilità di errore (vedi Genoma e proprietà) e viene sostituito da un altro simbolo a caso. Nessun'altra fonte di variazione.
+
+### Decadimento
+
+A ogni tick un replicatore si degrada con probabilità = base × (1 − 0,8 × stabilità) × (1 + calore locale). Quando si degrada, i suoi simboli tornano nell'ambiente come mattoni: le risorse si riciclano.
+
+### Nascita delle protocellule
+
+- **Incapsulamento:** se un replicatore si trova dove la concentrazione di lipidi supera una soglia, a ogni tick ha probabilità = k × affinità × (lipidi − soglia) di finire dentro una membrana. La membrana consuma i lipidi locali.
+- **Vantaggi:** dentro la membrana il decadimento si dimezza e i mattoni raccolti non si disperdono. I replicatori interni non competono con quelli esterni.
+- **Svantaggi:** la membrana lascia entrare i mattoni più lentamente.
+- **Divisione:** quando i replicatori interni superano un numero N, la protocellula si divide in due e i replicatori si distribuiscono a caso. È una seconda fonte di deriva, a livello di gruppo.
+
+Nessuna regola premia direttamente le protocellule: se si diffondono, è perché i loro replicatori sopravvivono e si copiano meglio.
+
+## Ambiente
+
+Lo spazio è continuo: gli agenti hanno posizioni in virgola mobile e si muovono liberamente. I campi (corrente, temperatura, concentrazioni) sono continui anch'essi, ma per calcolarli vanno discretizzati: vivono su una griglia nascosta (per esempio 128 × 128) e si leggono per interpolazione nel punto esatto in cui si trova un agente. A schermo non si vedono celle, ma un liquido sfumato.
+
+Perché non tutto a particelle: un fluido a particelle (SPH) costa molto di più e non serve agli obiettivi del prototipo. Campi su griglia e agenti continui sono l'approccio classico ("Stable Fluids" di Jos Stam).
+
+- **Fluido:** campo di velocità. La corrente di fondo è debole; si smorza nel tempo, si diffonde e si trasporta da sola. Non serve una vera fluidodinamica: basta un campo che si muove in modo plausibile.
+- **Movimento degli agenti:** a ogni tick un replicatore si sposta secondo la corrente nel suo punto (interpolata) più un piccolo moto casuale (diffusione browniana). Le protocellule, più grandi, risentono meno del moto casuale. Le pareti della vasca riflettono gli agenti.
+- **Vicinato:** per trovare gli agenti e le risorse entro un raggio (raccolta, affollamento, incapsulamento) si usa un indice spaziale a secchi, ricostruito a ogni tick. È un dettaglio di calcolo, non una griglia di gioco.
+- **Temperatura:** campo generato dalle sorgenti calde, che si diffonde e si raffredda con la distanza. Le correnti trasportano anche il calore.
+- **Mattoni e lipidi:** concentrazioni per cella e per tipo. Le sorgenti producono mattoni a ritmo costante, con proporzioni diverse tra una sorgente e l'altra; i lipidi si formano lentamente in alcune zone. Anche loro sono trasportati dalle correnti e si diffondono.
+- **Superfici minerali:** zone fisse che accelerano la copia; non si muovono e non si consumano.
+
+Le risorse sono limitate: è la scarsità a creare competizione, senza bisogno di regole di combattimento.
+
+## Interazione del giocatore
+
+Nel prototipo il giocatore ha un solo strumento, la corrente; i replicatori non si toccano mai direttamente.
+
+- **Pennello di corrente:** trascinando il dito o il mouse si aggiunge velocità al campo del fluido lungo il tratto, con un raggio e un'intensità fissi. L'effetto si smorza in pochi secondi.
+- **Limite d'uso:** una riserva di "forza" che si consuma trascinando e si ricarica col tempo. Impedisce di tenere il fluido sempre in movimento e rende le scelte importanti.
+- **Registrazione degli input:** ogni tratto viene salvato con il tick in cui è avvenuto. Con il seme casuale, basta per rigiocare una partita identica.
+
+Da provare dopo: un secondo strumento per scaldare o raffreddare una zona.
+
+## Simulazioni automatiche e metriche
+
+La simulazione deve girare migliaia di volte senza renderer e senza persone, per verificare che i risultati non dipendano da una singola partita fortunata.
+
+**Giocatori simulati.** Ogni lotto di simulazioni si ripete con tre strategie, per misurare l'agency:
+
+1. **Nessuno:** nessuna corrente aggiunta.
+2. **Casuale:** tratti di corrente casuali, con la stessa frequenza di un giocatore reale.
+3. **Guidato:** una regola semplice, per esempio correnti che fanno girare l'acqua tra la sorgente calda e una zona fredda.
+
+Se "guidato" non dà risultati diversi da "nessuno", le correnti non contano e il design va rivisto.
+
+**Metriche per ogni simulazione:**
+
+| Metrica                                  | Cosa dice                                                    |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| Tick della prima protocellula (o mai)    | Se e quanto facilmente emerge il salto principale            |
+| Popolazione nel tempo                    | Crescita, crolli, estinzioni                                 |
+| Valori medi dei tratti nel tempo         | Selezione: quali tratti vengono favoriti e dove              |
+| Diversità dei genomi (indice di Shannon) | Quanta variazione resta disponibile                          |
+| Fissazioni nella regione neutrale        | Quanto pesa la deriva, soprattutto nelle popolazioni piccole |
+| Linee collassate per eccesso di errori   | Se la soglia di errore emerge davvero                        |
+| Esito finale                             | Estinzione, solo replicatori liberi, protocellule stabili    |
+
+**Esperimenti da fare:** variare dimensione della vasca e numero di sorgenti, per vedere come cambia la deriva con popolazioni da poche decine a migliaia di individui.
+
+## Architettura sull'Inglorious Engine
+
+La simulazione è una funzione deterministica dallo stato e dagli input allo stato successivo; il renderer legge lo stato e non lo modifica mai.
+
+| Livello                | Responsabilità                                                | Gira senza renderer |
+| ---------------------- | ------------------------------------------------------------- | ------------------- |
+| Simulazione biologica  | Genomi, raccolta, copia, mutazione, decadimento, protocellule | Sì                  |
+| Simulazione ambientale | Fluido, temperatura, mattoni, lipidi                          | Sì                  |
+| Livello di gioco       | Pennello di corrente, riserva di forza, velocità del tempo    | Sì (input simulati) |
+| Presentazione          | Rendering 2D, interfaccia, osservatorio                       | No                  |
+
+**Come è fatta (decisa il 28/11/2026):**
+
+- **Nucleo puro in `src/sim/`:** JavaScript semplice, senza dipendenze dall'engine. `createSoup({ seed, parameters })` crea lo stato, `stepSoup(soup, input)` lo fa avanzare di un tick. Per velocità `stepSoup` modifica lo stato che riceve: nel gioco lo store gliene passa già una copia, e una simulazione in lotti possiede il suo.
+- **Una sola entità `soup`** contiene tutta la simulazione: campi e agenti in array tipizzati (un array per proprietà, non un oggetto per agente) e stato del generatore casuale. Il tipo `Soup` crea lo stato nell'handler `create`, lo fa avanzare in `update` e lo disegna in `render`. Gli individui diventeranno entità vere solo nelle fasi con controllo diretto.
+- **Store con `updateStrategy: "copy-on-dispatch"`:** niente proxy; l'entità viene copiata una volta per evento e gli array tipizzati si copiano in blocco con `structuredClone`.
+- **Vettori `v()` e IngloriousScript solo fuori dal nucleo:** nei cicli su migliaia di agenti un `v()` per agente costa circa 13 volte un array tipizzato per proprietà (misurato con 5.000 agenti: 6,9 ms contro 0,5 ms per tick, e 0,9 ms contro 0,02 ms per copiare lo stato), perché ogni operazione alloca un vettore nuovo. A 16× non starebbe nei tempi, e i lotti durerebbero dieci volte tanto. Quindi `src/sim/` resta JavaScript semplice (e lo script dei lotti non ha bisogno di Babel), mentre il gioco (`src/game.ijs`), il pennello, sorgenti, interfaccia e, più avanti, gli individui controllati usano `v()` e IngloriousScript. Al confine, `agentPosition(soup, i)` e `tankSize(soup)` restituiscono vettori dell'engine.
+- **Coordinate come nell'engine:** la vasca è un piano visto dall'alto, `width` lungo x e `depth` lungo z, quindi una posizione è `v(x, 0, z)`. Gli agenti hanno gli array `x` e `z`.
+- **Orologio proprio, non il sistema `ticks`:** `ticks` azzera il tempo avanzato a ogni scatto, quindi il ritmo reale dipende dal frame rate (a 62,5 fps esatti, come nei test, scatta ogni 3 frame invece che ogni 2). `Soup` tiene un accumulatore che riporta l'avanzo al frame dopo, con un tetto di tick per frame.
+
+**Lezioni dall'esempio `life` di forge:**
+
+- Va bene: `copy-on-dispatch` per molte entità aggiornate a ogni turno; le regole globali come system o handler unico, non come comportamenti per individuo.
+- Da evitare qui: lo stato tenuto fuori dallo store (la griglia di Volpi e conigli vive in una closure mutabile), che rompe determinismo e riavvolgimento; un'entità per individuo con `add`/`remove` a ogni nascita e morte, che con migliaia di replicatori diventa migliaia di eventi per secondo.
+
+**Punti di attenzione:**
+
+- **Prestazioni:** campi e agenti stanno in array tipizzati. Va misurato presto quanto costa la copia per tick con i campi completi e qualche migliaio di agenti (`pnpm simulate`).
+- **Casualità deterministica:** `createRng(seed)` di `@inglorious/utils/math/rng.js` (sfc32). Il suo stato, quattro numeri, sta in `soup.rng`: a ogni tick si ricrea il generatore da lì e si salva lo stato alla fine. Niente chiamate a `Math.random` o a `random()` dentro la simulazione.
+- **Riavvolgimento:** con seme, input registrati e stato copiabile, tornare indietro e rigiocare una storia diversa diventa possibile. Può diventare una funzione di gioco.
+- **Esecuzione in lotti:** uno script da riga di comando lancia N simulazioni con semi diversi e scrive le metriche in un file per l'analisi. Per ora `scripts/simulate.js` misura solo la velocità.
+- **`devMode`:** in modalità sviluppo lo store congela lo stato, e congelare un array tipizzato non vuoto dava errore. Il problema è corretto in `@inglorious/store` 12.9.5. `devMode` resta comunque spento per default, perché i Redux DevTools serializzerebbero array enormi a ogni evento.
+
+## Parametri iniziali e questioni aperte
+
+I valori sotto sono punti di partenza da tarare con le simulazioni automatiche, non decisioni.
+
+| Parametro                                     | Valore iniziale                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| Vasca                                         | 800 (x) × 600 (z) unità, spazio continuo                         |
+| Griglia nascosta dei campi                    | 128 × 128 (da tarare)                                            |
+| Tick al secondo (1×)                          | 30                                                               |
+| Lunghezza del genoma                          | 32 simboli, alfabeto di 4                                        |
+| Replicatori iniziali                          | 50, con genomi casuali, vicino a una sorgente                    |
+| Sorgenti calde                                | 2, con proporzioni di mattoni diverse                            |
+| Errore base per simbolo                       | 0,01                                                             |
+| Durata base della copia                       | 60 tick                                                          |
+| Decadimento base                              | 0,001 per tick                                                   |
+| Densità massima                               | 4 replicatori entro il raggio di affollamento (raggio da tarare) |
+| Soglia lipidi per l'incapsulamento            | Da tarare                                                        |
+| Replicatori per dividere una protocellula (N) | 8                                                                |
+| Durata di una simulazione automatica          | 100.000 tick                                                     |
+
+**Questioni aperte:**
+
+- [ ] I replicatori iniziali compaiono già formati o devono assemblarsi dai mattoni? Per il prototipo: già formati.
+- [ ] Il ciclo termico obbligatorio rende la replicazione troppo difficile senza giocatore? Lo diranno le simulazioni con strategia "nessuno".
+- [x] Rappresentare i mattoni come particelle o come concentrazioni? **Concentrazioni** nella simulazione, mostrate a schermo come puntini campionati: la velocità dell'una e la leggibilità dell'altra.
+- [x] Griglia o spazio continuo? **Spazio continuo** per gli agenti, campi su griglia nascosta (vedi Ambiente).
+- [ ] Cosa mostra l'osservatorio nel prototipo: almeno popolazione nel tempo e distribuzione dei tratti.
+- [ ] Quando la fase molecolare è "finita": prima protocellula stabile, o prima protocellula capace di muoversi?

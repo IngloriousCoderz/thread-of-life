@@ -93,15 +93,18 @@ Nessuna regola premia direttamente le protocellule: se si diffondono, è perché
 
 ## Ambiente
 
-Lo spazio è continuo: gli agenti hanno posizioni in virgola mobile e si muovono liberamente. I campi (corrente, temperatura, concentrazioni) sono continui anch'essi, ma per calcolarli vanno discretizzati: vivono su una griglia nascosta (per esempio 128 × 128) e si leggono per interpolazione nel punto esatto in cui si trova un agente. A schermo non si vedono celle, ma un liquido sfumato.
+Lo spazio è continuo: gli agenti hanno posizioni in virgola mobile e si muovono liberamente. I campi (corrente, temperatura, concentrazioni) sono continui anch'essi, ma per calcolarli vanno discretizzati: vivono su una griglia nascosta di celle quadrate (64 × 48, celle da 12,5 unità) e si leggono per interpolazione nel punto esatto in cui si trova un agente. A schermo non si vedono celle, ma un liquido sfumato.
 
 Perché non tutto a particelle: un fluido a particelle (SPH) costa molto di più e non serve agli obiettivi del prototipo. Campi su griglia e agenti continui sono l'approccio classico ("Stable Fluids" di Jos Stam).
 
-- **Fluido:** campo di velocità. La corrente di fondo è debole; si smorza nel tempo, si diffonde e si trasporta da sola. Non serve una vera fluidodinamica: basta un campo che si muove in modo plausibile.
+- **Fluido:** campo di velocità. A ogni tick: spinta verso la corrente di fondo, viscosità, trasporto di sé stesso (semi-lagrangiano), proiezione che toglie la parte che comprimerebbe l'acqua (20 iterazioni di Gauss-Seidel rosso-nero, in ordine fisso perché resti deterministico), smorzamento e tetto di velocità (mezza cella per tick). Le pareti non lasciano passare acqua. Non è una vera fluidodinamica, ma una spinta diventa davvero un vortice e si spegne in pochi secondi.
+- **Corrente di fondo:** debole (0,3 unità per tick) e stabile, fatta di qualche grande vortice che dipende dal seme. Viene da una funzione di corrente nulla sulle pareti, quindi non le attraversa e non accumula acqua. La corrente vi tende con lo stesso ritmo con cui si smorza, così senza disturbi si assesta proprio lì.
 - **Movimento degli agenti:** a ogni tick un replicatore si sposta secondo la corrente nel suo punto (interpolata) più un piccolo moto casuale (diffusione browniana). Le protocellule, più grandi, risentono meno del moto casuale. Le pareti della vasca riflettono gli agenti.
 - **Vicinato:** per trovare gli agenti e le risorse entro un raggio (raccolta, affollamento, incapsulamento) si usa un indice spaziale a secchi, ricostruito a ogni tick. È un dettaglio di calcolo, non una griglia di gioco.
-- **Temperatura:** campo generato dalle sorgenti calde, che si diffonde e si raffredda con la distanza. Le correnti trasportano anche il calore.
-- **Mattoni e lipidi:** concentrazioni per cella e per tipo. Le sorgenti producono mattoni a ritmo costante, con proporzioni diverse tra una sorgente e l'altra; i lipidi si formano lentamente in alcune zone. Anche loro sono trasportati dalle correnti e si diffondono.
+- **Temperatura:** le sorgenti calde scaldano le celle vicine (più al centro), il calore si diffonde, viene trasportato dalla corrente e si disperde verso la temperatura ambiente. Scala indicativa: 0 ambiente, circa 1 al centro di una sorgente.
+- **Mattoni e lipidi:** quantità per cella e per tipo. Le sorgenti rilasciano mattoni a ritmo costante, con proporzioni diverse tra una sorgente e l'altra; i lipidi si formano lentamente nelle zone lipidiche. Anche loro sono trasportati dalla corrente e si diffondono.
+- **Degradazione:** mattoni e lipidi si degradano lentamente (idrolisi). Senza replicatori a consumarli, la quantità totale si assesta dove rilascio e degradazione si bilanciano, invece di crescere per sempre.
+- **Conservazione:** il trasporto di calore, mattoni e lipidi è a volumi finiti: ciò che esce da una cella entra esattamente nella vicina e nulla attraversa le pareti, quindi le quantità cambiano solo per rilascio, consumo e degradazione. Una cella non cede mai più di quanto ha, quindi nessuna concentrazione diventa negativa. È importante perché la scarsità è il motore della competizione.
 - **Superfici minerali:** zone fisse che accelerano la copia; non si muovono e non si consumano.
 
 Le risorse sono limitate: è la scarsità a creare competizione, senza bisogno di regole di combattimento.
@@ -169,7 +172,8 @@ La simulazione è una funzione deterministica dallo stato e dagli input allo sta
 
 **Punti di attenzione:**
 
-- **Prestazioni:** campi e agenti stanno in array tipizzati. Va misurato presto quanto costa la copia per tick con i campi completi e qualche migliaio di agenti (`pnpm simulate`).
+- **Prestazioni:** campi e agenti stanno in array tipizzati. Con l'ambiente completo e 50 agenti un tick costa circa 0,4 ms su un portatile (circa 2.600 tick al secondo senza renderer): a 16× servono 480 tick al secondo, quindi c'è margine. Con la griglia a 128 colonne un tick costerebbe 1,5 ms. Il costo maggiore è la proiezione. Da rimisurare con migliaia di replicatori (`pnpm simulate`).
+- **IngloriousScript solo nei file `.ijs`:** il filtro del plugin Babel nel `vite.config.js` del template trasformava anche i `.js`. Nel nucleo ogni operazione su un elemento di array sarebbe diventata una chiamata con controlli di tipo, quindi il filtro ora prende solo `.ijs`.
 - **Casualità deterministica:** `createRng(seed)` di `@inglorious/utils/math/rng.js` (sfc32). Il suo stato, quattro numeri, sta in `soup.rng`: a ogni tick si ricrea il generatore da lì e si salva lo stato alla fine. Niente chiamate a `Math.random` o a `random()` dentro la simulazione.
 - **Riavvolgimento:** con seme, input registrati e stato copiabile, tornare indietro e rigiocare una storia diversa diventa possibile. Può diventare una funzione di gioco.
 - **Esecuzione in lotti:** uno script da riga di comando lancia N simulazioni con semi diversi e scrive le metriche in un file per l'analisi. Per ora `scripts/simulate.js` misura solo la velocità.
@@ -182,8 +186,16 @@ I valori sotto sono punti di partenza da tarare con le simulazioni automatiche, 
 | Parametro                                     | Valore iniziale                                                  |
 | --------------------------------------------- | ---------------------------------------------------------------- |
 | Vasca                                         | 800 (x) × 600 (z) unità, spazio continuo                         |
-| Griglia nascosta dei campi                    | 128 × 128 (da tarare)                                            |
+| Griglia nascosta dei campi                    | 64 × 48 celle da 12,5 unità                                      |
 | Tick al secondo (1×)                          | 30                                                               |
+| Corrente di fondo                             | 0,3 unità per tick, 3 vortici                                    |
+| Smorzamento della corrente                    | 1% per tick                                                      |
+| Viscosità                                     | 0,05                                                             |
+| Velocità massima della corrente               | 0,5 celle per tick                                               |
+| Sorgenti: calore, mattoni                     | 0,02 per tick; 2 mattoni per tick                                |
+| Raffreddamento                                | 1% per tick verso l'ambiente                                     |
+| Degradazione di mattoni e lipidi              | 0,05% per tick                                                   |
+| Zona lipidica                                 | 1, 0,5 lipidi per tick                                           |
 | Lunghezza del genoma                          | 32 simboli, alfabeto di 4                                        |
 | Replicatori iniziali                          | 50, con genomi casuali, vicino a una sorgente                    |
 | Sorgenti calde                                | 2, con proporzioni di mattoni diverse                            |

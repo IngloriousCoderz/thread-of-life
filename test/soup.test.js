@@ -2,10 +2,17 @@ import { describe, expect, test } from "vitest"
 
 import { agentPosition, createSoup, runSoup, tankSize } from "@/sim/soup.js"
 
-function snapshot({ tick, rng, agents }) {
+function snapshot({ tick, rng, agents, fields }) {
   return {
     tick,
     rng,
+    fields: [
+      fields.u,
+      fields.v,
+      fields.temperature,
+      ...fields.bricks,
+      fields.lipids,
+    ].map((field) => Array.from(field)),
     x: Array.from(agents.x.subarray(0, agents.count)),
     z: Array.from(agents.z.subarray(0, agents.count)),
   }
@@ -40,7 +47,7 @@ describe("soup", () => {
     const soup = runSoup(
       createSoup({
         seed: 3,
-        parameters: { width: 50, depth: 30, diffusion: 10 },
+        parameters: { width: 50, depth: 30, brownianStep: 10 },
       }),
       1000,
     )

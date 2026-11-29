@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     babel({
       include: "src/**",
-      filter: /\.(js|ijs)$/,
+      filter: /\.ijs$/,
       babelConfig: {
         presets: ["@inglorious/inglorious-script"],
       },

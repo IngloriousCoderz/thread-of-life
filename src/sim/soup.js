@@ -1,7 +1,11 @@
 import { createRng } from "@inglorious/utils/math/rng.js"
 import { v } from "@inglorious/utils/v.js"
 
+import { BRICK_TYPES, createEnvironment, feed, wear } from "./environment.js"
+import { stepCurrent } from "./fluid.js"
+import { createField, createGrid, sample } from "./grid.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
+import { measureFlow, transport } from "./transport.js"
 
 /**
  * The whole state of the soup, as plain numbers and typed arrays.
@@ -16,6 +20,16 @@ import { DEFAULT_PARAMETERS } from "./parameters.js"
 export function createSoup({ seed = 0, parameters = {} } = {}) {
   const params = { ...DEFAULT_PARAMETERS, ...parameters }
   const rng = createRng(seed)
+  const grid = createGrid(params)
+  const environment = createEnvironment(grid, params, rng)
+
+  const fields = {
+    u: Float64Array.from(environment.backgroundU),
+    v: Float64Array.from(environment.backgroundV),
+    temperature: createField(grid).fill(params.ambientTemperature),
+    bricks: Array.from({ length: BRICK_TYPES }, () => createField(grid)),
+    lipids: createField(grid),
+  }
 
   const agents = {
     count: 0,
@@ -29,7 +43,16 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
   }
   agents.count = params.initialAgents
 
-  return { seed, tick: 0, params, rng: rng.getState(), agents }
+  return {
+    seed,
+    tick: 0,
+    params,
+    grid,
+    environment,
+    fields,
+    rng: rng.getState(),
+    agents,
+  }
 }
 
 /**
@@ -42,6 +65,10 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
 export function stepSoup(soup) {
   const rng = createRng({ state: soup.rng })
 
+  stepCurrent(soup)
+  feed(soup)
+  carry(soup)
+  wear(soup)
   moveAgents(soup, rng)
 
   soup.rng = rng.getState()
@@ -65,17 +92,29 @@ export function runSoup(soup, ticks) {
   return soup
 }
 
-/** Brownian motion, bounced off the walls of the tank. */
-function moveAgents({ agents, params }, rng) {
-  const { width, depth, diffusion } = params
+/** The current carries heat, bricks and lipids, and each spreads at its own pace. */
+function carry({ fields, grid, params }) {
+  const { u, v, temperature, bricks, lipids } = fields
+  const flow = measureFlow(u, v, grid)
+  transport(temperature, flow, params.heatDiffusion)
+  for (const field of bricks) transport(field, flow, params.brickDiffusion)
+  transport(lipids, flow, params.lipidDiffusion)
+}
+
+/** Agents drift with the current where they are, plus Brownian motion, and bounce off the walls. */
+function moveAgents({ agents, fields, grid, params }, rng) {
+  const { width, depth, brownianStep } = params
+  const { u, v } = fields
 
   for (let index = 0; index < agents.count; index++) {
+    const x = agents.x[index]
+    const z = agents.z[index]
     agents.x[index] = reflect(
-      agents.x[index] + rng.randomBinomial() * diffusion,
+      x + sample(u, grid, x, z) + rng.randomBinomial() * brownianStep,
       width,
     )
     agents.z[index] = reflect(
-      agents.z[index] + rng.randomBinomial() * diffusion,
+      z + sample(v, grid, x, z) + rng.randomBinomial() * brownianStep,
       depth,
     )
   }

@@ -15,7 +15,7 @@ Gli step per costruire il prototipo descritto nel [documento tecnico](brodo-prim
 | #   | Step                                                                                                                                                                                        | Fatto quando                                                             | Stato   |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
 | 0   | **Fondamenta:** `createRng(seed)` in forge, struttura `src/sim/` (pura) + entità `soup` con `copy-on-dispatch` e orologio a tick fissi, velocità pausa/1×/4×/16×, test di determinismo      | I test passano e stesso seme dà stesso stato                             | Fatto   |
-| 1   | **Ambiente senza renderer:** griglia nascosta dei campi, fluido (smorzamento, diffusione, trasporto), temperatura dalle sorgenti, mattoni e lipidi; agenti mossi dalla corrente interpolata | Test su conservazione della massa, determinismo e diffusione plausibile  | Da fare |
+| 1   | **Ambiente senza renderer:** griglia nascosta dei campi, fluido (smorzamento, diffusione, trasporto), temperatura dalle sorgenti, mattoni e lipidi; agenti mossi dalla corrente interpolata | Test su conservazione della massa, determinismo e diffusione plausibile  | Fatto   |
 | 2   | **Prima vista e pennello:** campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni                                                                            | Si vede l'acqua muoversi col dito e si sa quanto costa un tick           | Da fare |
 | 3   | **Replicatori:** genoma, tratti, indice spaziale, raccolta, ciclo termico, copia, mutazione, decadimento, riciclo                                                                           | Un test per ogni regola; a schermo la popolazione cresce e si stabilizza | Da fare |
 | 4   | **Lotti e metriche:** script da riga di comando, i 3 giocatori simulati, metriche (popolazione, tratti medi, Shannon, fissazioni neutrali, catastrofe da errore)                            | Primo verdetto sui criteri 2, 3 e 4 con soli replicatori liberi          | Da fare |
@@ -39,9 +39,21 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
   - `scripts/simulate.js` (`pnpm simulate [tick] [seme]`): simulazione senza renderer, misura la velocità.
   - `@inglorious/store` è elencato tra le dipendenze, così il gioco e l'engine usano la stessa copia (verificato con `pnpm why`) e si possono importare `fsm` e `scenes`.
 
+## Step 1 – cosa c'è
+
+- `src/sim/grid.js`: griglia nascosta, lettura per interpolazione, celle coperte da un cerchio, array di appoggio riusati.
+- `src/sim/fluid.js`: corrente (`stepCurrent`) e spinta su un cerchio (`pushCurrent`, che il pennello userà allo step 2).
+- `src/sim/transport.js`: trasporto conservativo di calore, mattoni e lipidi.
+- `src/sim/environment.js`: sorgenti, zone lipidiche, superfici minerali (solo posizioni, servono allo step 3), corrente di fondo, raffreddamento e degradazione.
+- `src/sim/soup.js`: ordine di un tick (corrente, rilascio, trasporto, degradazione, agenti); gli agenti seguono la corrente interpolata più il moto browniano.
+- Test: griglia, trasporto (conservazione esatta, niente valori negativi anche con correnti veloci, trasporto a valle, diffusione), corrente (vortici, smorzamento, pareti, tetto di velocità, fondo diverso per seme), ambiente (calore, miscele di mattoni, equilibrio esatto tra rilascio e degradazione, lipidi, agenti trascinati).
+- **Forge, pubblicato (plugin 1.4.5):** corretto un falso errore del plugin IngloriousScript (`const f = x - Math.floor(x)` seguito da `1 - f` non compilava), con test e changeset.
+- **Forge, pubblicato (create-game 1.6.0):** IngloriousScript è il template di default e i giochi StackBlitz lo usano; i template `ijs`/`its` di create-game e gli esempi applicano IngloriousScript solo ai file `.ijs`/`.its`, come Four Fs.
+- A schermo gli agenti si muovono già con la corrente; i campi si vedranno allo step 2.
+
 ## Prossime azioni
 
-1. Partire con lo step 1.
+1. Partire con lo step 2: campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni nel browser.
 
 ## Registro delle decisioni
 
@@ -57,6 +69,10 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
 | 28/11/2026 | File di documentazione con nomi in kebab-case                                                                                                                         | Questo documento                             |
 | 28/11/2026 | `v()` e IngloriousScript ovunque tranne nel nucleo `src/sim/`, che resta ad array tipizzati (13 volte più veloce, misurato); coordinate `v(x, 0, z)` come nell'engine | Documento tecnico, Architettura              |
 | 28/11/2026 | `@inglorious/store` sempre elencato esplicitamente accanto all'engine; in forge diventa dipendenza peer di engine e ssx                                               | Questo documento, Step 0                     |
+| 28/11/2026 | Griglia dei campi a 64 colonne invece di 128 (quattro volte più veloce, risoluzione sufficiente)                                                                      | Documento tecnico, Ambiente e Parametri      |
+| 28/11/2026 | Trasporto a volumi finiti, che conserva esattamente le quantità; degradazione lenta di mattoni e lipidi                                                               | Documento tecnico, Ambiente                  |
+| 28/11/2026 | Corrente di fondo da una funzione di corrente nulla sulle pareti, diversa per seme                                                                                    | Documento tecnico, Ambiente                  |
+| 28/11/2026 | IngloriousScript applicato solo ai file `.ijs`, non ai `.js`                                                                                                          | Documento tecnico, Architettura              |
 
 ## Note aperte
 

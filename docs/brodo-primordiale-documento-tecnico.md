@@ -113,11 +113,22 @@ Le risorse sono limitate: è la scarsità a creare competizione, senza bisogno d
 
 Nel prototipo il giocatore ha un solo strumento, la corrente; i replicatori non si toccano mai direttamente.
 
-- **Pennello di corrente:** trascinando il dito o il mouse si aggiunge velocità al campo del fluido lungo il tratto, con un raggio e un'intensità fissi. L'effetto si smorza in pochi secondi.
+- **Pennello di corrente:** trascinando il dito o il mouse si aggiunge velocità al campo del fluido lungo il tratto, con un raggio (40 unità) e un'intensità (0,15 per unità trascinata) fissi. Un trascinamento veloce viene spezzato in tratti lunghi al massimo mezzo raggio, così la spinta è continua e il totale non dipende da quanto spesso il dispositivo segnala il puntatore. L'effetto si smorza in pochi secondi. A gioco in pausa il pennello si muove ma non spinge, per non liberare tutta la spinta accumulata alla ripresa.
+- **Input della simulazione:** i tratti sono l'unico input di `stepSoup(soup, { strokes })`. Arrivano tutti al primo tick dopo il frame in cui sono stati disegnati, anche a 16×. `runSoup(soup, tick, inputs)` accetta una mappa da numero di tick a input, che è già il formato per registrare e rigiocare una partita.
 - **Limite d'uso:** una riserva di "forza" che si consuma trascinando e si ricarica col tempo. Impedisce di tenere il fluido sempre in movimento e rende le scelte importanti.
 - **Registrazione degli input:** ogni tratto viene salvato con il tick in cui è avvenuto. Con il seme casuale, basta per rigiocare una partita identica.
 
 Da provare dopo: un secondo strumento per scaldare o raffreddare una zona.
+
+## Come si vede
+
+La presentazione legge lo stato e non lo modifica mai (`src/view/soup-view.js`). È JavaScript semplice come il nucleo, perché a ogni frame passa su tutte le celle e su tutti i puntini.
+
+- **Liquido:** ogni cella diventa un pixel di un'immagine 64 × 48: acqua blu scuro, scaldata verso l'arancio dal calore, velata di giallo dai lipidi, un po' illuminata dai mattoni. L'immagine viene disegnata allungata con lo smussamento attivo, così non si vedono celle ma un liquido sfumato.
+- **Mattoni come puntini:** 1.500 puntini colorati per tipo (azzurro, rosa, giallo, verde), che nascono con probabilità proporzionale alla concentrazione del loro tipo, vengono trasportati dalla corrente per 2-6 secondi e poi sfumano. Sono l'unico modo in cui si vede la corrente: mostrano le concentrazioni senza che la simulazione debba conoscere particelle.
+- **Luoghi:** sorgenti come punti caldi, superfici minerali come cerchi tratteggiati, il pennello come un anello che segue il puntatore.
+- **Agenti:** quadratini bianchi, segnaposto per i replicatori.
+- **Ciò che la vista ricorda** tra un frame e l'altro (puntini, immagine, concentrazione massima recente per scalare i colori) riguarda solo lo sguardo, quindi sta nel modulo della vista e non nello stato.
 
 ## Simulazioni automatiche e metriche
 
@@ -162,8 +173,9 @@ La simulazione è una funzione deterministica dallo stato e dagli input allo sta
 - **Una sola entità `soup`** contiene tutta la simulazione: campi e agenti in array tipizzati (un array per proprietà, non un oggetto per agente) e stato del generatore casuale. Il tipo `Soup` crea lo stato nell'handler `create`, lo fa avanzare in `update` e lo disegna in `render`. Gli individui diventeranno entità vere solo nelle fasi con controllo diretto.
 - **Store con `updateStrategy: "copy-on-dispatch"`:** niente proxy; l'entità viene copiata una volta per evento e gli array tipizzati si copiano in blocco con `structuredClone`.
 - **Vettori `v()` e IngloriousScript solo fuori dal nucleo:** nei cicli su migliaia di agenti un `v()` per agente costa circa 13 volte un array tipizzato per proprietà (misurato con 5.000 agenti: 6,9 ms contro 0,5 ms per tick, e 0,9 ms contro 0,02 ms per copiare lo stato), perché ogni operazione alloca un vettore nuovo. A 16× non starebbe nei tempi, e i lotti durerebbero dieci volte tanto. Quindi `src/sim/` resta JavaScript semplice (e lo script dei lotti non ha bisogno di Babel), mentre il gioco (`src/game.ijs`), il pennello, sorgenti, interfaccia e, più avanti, gli individui controllati usano `v()` e IngloriousScript. Al confine, `agentPosition(soup, i)` e `tankSize(soup)` restituiscono vettori dell'engine.
+- **Griglia dei campi da utils:** griglia, campi, lettura per interpolazione e celle coperte da un cerchio vengono da `@inglorious/utils/data-structures/field.js`; i tratti del pennello si ricavano con `split` di `math/segment.js`. In Four Fs resta solo `src/sim/scratch.js`, gli array di appoggio riusati.
 - **Coordinate come nell'engine:** la vasca è un piano visto dall'alto, `width` lungo x e `depth` lungo z, quindi una posizione è `v(x, 0, z)`. Gli agenti hanno gli array `x` e `z`.
-- **Orologio proprio, non il sistema `ticks`:** `ticks` azzera il tempo avanzato a ogni scatto, quindi il ritmo reale dipende dal frame rate (a 62,5 fps esatti, come nei test, scatta ogni 3 frame invece che ogni 2). `Soup` tiene un accumulatore che riporta l'avanzo al frame dopo, con un tetto di tick per frame.
+- **Orologio: il sistema `ticks` dell'engine.** Notifica `tick` 30 volte al secondo; ogni tick copre esattamente 1/30 di secondo, l'avanzo passa al frame dopo, un frame lungo fa più tick (al massimo 64). La velocità 1×/4×/16× è `game.timeScale`. Prima dello step 2 `ticks` buttava l'avanzo (30 tick al secondo diventavano circa 21 a 62,5 fps) e `Soup` aveva un orologio suo; ora `ticks` è corretto in forge. Il tipo `Soup` gestisce `tick`, e i tratti disegnati dall'ultimo tick vanno a quello successivo.
 
 **Lezioni dall'esempio `life` di forge:**
 
@@ -172,7 +184,7 @@ La simulazione è una funzione deterministica dallo stato e dagli input allo sta
 
 **Punti di attenzione:**
 
-- **Prestazioni:** campi e agenti stanno in array tipizzati. Con l'ambiente completo e 50 agenti un tick costa circa 0,4 ms su un portatile (circa 2.600 tick al secondo senza renderer): a 16× servono 480 tick al secondo, quindi c'è margine. Con la griglia a 128 colonne un tick costerebbe 1,5 ms. Il costo maggiore è la proiezione. Da rimisurare con migliaia di replicatori (`pnpm simulate`).
+- **Prestazioni:** campi e agenti stanno in array tipizzati. Con l'ambiente completo e 50 agenti un tick costa circa 0,4 ms in Node (circa 2.600 tick al secondo senza renderer). In Chrome (misurato allo step 2, senza schermo) un tick costa 0,6-1,1 ms e il disegno 0,5-0,8 ms per frame; anche a 16× il gioco resta a 60 fps: a 16× servono 480 tick al secondo, quindi c'è margine. Con la griglia a 128 colonne un tick costerebbe 1,5 ms. Il costo maggiore è la proiezione. Da rimisurare con migliaia di replicatori (`pnpm simulate`).
 - **IngloriousScript solo nei file `.ijs`:** il filtro del plugin Babel nel `vite.config.js` del template trasformava anche i `.js`. Nel nucleo ogni operazione su un elemento di array sarebbe diventata una chiamata con controlli di tipo, quindi il filtro ora prende solo `.ijs`.
 - **Casualità deterministica:** `createRng(seed)` di `@inglorious/utils/math/rng.js` (sfc32). Il suo stato, quattro numeri, sta in `soup.rng`: a ogni tick si ricrea il generatore da lì e si salva lo stato alla fine. Niente chiamate a `Math.random` o a `random()` dentro la simulazione.
 - **Riavvolgimento:** con seme, input registrati e stato copiabile, tornare indietro e rigiocare una storia diversa diventa possibile. Può diventare una funzione di gioco.

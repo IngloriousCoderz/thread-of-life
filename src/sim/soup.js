@@ -1,9 +1,13 @@
+import {
+  createField,
+  createGrid,
+  sample,
+} from "@inglorious/utils/data-structures/field.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 import { v } from "@inglorious/utils/v.js"
 
 import { BRICK_TYPES, createEnvironment, feed, wear } from "./environment.js"
-import { stepCurrent } from "./fluid.js"
-import { createField, createGrid, sample } from "./grid.js"
+import { pushCurrent, stepCurrent } from "./fluid.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
 import { measureFlow, transport } from "./transport.js"
 
@@ -20,7 +24,7 @@ import { measureFlow, transport } from "./transport.js"
 export function createSoup({ seed = 0, parameters = {} } = {}) {
   const params = { ...DEFAULT_PARAMETERS, ...parameters }
   const rng = createRng(seed)
-  const grid = createGrid(params)
+  const grid = createGrid(params.width, params.depth, params.gridColumns)
   const environment = createEnvironment(grid, params, rng)
 
   const fields = {
@@ -55,16 +59,23 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
   }
 }
 
+const NO_INPUT = { strokes: [] }
+
 /**
  * Moves the soup on by one tick.
  *
  * It changes the soup it is given, for speed: in the game the store has already
  * handed it a copy, and a batch run owns its soup. The result depends only on the
  * soup and the input.
+ *
+ * @param {Object} soup
+ * @param {{ strokes: { x: number, z: number, dx: number, dz: number }[] }} [input] - What
+ *   the player did since the last tick: brush strokes, from `strokesAlong`.
  */
-export function stepSoup(soup) {
+export function stepSoup(soup, input = NO_INPUT) {
   const rng = createRng({ state: soup.rng })
 
+  brush(soup, input.strokes)
   stepCurrent(soup)
   feed(soup)
   carry(soup)
@@ -86,10 +97,27 @@ export function tankSize({ params }) {
   return v(params.width, 0, params.depth)
 }
 
-/** Moves the soup on by many ticks. */
-export function runSoup(soup, ticks) {
-  for (let tick = 0; tick < ticks; tick++) stepSoup(soup)
+/**
+ * Moves the soup on by many ticks. `inputs` maps a tick number to what the player did
+ * just before it, so a recorded game plays back exactly.
+ */
+export function runSoup(soup, ticks, inputs = {}) {
+  for (let tick = 0; tick < ticks; tick++) stepSoup(soup, inputs[soup.tick])
   return soup
+}
+
+/** Each stroke pushes the current along the drag, around where it passed. */
+function brush(soup, strokes) {
+  const { brushRadius, brushStrength } = soup.params
+  for (const { x, z, dx, dz } of strokes) {
+    pushCurrent(soup, {
+      x,
+      z,
+      dx: dx * brushStrength,
+      dz: dz * brushStrength,
+      radius: brushRadius,
+    })
+  }
 }
 
 /** The current carries heat, bricks and lipids, and each spreads at its own pace. */

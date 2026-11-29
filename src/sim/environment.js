@@ -1,4 +1,7 @@
-import { cellsInCircle, createField } from "./grid.js"
+import {
+  cellsInCircle,
+  createField,
+} from "@inglorious/utils/data-structures/field.js"
 
 export const BRICK_TYPES = 4
 

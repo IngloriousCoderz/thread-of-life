@@ -16,7 +16,7 @@ Gli step per costruire il prototipo descritto nel [documento tecnico](brodo-prim
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
 | 0   | **Fondamenta:** `createRng(seed)` in forge, struttura `src/sim/` (pura) + entità `soup` con `copy-on-dispatch` e orologio a tick fissi, velocità pausa/1×/4×/16×, test di determinismo      | I test passano e stesso seme dà stesso stato                             | Fatto   |
 | 1   | **Ambiente senza renderer:** griglia nascosta dei campi, fluido (smorzamento, diffusione, trasporto), temperatura dalle sorgenti, mattoni e lipidi; agenti mossi dalla corrente interpolata | Test su conservazione della massa, determinismo e diffusione plausibile  | Fatto   |
-| 2   | **Prima vista e pennello:** campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni                                                                            | Si vede l'acqua muoversi col dito e si sa quanto costa un tick           | Da fare |
+| 2   | **Prima vista e pennello:** campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni                                                                            | Si vede l'acqua muoversi col dito e si sa quanto costa un tick           | Fatto   |
 | 3   | **Replicatori:** genoma, tratti, indice spaziale, raccolta, ciclo termico, copia, mutazione, decadimento, riciclo                                                                           | Un test per ogni regola; a schermo la popolazione cresce e si stabilizza | Da fare |
 | 4   | **Lotti e metriche:** script da riga di comando, i 3 giocatori simulati, metriche (popolazione, tratti medi, Shannon, fissazioni neutrali, catastrofe da errore)                            | Primo verdetto sui criteri 2, 3 e 4 con soli replicatori liberi          | Da fare |
 | 5   | **Taratura** dei parametri sulla base dei lotti                                                                                                                                             | Selezione e deriva visibili in modo affidabile                           | Da fare |
@@ -41,7 +41,7 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
 
 ## Step 1 – cosa c'è
 
-- `src/sim/grid.js`: griglia nascosta, lettura per interpolazione, celle coperte da un cerchio, array di appoggio riusati.
+- `src/sim/grid.js`: griglia nascosta, lettura per interpolazione, celle coperte da un cerchio, array di appoggio riusati. Allo step 2 la griglia è passata in forge (`@inglorious/utils/data-structures/field.js`) e qui è rimasto `src/sim/scratch.js`.
 - `src/sim/fluid.js`: corrente (`stepCurrent`) e spinta su un cerchio (`pushCurrent`, che il pennello userà allo step 2).
 - `src/sim/transport.js`: trasporto conservativo di calore, mattoni e lipidi.
 - `src/sim/environment.js`: sorgenti, zone lipidiche, superfici minerali (solo posizioni, servono allo step 3), corrente di fondo, raffreddamento e degradazione.
@@ -51,9 +51,31 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
 - **Forge, pubblicato (create-game 1.6.0):** IngloriousScript è il template di default e i giochi StackBlitz lo usano; i template `ijs`/`its` di create-game e gli esempi applicano IngloriousScript solo ai file `.ijs`/`.its`, come Four Fs.
 - A schermo gli agenti si muovono già con la corrente; i campi si vedranno allo step 2.
 
+## Step 2 – cosa c'è
+
+- `src/sim/brush.js`: `strokesAlong`, che spezza un trascinamento in tratti con `split` di utils. `stepSoup` accetta `{ strokes }` e `runSoup` una mappa di input per tick.
+- `src/view/soup-view.js`: liquido sfumato, mattoni come puntini, sorgenti, superfici minerali, agenti, anello del pennello.
+- `src/game.ijs`: pennello con mouse e dito, HUD con tick, velocità, ms per tick della simulazione, tick per frame, ms di disegno e fps.
+- Test: pennello (tratti, spinta nella direzione giusta, partita rigiocata identica con gli stessi input), vista (colori, scala, puntini che nascono vicino alle sorgenti), gioco (mouse, dito, solo movimento senza pressione, niente spinta accumulata in pausa).
+- Misure in Chrome senza schermo: simulazione 0,6-1,1 ms per tick, disegno 0,5-0,8 ms per frame, 60 fps anche a 16×.
+- Spostati in forge e pubblicati: `ticks` che tiene il ritmo, con `game.timeScale` e `maxPerFrame` (engine 24.4.0); `data-structures/field.js` e `split` in `math/segment.js` (utils 5.6.0).
+
+## Candidati per forge
+
+Codice generico per giochi e simulazioni, da spostare in forge quando sarà stabile (dopo la taratura dello step 5) o quando avrà un secondo caso d'uso.
+
+| Cosa                                                                       | Dove è ora                                            | Destinazione                                                                                                                      | Quando                 |
+| -------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Corrente alla Stam e trasporto conservativo                                | `src/sim/fluid.js`, `src/sim/transport.js`            | `@inglorious/utils/physics`, come funzioni pure (non un pacchetto nuovo); la spinta verso la corrente di fondo diventa un'opzione | Dopo la taratura       |
+| Disegno di un campo come immagine smussata                                 | `paintFields`/`drawFields` in `src/view/soup-view.js` | `@inglorious/renderer-2d`, con i colori passati come funzione                                                                     | Dopo la taratura       |
+| Puntini trasportati da un campo e nati in proporzione a una concentrazione | `updateMotes` in `src/view/soup-view.js`              | Insieme al disegno dei campi                                                                                                      | Insieme al punto sopra |
+| Trascinamento unificato mouse e dito                                       | `startDrag`/`drag` in `src/game.ijs`                  | Comportamento dell'engine (inizio, spostamento, fine)                                                                             | Al secondo caso d'uso  |
+| Registrazione e riproduzione degli input                                   | `runSoup` con la mappa tick → input                   | Registratore generico per giochi deterministici                                                                                   | Allo step 7            |
+
 ## Prossime azioni
 
-1. Partire con lo step 2: campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni nel browser.
+1. Provare il pennello dal vivo (`pnpm dev`) e tarare raggio e intensità se serve.
+2. Partire con lo step 3: i replicatori, ritarando anche il moto browniano, che a schermo fa tremolare gli agenti.
 
 ## Registro delle decisioni
 
@@ -73,9 +95,11 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
 | 28/11/2026 | Trasporto a volumi finiti, che conserva esattamente le quantità; degradazione lenta di mattoni e lipidi                                                               | Documento tecnico, Ambiente                  |
 | 28/11/2026 | Corrente di fondo da una funzione di corrente nulla sulle pareti, diversa per seme                                                                                    | Documento tecnico, Ambiente                  |
 | 28/11/2026 | IngloriousScript applicato solo ai file `.ijs`, non ai `.js`                                                                                                          | Documento tecnico, Architettura              |
+| 28/11/2026 | Mattoni mostrati come puntini colorati che nascono in proporzione alla concentrazione e seguono la corrente; liquido come immagine a bassa risoluzione smussata       | Documento tecnico, Come si vede              |
+| 28/11/2026 | I tratti del pennello sono l'unico input della simulazione; a gioco in pausa il pennello non spinge                                                                   | Documento tecnico, Interazione del giocatore |
+| 28/11/2026 | Il codice generico va in forge: orologio (`ticks`), griglia dei campi (`field.js`) e `split` subito; fisica dei fluidi in `utils/physics` solo dopo la taratura       | Questo documento, Candidati per forge        |
 
 ## Note aperte
 
-- **Sistema `ticks` di forge:** azzera il tempo avanzato a ogni scatto invece di riportarlo al frame dopo, quindi il ritmo reale dipende dal frame rate (con `dt = 0,016`, come nei test, 30 tick al secondo diventano circa 21). Possibile miglioramento in forge.
 - **`devMode`:** ora si può accendere (store 12.9.5), ma resta spento per default: i Redux DevTools potrebbero rallentare serializzando i campi a ogni evento. Da provare quando i campi esistono.
 - **Titolo:** da scegliere (candidati nel documento di game design).

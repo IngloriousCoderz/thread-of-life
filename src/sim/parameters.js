@@ -54,6 +54,11 @@ export const DEFAULT_PARAMETERS = {
   lipidZones: [{ x: 400, z: 520, radius: 80, rate: 0.5 }],
   minerals: [{ x: 400, z: 100, radius: 60 }],
 
+  // Brush: a drag pushes the current by its length times the strength, around the
+  // pointer, and fast drags are cut into pieces no longer than half the radius
+  brushRadius: 40,
+  brushStrength: 0.15,
+
   // Agents
   initialAgents: 50,
   agentCapacity: 4096,

@@ -1,6 +1,6 @@
+import { sample, total } from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
-import { sample, total } from "@/sim/grid.js"
 import { createSoup, runSoup } from "@/sim/soup.js"
 
 describe("environment", () => {

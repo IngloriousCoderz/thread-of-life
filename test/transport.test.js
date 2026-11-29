@@ -1,9 +1,14 @@
+import {
+  cellCenter,
+  createField,
+  createGrid,
+  total,
+} from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
-import { cellCenter, createField, createGrid, total } from "@/sim/grid.js"
 import { measureFlow, transport } from "@/sim/transport.js"
 
-const grid = createGrid({ width: 400, depth: 300, gridColumns: 40 })
+const grid = createGrid(400, 300, 40)
 
 function swirl(speed) {
   const u = createField(grid)

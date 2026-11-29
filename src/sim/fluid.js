@@ -1,4 +1,9 @@
-import { cellsInCircle, sampleCells, scratch } from "./grid.js"
+import {
+  cellsInCircle,
+  sampleCells,
+} from "@inglorious/utils/data-structures/field.js"
+
+import { scratch } from "./scratch.js"
 
 /**
  * Moves the current on by one tick, in the manner of Jos Stam's "Stable Fluids":

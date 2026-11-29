@@ -1,4 +1,4 @@
-import { scratch } from "./grid.js"
+import { scratch } from "./scratch.js"
 
 /**
  * Works out, once per tick, how fast the current crosses each face between two cells,

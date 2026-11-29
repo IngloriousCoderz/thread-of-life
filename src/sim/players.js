@@ -1,12 +1,15 @@
+import { sample } from "@inglorious/utils/data-structures/field.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 
 import { strokesAlong } from "./brush.js"
+import { isFading } from "./environment.js"
 
 /**
  * Simulated players, to measure whether the currents matter. Each one draws brush
  * strokes as a person would, as gestures: a drag of a fixed length and speed, then a
  * pause. "random" and "guided" share the same timing and the same amount of
- * dragging, so the only difference between them is where they drag.
+ * dragging, so the only difference between them is where they drag; "colonizer"
+ * drags only when it has a reason to.
  *
  * A player has its own random generator, seeded from the soup's seed but apart from
  * it: the soup draws the same numbers whatever the player does, and the same seed
@@ -19,14 +22,18 @@ export const PLAYER_DEFAULTS = {
   maxGap: 120,
   guideRadius: 90, // the circle "guided" draws, through the hot source
   guideReach: 200, // agents this close to a source count as its own
+  colonizeShare: 0.5, // "colonizer" carries agents over while a source has less than this share of the busiest one
+  richEnough: 0.5, // the strength a source needs to be worth going to
+  settled: 60, // agents this close to the source being colonized have arrived
+  behind: 20, // "colonizer" starts dragging this far behind the agent it carries
 }
 
-export const PLAYERS = ["none", "random", "guided"]
+export const PLAYERS = ["none", "random", "guided", "colonizer"]
 
 const PLAYER_SALT = 0x5eed
 
 /**
- * @param {"none" | "random" | "guided"} kind
+ * @param {"none" | "random" | "guided" | "colonizer"} kind
  * @param {number} seed - The soup's seed.
  * @param {Object} [options] - Overrides for `PLAYER_DEFAULTS`.
  */
@@ -41,7 +48,7 @@ export function createPlayer(kind, seed, options = {}) {
     rng: rng.getState(),
     nextGesture,
     gesture: null, // { ticksLeft, x, z, ... } while dragging
-    guide: [], // per source, the angle where the last guided gesture stopped
+    guide: {}, // by source id, the angle where the last guided gesture stopped
     dragged: 0, // total length dragged, to check that players are comparable
   }
 }
@@ -57,10 +64,9 @@ export function playerInput(player, soup) {
   const { options } = player
 
   if (!player.gesture && soup.tick >= player.nextGesture) {
-    player.gesture =
-      player.kind === "random"
-        ? startRandom(soup, options, rng)
-        : startGuided(player, soup, options)
+    player.gesture = START[player.kind](player, soup, options, rng)
+    // nothing worth doing: look again after a short pause
+    if (!player.gesture) player.nextGesture = soup.tick + options.minGap
   }
 
   let strokes = []
@@ -69,7 +75,7 @@ export function playerInput(player, soup) {
     strokes = strokesAlong(from, to, soup.params.brushRadius / 2)
     player.dragged += Math.hypot(to[0] - from[0], to[2] - from[2])
     if (--player.gesture.ticksLeft <= 0) {
-      if (player.kind === "guided") {
+      if (player.gesture.path === "circle") {
         player.guide[player.gesture.source] = player.gesture.angle
       }
       player.gesture = null
@@ -83,7 +89,7 @@ export function playerInput(player, soup) {
 }
 
 /** A straight drag from a random point in a random direction, bouncing off the walls. */
-function startRandom({ params }, { gestureTicks }, rng) {
+function startRandom(player, { params }, { gestureTicks }, rng) {
   const margin = params.brushRadius
   const angle = rng.random() * Math.PI * 2
   return {
@@ -99,25 +105,24 @@ function startRandom({ params }, { gestureTicks }, rng) {
 /**
  * A simple rule that keeps water turning between a hot source and cooler water: it
  * drags round a circle that passes through the source, beside it on the side of the
- * middle of the tank, so the circle stays clear of the walls. It tends the source
- * with the most replicators around it, and carries on round the circle from where
- * it last stopped there.
+ * middle of the tank, so the circle stays clear of the walls. It turns the way the
+ * water already flows round that circle, as a player following the motes would, so
+ * it helps the convection ring instead of fighting it. It tends the source with the
+ * most replicators around it, and carries on round the circle from where it last
+ * stopped there.
  */
 function startGuided(
   player,
-  { agents, params },
+  { agents, params, environment, grid },
   { gestureTicks, guideRadius, guideReach },
 ) {
-  const counts = params.sources.map(() => 0)
-  for (let agent = 0; agent < agents.count; agent++) {
-    params.sources.forEach(({ x, z }, index) => {
-      const dx = agents.x[agent] - x
-      const dz = agents.z[agent] - z
-      if (dx * dx + dz * dz <= guideReach * guideReach) counts[index]++
-    })
-  }
-  const source = counts.indexOf(Math.max(...counts))
-  const { x, z } = params.sources[source]
+  const counts = sourceCounts({ agents, environment }, guideReach)
+  if (!counts.length) return null
+  const {
+    id: source,
+    x,
+    z,
+  } = environment.sources[counts.indexOf(Math.max(...counts))]
 
   const towardsMiddle = Math.atan2(params.depth / 2 - z, params.width / 2 - x)
   const sameSpot = x === params.width / 2 && z === params.depth / 2
@@ -132,16 +137,118 @@ function startGuided(
     centreX,
     centreZ,
     radius: guideRadius,
+    turn: flowAround(environment, grid, centreX, centreZ, guideRadius),
     // start where the circle passes through the source, unless already on the way round
     angle: player.guide[source] ?? outwards + Math.PI,
   }
+}
+
+/**
+ * A rule for moving on. The replicators live mostly around one hot source, their
+ * home; it looks for a source still rich and not fading, with far fewer replicators
+ * than home (any such source, once home starts to fade), and picks the one that will
+ * last longest. Then it takes the replicator furthest along the way there and drags
+ * from just behind it straight towards that source, ending on it: the current
+ * carries it, and those around it, where the convection rings would rarely take
+ * them. With nowhere worth going it leaves the water alone, so it drags less than
+ * the others: pushing where it is not needed only scatters replicators.
+ */
+function startColonizer(player, soup, options) {
+  const { agents, params, environment, tick } = soup
+  const {
+    gestureTicks,
+    gestureSpeed,
+    guideReach,
+    colonizeShare,
+    richEnough,
+    settled,
+    behind,
+  } = options
+  const { sources } = environment
+  const counts = sourceCounts(soup, guideReach)
+  if (sources.length < 2) return null
+  const home = counts.indexOf(Math.max(...counts))
+  const leaving = isFading(sources[home], tick)
+
+  let target = -1
+  for (let index = 0; index < sources.length; index++) {
+    const source = sources[index]
+    const worth =
+      index !== home &&
+      source.strength >= richEnough &&
+      !isFading(source, tick) &&
+      (leaving || counts[index] < colonizeShare * counts[home])
+    if (
+      worth &&
+      (target < 0 || lifeLeft(source, tick) > lifeLeft(sources[target], tick))
+    ) {
+      target = index
+    }
+  }
+  if (target < 0) return null
+
+  const { x: targetX, z: targetZ } = sources[target]
+  let front = -1
+  let nearest = Infinity
+  for (let agent = 0; agent < agents.count; agent++) {
+    const distance = Math.hypot(
+      agents.x[agent] - targetX,
+      agents.z[agent] - targetZ,
+    )
+    if (distance > settled && distance < nearest) {
+      nearest = distance
+      front = agent
+    }
+  }
+  if (front < 0) return null
+
+  const dx = (targetX - agents.x[front]) / nearest
+  const dz = (targetZ - agents.z[front]) / nearest
+  // start far enough back that the drag ends on the source, not past it
+  const back = Math.max(behind, gestureTicks * gestureSpeed - nearest)
+  const margin = params.brushRadius
+  return {
+    path: "line",
+    ticksLeft: gestureTicks,
+    x: clamp(agents.x[front] - dx * back, margin, params.width - margin),
+    z: clamp(agents.z[front] - dz * back, margin, params.depth - margin),
+    dx,
+    dz,
+  }
+}
+
+function lifeLeft({ born, lifespan }, tick) {
+  return lifespan - (tick - born)
+}
+
+const START = {
+  random: startRandom,
+  guided: startGuided,
+  colonizer: startColonizer,
+}
+
+/** How many replicators are within `reach` of each live hot source. */
+function sourceCounts({ agents, environment }, reach) {
+  const counts = environment.sources.map(() => 0)
+  for (let agent = 0; agent < agents.count; agent++) {
+    environment.sources.forEach(({ x, z }, index) => {
+      const dx = agents.x[agent] - x
+      const dz = agents.z[agent] - z
+      if (dx * dx + dz * dz <= reach * reach) counts[index]++
+    })
+  }
+  return counts
+}
+
+function clamp(value, low, high) {
+  return Math.min(high, Math.max(low, value))
 }
 
 function advance(gesture, { params }, { gestureSpeed }) {
   if (gesture.path === "circle") {
     const { centreX, centreZ, radius } = gesture
     const from = point(centreX, centreZ, radius, gesture.angle)
-    gesture.angle += gestureSpeed / radius
+    gesture.angle += (gesture.turn * gestureSpeed) / radius
     return { from, to: point(centreX, centreZ, radius, gesture.angle) }
   }
 
@@ -160,6 +267,30 @@ function advance(gesture, { params }, { gestureSpeed }) {
   gesture.x = x
   gesture.z = z
   return { from, to: [x, 0, z] }
+}
+
+const AROUND = 32
+
+/**
+ * Which way the steady current flows round a circle: 1 for growing angles, -1 for
+ * the other way, from the current's component along the circle at a few points.
+ */
+function flowAround(
+  { backgroundU, backgroundV },
+  grid,
+  centreX,
+  centreZ,
+  radius,
+) {
+  let along = 0
+  for (let step = 0; step < AROUND; step++) {
+    const angle = (step / AROUND) * Math.PI * 2
+    const [x, , z] = point(centreX, centreZ, radius, angle)
+    along +=
+      -Math.sin(angle) * sample(backgroundU, grid, x, z) +
+      Math.cos(angle) * sample(backgroundV, grid, x, z)
+  }
+  return along < 0 ? -1 : 1
 }
 
 function point(centreX, centreZ, radius, angle) {

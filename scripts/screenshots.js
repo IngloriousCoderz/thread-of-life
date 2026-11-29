@@ -37,6 +37,48 @@ const SCENARIOS = {
     await shoot("drag-later")
   },
 
+  // Four drags from the left hot source towards the empty right one.
+  async colonize({ page, at, shoot }) {
+    for (let drag = 0; drag < 4; drag++) {
+      await page.mouse.move(...at(220, 300))
+      await page.mouse.down()
+      for (let step = 0; step <= 30; step++) {
+        await page.mouse.move(...at(220 + (step / 30) * 360, 300))
+        await page.waitForTimeout(33)
+      }
+      await page.mouse.up()
+      await page.waitForTimeout(1500)
+    }
+    await shoot("colonize-now")
+    await page.waitForTimeout(5000)
+    await shoot("colonize-later")
+  },
+
+  // The pointer over a replicator, after a minute at 16×.
+  async hover({ page, at, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(8000)
+    await page.keyboard.press("Space")
+    const [x, z] = await page.evaluate(() => {
+      const { agents } = window.engine._store.getEntity("soup").soup
+      return [agents.x[0], agents.z[0]]
+    })
+    await page.mouse.move(...at(x, z))
+    await page.waitForTimeout(300)
+    await shoot("hover")
+  },
+
+  // At 16× until the first hot source dies down, hovering over it.
+  async fading({ page, at, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(10000)
+    await page.mouse.move(...at(200, 300))
+    await page.waitForTimeout(300)
+    await shoot("fading")
+  },
+
   async fast({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")

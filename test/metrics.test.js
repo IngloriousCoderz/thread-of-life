@@ -8,6 +8,7 @@ import { createSoup } from "@/sim/soup.js"
 const QUIET = {
   initialAgents: 0,
   sources: [],
+  sourcesAlive: 0,
   lipidZones: [],
   minerals: [],
   backgroundSpeed: 0,

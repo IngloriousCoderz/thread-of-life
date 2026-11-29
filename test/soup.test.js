@@ -48,7 +48,13 @@ describe("soup", () => {
     const soup = runSoup(
       createSoup({
         seed: 3,
-        parameters: { width: 50, depth: 30, wanderSpeed: 10, sources: [] },
+        parameters: {
+          width: 50,
+          depth: 30,
+          wanderSpeed: 10,
+          sources: [],
+          sourcesAlive: 0,
+        },
       }),
       1000,
     )

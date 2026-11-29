@@ -5,7 +5,13 @@ import {
 import { createRng } from "@inglorious/utils/math/rng.js"
 import { v } from "@inglorious/utils/v.js"
 
-import { BRICK_TYPES, createEnvironment, feed, wear } from "./environment.js"
+import {
+  BRICK_TYPES,
+  createEnvironment,
+  feed,
+  updateSources,
+  wear,
+} from "./environment.js"
 import { pushCurrent, stepCurrent } from "./fluid.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
 import {
@@ -70,6 +76,7 @@ const NO_INPUT = { strokes: [] }
 export function stepSoup(soup, input = NO_INPUT) {
   const rng = createRng({ state: soup.rng })
 
+  updateSources(soup, rng)
   brush(soup, input.strokes)
   stepCurrent(soup)
   feed(soup)

@@ -1,6 +1,20 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
+import {
+  createEvents,
+  drawAgents,
+  drawEffects,
+  noticeEvents,
+} from "./agents-view.js"
+import {
+  agentUnder,
+  createHistory,
+  drawGraph,
+  drawLabels,
+  drawSourceTimers,
+  recordHistory,
+} from "./overlay.js"
 
 /**
  * How the soup looks. It reads the soup and never changes it.
@@ -14,10 +28,10 @@ import { BRICK_TYPES } from "../sim/environment.js"
 export const BRICK_COLORS = ["#4fc3f7", "#f06292", "#ffd54f", "#81c784"]
 const WATER = [8, 22, 38]
 const MOTE_COUNT = 1500
-const MOTE_SIZE = 2
+const MOTE_SIZE = 1.5 // smaller and fainter than replicators, so the two never mix up
+const MOTE_ALPHA = 0.55
 const MOTE_LIFE = [60, 180] // ticks
 const RESPAWN_TRIES = 8
-const AGENT_SIZE = 4
 const FADE = 0.995 // how slowly the brightest cell is forgotten
 
 let view
@@ -34,11 +48,18 @@ export function renderSoup(entity, ctx) {
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
 
+  if (ticks > 0) noticeEvents(view.events, soup)
+  recordHistory(view.history, soup, dragging)
+
   drawFields(ctx, soup, view)
   drawPlaces(ctx, soup)
   if (ticks > 0) updateMotes(view.motes, soup, ticks, Math.random)
   drawMotes(ctx, view.motes)
-  drawAgents(ctx, soup)
+  drawEffects(ctx, view.events, BRICK_COLORS)
+  drawAgents(ctx, soup, pointer ? agentUnder(soup, pointer) : -1)
+  drawSourceTimers(ctx, soup)
+  drawLabels(ctx, soup, pointer)
+  drawGraph(ctx, soup, view.history)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
@@ -157,6 +178,8 @@ function prepare(current, soup) {
     image: context.createImageData(columns, rows),
     scale: { lipids: 0, bricks: 0 },
     motes: createMotes(),
+    events: createEvents(),
+    history: createHistory(),
   }
 }
 
@@ -186,10 +209,12 @@ function drawPlaces(ctx, { environment }) {
   }
 
   ctx.setLineDash([])
-  for (const { x, z } of environment.sources) {
-    ctx.fillStyle = "rgba(255, 200, 120, 0.9)"
+  // a source shrinks and dims as it dies down; the warm water around it shows it too
+  for (const { x, z, strength } of environment.sources) {
+    if (strength <= 0) continue
+    ctx.fillStyle = `rgba(255, 200, 120, ${0.3 + 0.6 * strength})`
     ctx.beginPath()
-    ctx.arc(x, -z, 5, 0, Math.PI * 2)
+    ctx.arc(x, -z, 2 + 4 * strength, 0, Math.PI * 2)
     ctx.fill()
   }
 
@@ -203,38 +228,16 @@ function drawMotes(ctx, motes) {
     for (let mote = 0; mote < motes.count; mote++) {
       if (!motes.life[mote] || motes.type[mote] !== type) continue
       const progress = motes.age[mote] / motes.life[mote]
-      ctx.globalAlpha = 0.8 * Math.sin(Math.PI * Math.min(progress, 1))
-      ctx.fillRect(motes.x[mote] - 1, -motes.z[mote] - 1, MOTE_SIZE, MOTE_SIZE)
+      ctx.globalAlpha = MOTE_ALPHA * Math.sin(Math.PI * Math.min(progress, 1))
+      ctx.fillRect(
+        motes.x[mote] - MOTE_SIZE / 2,
+        -motes.z[mote] - MOTE_SIZE / 2,
+        MOTE_SIZE,
+        MOTE_SIZE,
+      )
     }
   }
   ctx.restore()
-}
-
-/**
- * Replicators coloured by what their genome makes them: red for copying speed, green
- * for fidelity, blue for stability, so a population that is changing changes colour.
- * One copying itself has a ring around it.
- */
-function drawAgents(ctx, { agents }) {
-  ctx.save()
-  for (let index = 0; index < agents.count; index++) {
-    const x = agents.x[index]
-    const z = -agents.z[index]
-    ctx.fillStyle = traitColor(agents, index)
-    ctx.fillRect(x - AGENT_SIZE / 2, z - AGENT_SIZE / 2, AGENT_SIZE, AGENT_SIZE)
-    if (agents.copying[index]) {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"
-      ctx.beginPath()
-      ctx.arc(x, z, AGENT_SIZE, 0, Math.PI * 2)
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
-}
-
-export function traitColor({ speed, fidelity, stability }, index) {
-  const channel = (value) => Math.round(90 + 165 * value)
-  return `rgb(${channel(speed[index])}, ${channel(fidelity[index])}, ${channel(stability[index])})`
 }
 
 function drawBrush(ctx, { params }, [x, , z], dragging) {

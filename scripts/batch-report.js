@@ -33,6 +33,7 @@ export function printReport({ runs, ticks }) {
       "lines",
       "H",
       "top genome",
+      "dragged",
     ],
     [...groups].map(([, group]) => [
       group[0].environment,
@@ -45,6 +46,7 @@ export function printReport({ runs, ticks }) {
       spread(group.map((run) => last(run).lines)),
       fixed(mean(group.map((run) => last(run).shannon)), 2),
       fixed(mean(group.map((run) => last(run).dominantGenome ?? 0)), 2),
+      fixed(mean(group.map((run) => run.dragged)), 0),
     ]),
   )
 
@@ -67,7 +69,7 @@ function agency(runs, length) {
         .map((run) => [run.seed, run]),
     )
     if (!nobody.size) continue
-    for (const player of ["random", "guided"]) {
+    for (const player of ["random", "guided", "colonizer"]) {
       const pairs = group
         .filter((run) => run.player === player && nobody.has(run.seed))
         .map((run) => [run, nobody.get(run.seed)])
@@ -76,6 +78,7 @@ function agency(runs, length) {
         "mean pop": (run) => meanPopulation(run, length),
         "final pop": (run) => last(run).population,
         births: (run) => last(run).births,
+        "emptier source": (run) => emptierSource(run),
         stability: (run) => last(run).traits.stability ?? NaN,
         fidelity: (run) => last(run).traits.fidelity ?? NaN,
       }
@@ -95,6 +98,7 @@ function agency(runs, length) {
       "mean pop",
       "final pop",
       "births",
+      "emptier source",
       "stability",
       "fidelity",
     ],
@@ -311,6 +315,14 @@ function meanPopulation(run, length) {
       ((before.population + after.population) / 2) * (after.tick - before.tick)
   }
   return area / length
+}
+
+/** Replicators around the least inhabited hot source at the end. */
+function emptierSource(run) {
+  const groups = last(run).bySource
+  return groups.length
+    ? Math.min(...groups.map((group) => group.population))
+    : NaN
 }
 
 function last(run) {

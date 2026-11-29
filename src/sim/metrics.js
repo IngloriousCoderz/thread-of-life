@@ -164,13 +164,17 @@ function followLines(tracker, { agents, params, tick }) {
   return alive.size
 }
 
-/** Agents grouped by the hot source nearest to them, with their traits and makeup. */
-function bySource({ agents, params }) {
-  const groups = params.sources.map(() => [])
+/**
+ * Agents grouped by the live hot source nearest to them, with their traits and makeup.
+ * Sources come and go, so each group carries the id of its source.
+ */
+function bySource({ agents, environment }) {
+  const { sources } = environment
+  const groups = sources.map(() => [])
   for (let agent = 0; agent < agents.count; agent++) {
     let nearest = 0
     let best = Infinity
-    params.sources.forEach((source, index) => {
+    sources.forEach((source, index) => {
       const distance =
         (agents.x[agent] - source.x) ** 2 + (agents.z[agent] - source.z) ** 2
       if (distance < best) {
@@ -180,7 +184,9 @@ function bySource({ agents, params }) {
     })
     groups[nearest]?.push(agent)
   }
-  return groups.map((members) => ({
+  return groups.map((members, index) => ({
+    source: sources[index].id,
+    strength: sources[index].strength,
     population: members.length,
     traits: meanTraits(agents, members),
     composition: composition(agents, members),

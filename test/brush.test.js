@@ -5,7 +5,13 @@ import { describe, expect, test } from "vitest"
 import { strokesAlong } from "@/sim/brush.js"
 import { createSoup, runSoup, stepSoup } from "@/sim/soup.js"
 
-const STILL = { backgroundSpeed: 0, sources: [], lipidZones: [], minerals: [] }
+const STILL = {
+  backgroundSpeed: 0,
+  sources: [],
+  sourcesAlive: 0,
+  lipidZones: [],
+  minerals: [],
+}
 
 describe("brush", () => {
   test("cuts a long drag into short strokes that add up to it", () => {

@@ -115,7 +115,8 @@ export default {
           `Tick ${soup.tick}   ${pace}   ` +
           `replicators ${count}   births ${tally.births}   deaths ${tally.deaths}\n` +
           `sim ${msPerTick.toFixed(2)} ms/tick x${ticksPerFrame.toFixed(1)}   ` +
-          `draw ${drawStats.ms.toFixed(1)} ms   ${Math.round(entity.fps)} fps`
+          `draw ${drawStats.ms.toFixed(1)} ms   ${Math.round(entity.fps)} fps\n` +
+          `drag to stir   ← → speed (1x 4x 16x)   space pause`
       },
     },
   },

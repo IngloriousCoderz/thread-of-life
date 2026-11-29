@@ -20,6 +20,7 @@ const DEFAULT_SOURCES = DEFAULT_PARAMETERS.sources
 const QUIET = {
   initialAgents: 0,
   sources: [],
+  sourcesAlive: 0,
   lipidZones: [],
   minerals: [],
   backgroundSpeed: 0,
@@ -196,7 +197,32 @@ describe("replicators", () => {
       Array.from(agents.genomes.subarray(GENOME_LENGTH, 2 * GENOME_LENGTH))
     expect(childOf(starved).every((symbol) => symbol === B)).toBe(true)
     expect(childOf(fed).every((symbol) => symbol !== B)).toBe(true)
-    expect([A, B, C, D].map((type) => everyBrick(fed, type))).toEqual(before)
+    const after = [A, B, C, D].map((type) => everyBrick(fed, type))
+    after.forEach((amount, type) => expect(amount).toBeCloseTo(before[type], 6))
+  })
+
+  test("a mutation may take its brick from the cells around, never more than they have", () => {
+    const sloppy = { baseError: 1, fidelityEffect: 0 }
+    const soup = quietSoup(sloppy)
+    const parent = place(soup, 200, 200, Array(32).fill(B))
+    soup.agents.stock.fill(0, 0, 4)
+    soup.agents.stock[parent * 4 + B] = 32
+    soup.agents.copying[parent] = 1
+    // a little of every other type in each cell, less than one brick alone
+    for (const type of [A, C, D]) soup.fields.bricks[type].fill(0.4)
+    const before = [A, B, C, D].map((type) => everyBrick(soup, type))
+
+    liveAgents(soup, createRng(1))
+
+    const child = Array.from(
+      soup.agents.genomes.subarray(GENOME_LENGTH, 2 * GENOME_LENGTH),
+    )
+    expect(child.filter((symbol) => symbol !== B).length).toBeGreaterThan(0)
+    for (const type of [A, C, D]) {
+      expect(Math.min(...soup.fields.bricks[type])).toBeGreaterThanOrEqual(0)
+    }
+    const after = [A, B, C, D].map((type) => everyBrick(soup, type))
+    after.forEach((amount, type) => expect(amount).toBeCloseTo(before[type], 9))
   })
 
   test("breaking down gives the genome and the stock back to the water", () => {
@@ -220,6 +246,7 @@ describe("replicators", () => {
       parameters: {
         brickDecay: 0,
         sources: DEFAULT_SOURCES.map((source) => ({ ...source, brickRate: 0 })),
+        sourcesAlive: 0,
       },
     })
     fillBricks(soup, 2)

@@ -70,6 +70,52 @@ describe("simulated players", () => {
     expect(closest).toBeLessThan(10)
   })
 
+  test("'guided' drags the way the water already flows", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { inputs, soup } = play("guided", 400, seed)
+      const { backgroundU, backgroundV } = soup.environment
+      const { columns, cellSize } = soup.grid
+      let along = 0
+      for (const { x, z, dx, dz } of inputs.flatMap((input) => input.strokes)) {
+        const cell =
+          Math.floor(z / cellSize) * columns + Math.floor(x / cellSize)
+        along += dx * backgroundU[cell] + dz * backgroundV[cell]
+      }
+      expect(along).toBeGreaterThan(0)
+    }
+  })
+
+  test("'colonizer' drags replicators towards the empty hot source", () => {
+    // they all start around the left source, so the right one is empty
+    const { inputs, soup } = play("colonizer", 300)
+    const strokes = inputs.flatMap((input) => input.strokes)
+    const [, right] = soup.params.sources
+
+    expect(strokes.length).toBeGreaterThan(0)
+    for (const { x, z, dx, dz } of strokes) {
+      const towards = (right.x - x) * dx + (right.z - z) * dz
+      expect(towards).toBeGreaterThan(0)
+    }
+  })
+
+  test("'colonizer' leaves the water alone once the sources are balanced", () => {
+    const soup = createSoup({ seed: 3 })
+    const player = createPlayer("colonizer", 3)
+    // move half the replicators to the right source
+    const [, right] = soup.params.sources
+    for (let agent = 0; agent < soup.agents.count; agent += 2) {
+      soup.agents.x[agent] = right.x
+      soup.agents.z[agent] = right.z
+    }
+
+    let strokes = 0
+    for (let tick = 0; tick < 300; tick++) {
+      strokes += playerInput(player, soup).strokes.length
+      soup.tick++
+    }
+    expect(strokes).toBe(0)
+  })
+
   test("the player does not change the soup's own random draws", () => {
     const soup = createSoup({ seed: 5 })
     const before = [...soup.rng]

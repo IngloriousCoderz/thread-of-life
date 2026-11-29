@@ -6,22 +6,83 @@ import {
 export const BRICK_TYPES = 4
 
 /**
- * The fixed parts of the tank, worked out once: which cells each hot source and lipid
- * zone covers, and the background current.
+ * The parts of the tank that are not water: hot sources, lipid zones, mineral
+ * surfaces, and the current the water settles towards when nobody stirs it.
+ *
+ * Lipid zones and minerals stay put. Hot sources come and go: each is born, warms up,
+ * gives heat and bricks for a while, then fades and dies, and a new one appears
+ * somewhere else, so the replicators must be carried from one to the next or die out.
+ * The settling current is a few large swirls plus the convection ring of each live
+ * source, as strong as the source is.
  */
 export function createEnvironment(grid, params, rng) {
-  return {
-    sources: params.sources.map((source) => ({
-      ...source,
-      ...covered(grid, source),
-    })),
+  const environment = {
+    nextSourceId: 0,
+    sources: [],
     lipidZones: params.lipidZones.map((zone) => ({
       ...zone,
       ...covered(grid, zone),
     })),
     minerals: params.minerals.map((mineral) => ({ ...mineral })),
-    ...createBackground(grid, params, rng),
+    ...createSwirls(grid, params, rng),
+    backgroundU: createField(grid),
+    backgroundV: createField(grid),
   }
+  // the first sources are already going at full strength, `age` ticks into their life
+  for (const source of params.sources) {
+    addSource(environment, grid, params, rng, {
+      ramp: 0,
+      ...source,
+      born: -(source.age ?? 0),
+    })
+  }
+  updateSources({ environment, grid, params, tick: 0 }, rng)
+  return environment
+}
+
+/**
+ * Hot sources age: the dead ones go, new ones appear while fewer than
+ * `sourcesAlive` are alive, and each one's strength follows its age. The settling
+ * current follows the strengths.
+ */
+export function updateSources(soup, rng) {
+  const { environment, params, tick } = soup
+  environment.sources = environment.sources.filter(
+    (source) => tick - source.born < source.lifespan,
+  )
+  if (environment.sources.length < params.sourcesAlive) {
+    spawnSource(soup, rng)
+  }
+
+  const { sources, swirlU, swirlV, backgroundU, backgroundV } = environment
+  for (const source of sources) source.strength = sourceStrength(source, tick)
+
+  backgroundU.set(swirlU)
+  backgroundV.set(swirlV)
+  for (const { strength, ringU, ringV } of sources) {
+    if (!strength) continue
+    for (let index = 0; index < backgroundU.length; index++) {
+      backgroundU[index] += strength * ringU[index]
+      backgroundV[index] += strength * ringV[index]
+    }
+  }
+}
+
+/**
+ * How strongly a source is going, from 0 to 1: it rises over `ramp` ticks after its
+ * birth, stays full, and falls over the last `fade` ticks of its life.
+ */
+export function sourceStrength({ born, lifespan, ramp, fade }, tick) {
+  const age = tick - born
+  const rise = ramp > 0 ? age / ramp : 1
+  const fall =
+    Number.isFinite(lifespan) && fade > 0 ? (lifespan - age) / fade : 1
+  return Math.max(0, Math.min(1, rise, fall))
+}
+
+/** Whether a source has started to fade: it will not last much longer. */
+export function isFading({ born, lifespan, fade }, tick) {
+  return Number.isFinite(lifespan) && lifespan - (tick - born) < fade
 }
 
 /** Sources heat the water and release bricks; lipid zones slowly form lipids. */
@@ -29,12 +90,15 @@ export function feed({ fields, environment }) {
   const { temperature, bricks, lipids } = fields
 
   for (const source of environment.sources) {
-    const { indices, weights, share, heat, brickRate, proportions } = source
+    const { indices, weights, share, heat, brickRate, proportions, strength } =
+      source
+    if (!strength) continue
     for (let cell = 0; cell < indices.length; cell++) {
       const index = indices[cell]
-      temperature[index] += heat * weights[cell]
+      temperature[index] += strength * heat * weights[cell]
       for (let type = 0; type < BRICK_TYPES; type++) {
-        bricks[type][index] += brickRate * proportions[type] * share[cell]
+        bricks[type][index] +=
+          strength * brickRate * proportions[type] * share[cell]
       }
     }
   }
@@ -79,7 +143,7 @@ function covered(grid, { x, z, radius }) {
  * stream function that is zero along the walls, so it never flows through them and
  * never piles water up. The swirls depend on the seed.
  */
-function createBackground(grid, params, rng) {
+function createSwirls(grid, params, rng) {
   const { columns, rows, cellSize } = grid
   const { width, depth, backgroundSpeed, backgroundSwirls } = params
   const backgroundU = createField(grid)
@@ -122,11 +186,69 @@ function createBackground(grid, params, rng) {
     backgroundV[index] *= scale
   }
 
-  for (const source of params.sources) {
-    addConvection(grid, source, params, rng, backgroundU, backgroundV)
-  }
+  return { swirlU: backgroundU, swirlV: backgroundV }
+}
 
-  return { backgroundU, backgroundV }
+/**
+ * Adds a hot source: the cells it covers, its convection ring at full strength, and
+ * how long it lives.
+ */
+function addSource(environment, grid, params, rng, source) {
+  const full = {
+    radius: params.sourceRadius,
+    heat: params.sourceHeat,
+    brickRate: params.sourceBrickRate,
+    proportions: new Array(BRICK_TYPES).fill(1 / BRICK_TYPES),
+    lifespan: Infinity,
+    ramp: params.sourceRamp,
+    ...source,
+  }
+  full.fade = Number.isFinite(full.lifespan)
+    ? full.lifespan * params.sourceFade
+    : 0
+  environment.sources.push({
+    ...full,
+    id: environment.nextSourceId++,
+    strength: 0,
+    ...covered(grid, full),
+    ...ringOf(grid, full, params, rng),
+  })
+}
+
+const SPAWN_TRIES = 30
+
+/**
+ * A new source in a free spot, away from the walls and from the other sources, with
+ * a random mix of bricks and a random lifespan. If no spot is free it tries again on
+ * the next tick.
+ */
+function spawnSource({ environment, grid, params, tick }, rng) {
+  const { width, depth, sourceMargin, sourceSpacing, sourceLife } = params
+  for (let attempt = 0; attempt < SPAWN_TRIES; attempt++) {
+    const x = rng.random(sourceMargin, width - sourceMargin)
+    const z = rng.random(sourceMargin, depth - sourceMargin)
+    const crowded = environment.sources.some(
+      (other) => Math.hypot(other.x - x, other.z - z) < sourceSpacing,
+    )
+    if (crowded) continue
+
+    // exponential weights make every mix of the four bricks equally likely
+    const weights = Array.from(
+      { length: BRICK_TYPES },
+      () => -Math.log(1 - rng.random()),
+    )
+    const sum = weights.reduce((total, weight) => total + weight, 0)
+    addSource(environment, grid, params, rng, {
+      x,
+      z,
+      born: tick,
+      lifespan:
+        Math.round(rng.random() * (sourceLife[1] - sourceLife[0])) +
+        sourceLife[0],
+      proportions: weights.map((weight) => weight / sum),
+    })
+    return
+  }
 }
 
 const PEAK_AT_ONE_SIGMA = Math.exp(-0.5)
@@ -138,9 +260,11 @@ const PEAK_AT_ONE_SIGMA = Math.exp(-0.5)
  * It comes from a Gaussian stream function, so it never piles water up; which way
  * it turns, and on which side of the source, depends on the seed.
  */
-function addConvection(grid, source, params, rng, backgroundU, backgroundV) {
+function ringOf(grid, source, params, rng) {
   const { convectionRadius, convectionSpeed } = params
-  if (!convectionRadius || !convectionSpeed) return
+  const ringU = createField(grid)
+  const ringV = createField(grid)
+  if (!convectionRadius || !convectionSpeed) return { ringU, ringV }
 
   const { columns, rows, cellSize } = grid
   const angle = rng.random() * Math.PI * 2
@@ -157,8 +281,9 @@ function addConvection(grid, source, params, rng, backgroundU, backgroundV) {
       const dx = (column + 0.5) * cellSize - centreX
       const dz = (row + 0.5) * cellSize - centreZ
       const falloff = Math.exp(-(dx * dx + dz * dz) / (2 * sigma * sigma))
-      backgroundU[index] -= (strength * dz * falloff) / (sigma * sigma)
-      backgroundV[index] += (strength * dx * falloff) / (sigma * sigma)
+      ringU[index] -= (strength * dz * falloff) / (sigma * sigma)
+      ringV[index] += (strength * dx * falloff) / (sigma * sigma)
     }
   }
+  return { ringU, ringV }
 }

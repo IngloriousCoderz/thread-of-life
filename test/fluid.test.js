@@ -7,7 +7,13 @@ import { describe, expect, test } from "vitest"
 import { divergence, pushCurrent, stepCurrent } from "@/sim/fluid.js"
 import { createSoup } from "@/sim/soup.js"
 
-const STILL = { backgroundSpeed: 0, sources: [], lipidZones: [], minerals: [] }
+const STILL = {
+  backgroundSpeed: 0,
+  sources: [],
+  sourcesAlive: 0,
+  lipidZones: [],
+  minerals: [],
+}
 
 function fastest({ fields }) {
   let max = 0
@@ -66,8 +72,10 @@ describe("current", () => {
   })
 
   test("settles into a weak background current that depends on the seed", () => {
-    const first = createSoup({ seed: 1, parameters: { convectionSpeed: 0 } })
-    const second = createSoup({ seed: 2, parameters: { convectionSpeed: 0 } })
+    // the game keeps the water still, but the swirls are still there to turn on
+    const swirls = { convectionSpeed: 0, backgroundSpeed: 0.3 }
+    const first = createSoup({ seed: 1, parameters: swirls })
+    const second = createSoup({ seed: 2, parameters: swirls })
 
     for (let tick = 0; tick < 300; tick++) {
       stepCurrent(first)

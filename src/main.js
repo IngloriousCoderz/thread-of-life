@@ -9,3 +9,6 @@ const canvas = document.getElementById("canvas")
 const engine = new Engine(createRenderer(canvas), game)
 await engine.init()
 engine.start()
+
+// For scripts/screenshots.js, which needs to know where things are.
+if (import.meta.env.DEV) window.engine = engine

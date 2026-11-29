@@ -206,8 +206,8 @@ export function isStocked(agents, agent) {
 /**
  * The copy is done: the child appears near the parent, unless the place is already
  * crowded or full, in which case the bricks go back to the water. A mutation means a
- * different brick was built in, so it can only happen if one is at hand: the right
- * brick goes back to the water and the wrong one is taken from it.
+ * different brick was built in, so it can only happen if one is at hand, in the cells
+ * around: the right brick goes back to the water and the wrong one is taken from it.
  */
 export function giveBirth(soup, parent, cell, neighbours, rng) {
   const { agents, fields, params } = soup
@@ -221,6 +221,7 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
     return -1
   }
 
+  const reach = params.mutationReach
   const angle = rng.random() * Math.PI * 2
   const distance = rng.random() * params.birthRadius
   const error = errorRate(
@@ -242,8 +243,7 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
         error,
         rng,
         (from, to) => {
-          if (fields.bricks[to][cell] < 1) return false
-          fields.bricks[to][cell] -= 1
+          if (!takeNear(fields.bricks[to], soup.grid, cell, reach)) return false
           fields.bricks[from][cell] += 1
           return true
         },
@@ -312,6 +312,35 @@ export function cellAt({ columns, rows, cellSize }, x, z) {
   const column = Math.min(columns - 1, Math.max(0, Math.floor(x / cellSize)))
   const row = Math.min(rows - 1, Math.max(0, Math.floor(z / cellSize)))
   return row * columns + column
+}
+
+/**
+ * Takes one brick from the cells within `reach` of a cell, from each in proportion to
+ * what it has, so none goes below zero. Copies finish in cool water, where a single
+ * cell rarely holds a whole brick of a given type: taken from it alone, most copying
+ * errors would be refused.
+ * @returns {boolean} Whether there was a whole brick to take.
+ */
+export function takeNear(field, { columns, rows }, cell, reach) {
+  const column = cell % columns
+  const row = (cell - column) / columns
+  const fromColumn = Math.max(0, column - reach)
+  const toColumn = Math.min(columns - 1, column + reach)
+  const fromRow = Math.max(0, row - reach)
+  const toRow = Math.min(rows - 1, row + reach)
+
+  let available = 0
+  for (let r = fromRow; r <= toRow; r++) {
+    for (let c = fromColumn; c <= toColumn; c++)
+      available += field[r * columns + c]
+  }
+  if (available < 1) return false
+
+  const keep = 1 - 1 / available
+  for (let r = fromRow; r <= toRow; r++) {
+    for (let c = fromColumn; c <= toColumn; c++) field[r * columns + c] *= keep
+  }
+  return true
 }
 
 /** Every brick of a type the agents hold, in their stocks and built into their genomes. */

@@ -32,6 +32,7 @@ export function createAgents(capacity) {
     tally: { births: 0, crowded: 0, deaths: 0, copies: 0, mutations: 0 },
     nextId: 0,
     id: new Uint32Array(capacity),
+    line: new Uint32Array(capacity), // the id of the first replicator it descends from
     x: new Float64Array(capacity),
     z: new Float64Array(capacity),
     vx: new Float64Array(capacity), // its own wandering, on top of the current
@@ -49,13 +50,15 @@ export function createAgents(capacity) {
 }
 
 /**
- * Adds an agent whose genome `write(genomes, offset)` puts in place.
+ * Adds an agent whose genome `write(genomes, offset)` puts in place. `line` is the
+ * first replicator it descends from; without one, it starts a line of its own.
  * @returns {number} Its index, or -1 if there is no room.
  */
-export function addAgent(agents, x, z, write) {
+export function addAgent(agents, x, z, write, line) {
   if (agents.count >= agents.x.length) return -1
   const index = agents.count++
   agents.id[index] = agents.nextId++
+  agents.line[index] = line ?? agents.id[index]
   agents.x[index] = x
   agents.z[index] = z
   agents.vx[index] = 0
@@ -246,6 +249,7 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
         },
       )
     },
+    agents.line[parent],
   )
   agents.tally.births++
 
@@ -270,6 +274,7 @@ export function removeAgent(agents, agent) {
   if (agent !== last) {
     for (const name of [
       "id",
+      "line",
       "x",
       "z",
       "vx",

@@ -80,6 +80,8 @@ Durante la copia ogni simbolo ha una probabilità di errore (vedi Genoma e propr
 
 Un errore significa che è stato incorporato un mattone diverso, quindi può avvenire solo se nella cella ce n'è uno: il mattone giusto torna nell'acqua e quello sbagliato viene preso dall'acqua. Così i mattoni si conservano tipo per tipo: ogni mattone è libero nell'acqua, nella scorta di un replicatore o dentro un genoma, e le regole lo spostano solo tra questi tre posti.
 
+**Problema misurato allo step 4:** dove finiscono le copie, nell'acqua fredda, una cella ha raramente un mattone intero del tipo sbagliato, quindi circa l'85% degli errori viene rifiutato (0,01-0,06 mutazioni per nascita invece di 0,3). La regola va corretta allo step 5 senza rinunciare alla conservazione dei mattoni.
+
 ### Decadimento
 
 A ogni tick un replicatore si degrada con probabilità = base × (1 − 0,8 × stabilità) × (1 + calore locale). Quando si degrada, i suoi simboli tornano nell'ambiente come mattoni: le risorse si riciclano.
@@ -145,6 +147,8 @@ La simulazione deve girare migliaia di volte senza renderer e senza persone, per
 
 Se "guidato" non dà risultati diversi da "nessuno", le correnti non contano e il design va rivisto.
 
+**Come giocano (`src/sim/players.js`, deciso il 28/11/2026).** Un giocatore simulato trascina a gesti, come una persona: un trascinamento di 1 secondo (30 tick) a 8 unità per tick, poi una pausa di 2-4 secondi (60-120 tick). È un'ipotesi sulla frequenza di un giocatore reale, da rivedere con i playtest. "Casuale" e "guidato" hanno gli stessi tempi e trascinano la stessa lunghezza totale (verificato nei test): cambia solo dove. "Casuale" parte da un punto a caso in una direzione a caso e rimbalza sulle pareti. "Guidato" sceglie la sorgente con più replicatori entro 200 unità e trascina lungo un cerchio di raggio 90 che passa per la sorgente, spostato verso il centro della vasca; a ogni gesto riprende il giro da dove l'aveva lasciato. Ogni giocatore ha un generatore casuale suo, ricavato dal seme ma separato da quello della simulazione: stesso seme e stesso giocatore danno la stessa partita, e il giocatore non cambia le estrazioni del brodo.
+
 **Metriche per ogni simulazione:**
 
 | Metrica                                  | Cosa dice                                                    |
@@ -156,6 +160,16 @@ Se "guidato" non dà risultati diversi da "nessuno", le correnti non contano e i
 | Fissazioni nella regione neutrale        | Quanto pesa la deriva, soprattutto nelle popolazioni piccole |
 | Linee collassate per eccesso di errori   | Se la soglia di errore emerge davvero                        |
 | Esito finale                             | Estinzione, solo replicatori liberi, protocellule stabili    |
+
+**Come si misurano (`src/sim/metrics.js`).** Un campione ogni 1.000 tick, che legge lo stato senza toccarlo:
+
+- popolazione e contatori (nascite, morti, copie fallite per affollamento, mutazioni);
+- media di ogni tratto e composizione dei genomi (quota di A, B, C, D), in tutta la vasca e per gruppo, assegnando ogni replicatore alla sorgente più vicina;
+- indice di Shannon sui genomi interi, numero di genomi distinti, quota del genoma più comune;
+- regione neutrale: per ogni posizione la quota del simbolo più comune e la quota media di ogni simbolo. Una posizione si dice **fissata** quando un simbolo supera il 95% con almeno 10 replicatori; si conta una nuova fissazione solo se il simbolo è diverso da quello fissato prima lì, così un simbolo che oscilla attorno alla soglia conta una volta sola;
+- **linee:** ogni replicatore porta l'identità del fondatore da cui discende (`line`). Quando una linea scompare si annotano gli errori attesi per copia (32 × errore per simbolo) che aveva all'ultimo campione, per vedere se le linee che si estinguono sono quelle che copiano peggio. La catastrofe da errore si verifica davvero alzando l'errore base in un lotto dedicato (`--set baseError=...`) e guardando se oltre una soglia la popolazione crolla.
+
+**Lotti (`pnpm batch`).** `scripts/batch.js` lancia vasche × giocatori × semi in parallelo (un worker per core), salva tutti i campioni in `batches/<nome>.json` (ignorata da git) e stampa il resoconto di `scripts/batch-report.js`, che si può rileggere con `pnpm batch:report batches/<nome>.json`. Le vasche sono in `scripts/environments.js`, ognuna cambia una sola cosa rispetto a quella di base: `base`, `ricca-di-a` (entrambe le sorgenti ricche del mattone della velocità), `calda` (sorgenti più calde) e `piccola` (un quarto della vasca, una sorgente, per la deriva). Il resoconto confronta ogni giocatore con "nessuno" sullo stesso seme (agency), guarda in quanti semi ogni tratto sale o scende con la regione neutrale come controllo (selezione), conta le fissazioni neutrali e la loro relazione con la popolazione (deriva), e confronta errori attesi, mutazioni per nascita e linee estinte (soglia di errore).
 
 **Esperimenti da fare:** variare dimensione della vasca e numero di sorgenti, per vedere come cambia la deriva con popolazioni da poche decine a migliaia di individui.
 
@@ -191,7 +205,7 @@ La simulazione è una funzione deterministica dallo stato e dagli input allo sta
 - **IngloriousScript solo nei file `.ijs`:** il filtro del plugin Babel nel `vite.config.js` del template trasformava anche i `.js`. Nel nucleo ogni operazione su un elemento di array sarebbe diventata una chiamata con controlli di tipo, quindi il filtro ora prende solo `.ijs`.
 - **Casualità deterministica:** `createRng(seed)` di `@inglorious/utils/math/rng.js` (sfc32). Il suo stato, quattro numeri, sta in `soup.rng`: a ogni tick si ricrea il generatore da lì e si salva lo stato alla fine. Niente chiamate a `Math.random` o a `random()` dentro la simulazione.
 - **Riavvolgimento:** con seme, input registrati e stato copiabile, tornare indietro e rigiocare una storia diversa diventa possibile. Può diventare una funzione di gioco.
-- **Esecuzione in lotti:** uno script da riga di comando lancia N simulazioni con semi diversi e scrive le metriche in un file per l'analisi. Per ora `scripts/simulate.js` misura solo la velocità.
+- **Esecuzione in lotti:** `pnpm batch` lancia le simulazioni in parallelo e scrive le metriche in `batches/` (vedi Simulazioni automatiche e metriche); `pnpm simulate` misura solo la velocità di una partita.
 - **`devMode`:** in modalità sviluppo lo store congela lo stato, e congelare un array tipizzato non vuoto dava errore. Il problema è corretto in `@inglorious/store` 12.9.5. `devMode` resta comunque spento per default, perché i Redux DevTools serializzerebbero array enormi a ogni evento.
 
 ## Parametri iniziali e questioni aperte
@@ -229,7 +243,7 @@ I valori sotto sono punti di partenza da tarare con le simulazioni automatiche, 
 **Questioni aperte:**
 
 - [x] I replicatori iniziali compaiono già formati o devono assemblarsi dai mattoni? Per il prototipo: già formati (i loro mattoni si aggiungono a quelli dell'acqua).
-- [ ] Il ciclo termico obbligatorio rende la replicazione troppo difficile senza giocatore? Senza anelli di convezione sì: estinzione in tutti i semi provati. Con gli anelli la popolazione cresce senza giocatore (5 semi su 5, 300-660 replicatori a 30.000 tick; con il seme 2 si assesta intorno a 800 verso i 100.000). Da verificare che il giocatore conti ancora (step 4): se senza giocatore va già tutto bene, gli anelli potrebbero dover essere più deboli.
+- [ ] Il ciclo termico obbligatorio rende la replicazione troppo difficile senza giocatore? Senza anelli di convezione sì: estinzione in tutti i semi provati. Con gli anelli la popolazione cresce senza giocatore (5 semi su 5, 300-660 replicatori a 30.000 tick; con il seme 2 si assesta intorno a 800 verso i 100.000). Allo step 4 (29/11/2026) è successo proprio questo: nessun giocatore simulato, nemmeno quello guidato, fa meglio di nessun giocatore, e ogni spinta tende a peggiorare le cose. Da provare allo step 5 anelli più deboli (vedi il verdetto nel [piano d'azione](piano-d-azione.md)).
 - [x] Rappresentare i mattoni come particelle o come concentrazioni? **Concentrazioni** nella simulazione, mostrate a schermo come puntini campionati: la velocità dell'una e la leggibilità dell'altra.
 - [x] Griglia o spazio continuo? **Spazio continuo** per gli agenti, campi su griglia nascosta (vedi Ambiente).
 - [ ] Cosa mostra l'osservatorio nel prototipo: almeno popolazione nel tempo e distribuzione dei tratti.

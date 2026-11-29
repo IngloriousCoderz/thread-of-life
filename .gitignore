@@ -55,3 +55,6 @@ lerna-debug.log*
 
 # Screenshots (pnpm screenshots)
 /screenshots/
+
+# Batch results (pnpm batch)
+/batches/

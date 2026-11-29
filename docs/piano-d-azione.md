@@ -1,6 +1,6 @@
 # Piano d'azione – Prototipo del brodo primordiale
 
-Ultimo aggiornamento: 28/11/2026
+Ultimo aggiornamento: 29/11/2026
 
 Gli step per costruire il prototipo descritto nel [documento tecnico](brodo-primordiale-documento-tecnico.md), nell'ordine in cui farli. Ogni step finisce con qualcosa di verificabile. Il contesto generale è nel [documento di game design](game-design-document.md).
 
@@ -18,7 +18,7 @@ Gli step per costruire il prototipo descritto nel [documento tecnico](brodo-prim
 | 1   | **Ambiente senza renderer:** griglia nascosta dei campi, fluido (smorzamento, diffusione, trasporto), temperatura dalle sorgenti, mattoni e lipidi; agenti mossi dalla corrente interpolata | Test su conservazione della massa, determinismo e diffusione plausibile  | Fatto   |
 | 2   | **Prima vista e pennello:** campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni                                                                            | Si vede l'acqua muoversi col dito e si sa quanto costa un tick           | Fatto   |
 | 3   | **Replicatori:** genoma, tratti, indice spaziale, raccolta, ciclo termico, copia, mutazione, decadimento, riciclo                                                                           | Un test per ogni regola; a schermo la popolazione cresce e si stabilizza | Fatto   |
-| 4   | **Lotti e metriche:** script da riga di comando, i 3 giocatori simulati, metriche (popolazione, tratti medi, Shannon, fissazioni neutrali, catastrofe da errore)                            | Primo verdetto sui criteri 2, 3 e 4 con soli replicatori liberi          | Da fare |
+| 4   | **Lotti e metriche:** script da riga di comando, i 3 giocatori simulati, metriche (popolazione, tratti medi, Shannon, fissazioni neutrali, catastrofe da errore)                            | Primo verdetto sui criteri 2, 3 e 4 con soli replicatori liberi          | Fatto   |
 | 5   | **Taratura** dei parametri sulla base dei lotti                                                                                                                                             | Selezione e deriva visibili in modo affidabile                           | Da fare |
 | 6   | **Protocellule:** incapsulamento, vantaggi e svantaggi, divisione                                                                                                                           | Criterio 1: nascono da sole in una buona quota dei lotti                 | Da fare |
 | 7   | **Livello di gioco:** riserva di forza, registrazione e riproduzione degli input (e forse il riavvolgimento)                                                                                | Una partita registrata si rigioca identica                               | Da fare |
@@ -71,6 +71,25 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
 - Comportamento senza giocatore (seme 2): 72 replicatori a 3.000 tick, 496 a 30.000, circa 800 da 90.000 in poi. La stabilità media sale da 0,33 a 0,63, la velocità scende da 0,27 a 0,11: la selezione si vede già. La fedeltà scende (0,17 → 0,06), forse perché con errore base 0,01 non conviene pagarla: da guardare allo step 4.
 - Prestazioni: 0,45-0,5 ms per tick in Node con 500-800 replicatori; in Chrome 0,52 ms per tick e 57-60 fps a 16× con 118 replicatori.
 
+## Step 4 – cosa c'è
+
+- `src/sim/replicators.js`: ogni replicatore porta `line`, l'identità del fondatore da cui discende.
+- `src/sim/metrics.js`: campioni con popolazione, contatori, tratti medi, composizione dei genomi (in tutta la vasca e per sorgente più vicina), Shannon, genoma più comune, regione neutrale (quote e fissazioni), linee vive ed estinte con i loro errori per copia.
+- `src/sim/players.js`: i tre giocatori simulati (nessuno, casuale, guidato), con un generatore casuale proprio. Come giocano è nel documento tecnico.
+- `src/sim/experiment.js`: `runExperiment`, una partita automatica che si ferma se i replicatori si estinguono.
+- `scripts/batch.js` (`pnpm batch`), `scripts/batch-report.js` (`pnpm batch:report`), `scripts/environments.js` (vasche `base`, `ricca-di-a`, `calda`, `piccola`). Risultati in `batches/`, ignorata da git.
+- Test: metriche (Shannon, tratti, fissazioni, linee, gruppi per sorgente) e giocatori (nessuno non tocca l'acqua, gesti con pause, stessa lunghezza trascinata, tratti dentro la vasca, guidato passa dalla sorgente, generatore separato, partite deterministiche, arresto all'estinzione).
+- **Costo:** il lotto completo (120 partite da 100.000 tick: 4 vasche × 3 giocatori × 10 semi) dura 25,6 minuti con `--workers 4` su un portatile; con tutti i core scalda troppo.
+
+### Primo verdetto (lotto `step-4`, 29/11/2026)
+
+Comando: `pnpm batch --seeds 10 --envs base,ricca-di-a,calda,piccola --workers 4 --name step-4`. Con soli replicatori liberi:
+
+- **Criterio 2, selezione: sì.** Senza giocatore la stabilità sale in tutti i semi di tutte le vasche (da +0,23 a +0,32). Cosa altro viene selezionato dipende dall'ambiente: con le sorgenti ricche di A la velocità sale in 10 semi su 10 (+0,18) e la quota di A nei genomi anche (+0,07, 10 su 10), mentre nella vasca di base la velocità si muove a caso (+0,06, 6 su 10). Anche dentro la stessa vasca: vicino alla sorgente ricca di A i genomi hanno più A (0,30 contro 0,25) e meno D (0,18 contro 0,24) che vicino a quella ricca di D, e velocità 0,38 contro 0,26. La regione neutrale, il controllo, cambia quasi sempre con segni misti; un'eccezione nella vasca piccola (A scende in 9 semi su 10) è compatibile col caso, su 16 confronti.
+- **Criterio 3, deriva: in parte.** Varianti neutrali diventano dominanti in quasi tutte le partite: posizioni fissate in 6-9 semi su 10, a volte tutte e 8. Ma non per il meccanismo cercato: le mutazioni nuove sono quasi assenti (vedi sotto), e dei 50 fondatori a 100.000 tick ne sopravvivono 1-3, quindi la regione neutrale si fissa perché una linea prende il sopravvento portandosi dietro i suoi simboli (effetto del fondatore e trascinamento), non perché una mutazione neutrale si diffonde per caso. La relazione attesa con la dimensione della popolazione non si vede (correlazione +0,17 tra popolazione e fissazioni), anche perché la vasca `piccola` non è davvero piccola: 330 replicatori in media contro 500.
+- **Criterio 4, agency: le correnti contano, ma nella direzione sbagliata.** Entrambi i giocatori cambiano molto il risultato, ma in peggio. "Casuale" ha meno popolazione media di "nessuno" in tutti i 40 confronti e porta all'estinzione in 6-7 semi su 10 nelle vasche grandi. "Guidato" fa meglio di "casuale" in tutte le vasche, ma peggio di "nessuno" in 6-8 semi su 10, con estinzioni in 3-5 semi su 10. Nessuna strategia batte il non fare nulla: gli anelli di convezione bastano già, e ogni spinta disperde i replicatori lontano dalle sorgenti. Per il design è il problema principale da risolvere allo step 5.
+- **Soglia di errore: non verificabile così.** Gli errori attesi per copia restano 0,3-0,4, ma le mutazioni avvenute sono 0,01-0,06 per nascita: una mutazione richiede un mattone intero del tipo sbagliato nella cella, e dove finiscono le copie (acqua fredda) c'è solo nel 4-26% dei casi. Le linee estinte hanno gli stessi errori di quelle sopravvissute (0,31): muoiono presto, per competizione, non per errori. La catastrofe da errore va cercata con un lotto a errore base più alto, dopo aver corretto le mutazioni rifiutate.
+
 ## Candidati per forge
 
 Codice generico per giochi e simulazioni, da spostare in forge quando sarà stabile (dopo la taratura dello step 5) o quando avrà un secondo caso d'uso.
@@ -87,35 +106,45 @@ Codice generico per giochi e simulazioni, da spostare in forge quando sarà stab
 
 ## Prossime azioni
 
-1. Provare dal vivo (`pnpm dev`, oppure `pnpm screenshots`): pennello, anelli di convezione, colori dei replicatori.
-2. Partire con lo step 4: simulazioni in lotti, i tre giocatori simulati e le metriche.
+Step 5, taratura, nell'ordine:
+
+1. **Mutazioni rifiutate:** fare in modo che gli errori di copia avvengano davvero, conservando i mattoni (per esempio prendendo il mattone sbagliato dalle celle vicine o dalla scorta, oppure permettendo frazioni di mattone). Verifica: mutazioni per nascita vicine agli errori attesi.
+2. **Agency:** capire perché ogni corrente peggiora le cose e renderle utili. Ipotesi da provare con i lotti: anelli di convezione più deboli (la questione aperta del documento tecnico), pennello meno forte o gesti più rari, una regola "guidata" migliore (per esempio seguire il verso dell'anello di convezione invece di andargli contro).
+3. **Catastrofe da errore:** lotti con `--set baseError=0.03`, `0.05`, `0.1` dopo il punto 1.
+4. **Deriva:** una vasca davvero piccola (decine di replicatori) per confrontare le fissazioni con quelle di `base`.
+5. Provare dal vivo (`pnpm dev`, oppure `pnpm screenshots`): pennello, anelli di convezione, colori dei replicatori.
+
+I lotti sul portatile vanno lanciati con `--workers 4`; per le prove rapide bastano meno semi e meno tick (per esempio `--seeds 5 --ticks 30000`).
 
 ## Registro delle decisioni
 
-| Data       | Decisione                                                                                                                                                             | Dove è scritta                               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 28/11/2026 | Mattoni e lipidi come concentrazioni, mostrati a schermo come puntini campionati                                                                                      | Documento tecnico, Entità e Questioni aperte |
-| 28/11/2026 | Spazio continuo per gli agenti, campi su una griglia nascosta letta per interpolazione; indice spaziale per il vicinato                                               | Documento tecnico, Ambiente                  |
-| 28/11/2026 | Tutta la simulazione in un'unica entità `soup` con array tipizzati, nucleo puro in `src/sim/`, store con `copy-on-dispatch`                                           | Documento tecnico, Architettura              |
-| 28/11/2026 | Casualità con `createRng(seed)` di forge, stato del generatore dentro lo stato della simulazione                                                                      | Documento tecnico, Architettura              |
-| 28/11/2026 | Orologio a tick fissi nel tipo `Soup` invece del sistema `ticks` dell'engine                                                                                          | Documento tecnico, Architettura              |
-| 28/11/2026 | Lotti automatici prima delle protocellule                                                                                                                             | Questo documento, Step                       |
-| 28/11/2026 | _Four Fs_ resta nome in codice; titolo definitivo da scegliere                                                                                                        | Documento di game design, Visione            |
-| 28/11/2026 | File di documentazione con nomi in kebab-case                                                                                                                         | Questo documento                             |
-| 28/11/2026 | `v()` e IngloriousScript ovunque tranne nel nucleo `src/sim/`, che resta ad array tipizzati (13 volte più veloce, misurato); coordinate `v(x, 0, z)` come nell'engine | Documento tecnico, Architettura              |
-| 28/11/2026 | `@inglorious/store` sempre elencato esplicitamente accanto all'engine; in forge diventa dipendenza peer di engine e ssx                                               | Questo documento, Step 0                     |
-| 28/11/2026 | Griglia dei campi a 64 colonne invece di 128 (quattro volte più veloce, risoluzione sufficiente)                                                                      | Documento tecnico, Ambiente e Parametri      |
-| 28/11/2026 | Trasporto a volumi finiti, che conserva esattamente le quantità; degradazione lenta di mattoni e lipidi                                                               | Documento tecnico, Ambiente                  |
-| 28/11/2026 | Corrente di fondo da una funzione di corrente nulla sulle pareti, diversa per seme                                                                                    | Documento tecnico, Ambiente                  |
-| 28/11/2026 | IngloriousScript applicato solo ai file `.ijs`, non ai `.js`                                                                                                          | Documento tecnico, Architettura              |
-| 28/11/2026 | Mattoni mostrati come puntini colorati che nascono in proporzione alla concentrazione e seguono la corrente; liquido come immagine a bassa risoluzione smussata       | Documento tecnico, Come si vede              |
-| 28/11/2026 | I tratti del pennello sono l'unico input della simulazione; a gioco in pausa il pennello non spinge                                                                   | Documento tecnico, Interazione del giocatore |
-| 28/11/2026 | Il codice generico va in forge: orologio (`ticks`), griglia dei campi (`field.js`) e `split` subito; fisica dei fluidi in `utils/physics` solo dopo la taratura       | Questo documento, Candidati per forge        |
-| 28/11/2026 | Anelli di convezione accanto alle sorgenti calde, perché il ciclo termico avvenga anche senza giocatore                                                               | Documento tecnico, Ambiente                  |
-| 28/11/2026 | Le mutazioni incorporano un mattone diverso e richiedono di averlo a portata: i mattoni si conservano tipo per tipo                                                   | Documento tecnico, Mutazione                 |
-| 28/11/2026 | Il moto casuale dei replicatori è un vagare con persistenza invece di un salto per tick; la raccolta avviene dalla propria cella                                      | Documento tecnico, Ambiente e Replicazione   |
-| 28/11/2026 | Taratura iniziale per la sopravvivenza: calore delle sorgenti 0,06, soglie 0,5/0,2, decadimento base 0,0004                                                           | Documento tecnico, Parametri                 |
-| 28/11/2026 | Screenshot ripetibili nel repo: `pnpm screenshots [scenario]` gioca in Chrome e salva in `screenshots/` (ignorata da git)                                             | Questo documento                             |
+| Data       | Decisione                                                                                                                                                                               | Dove è scritta                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 28/11/2026 | Mattoni e lipidi come concentrazioni, mostrati a schermo come puntini campionati                                                                                                        | Documento tecnico, Entità e Questioni aperte |
+| 28/11/2026 | Spazio continuo per gli agenti, campi su una griglia nascosta letta per interpolazione; indice spaziale per il vicinato                                                                 | Documento tecnico, Ambiente                  |
+| 28/11/2026 | Tutta la simulazione in un'unica entità `soup` con array tipizzati, nucleo puro in `src/sim/`, store con `copy-on-dispatch`                                                             | Documento tecnico, Architettura              |
+| 28/11/2026 | Casualità con `createRng(seed)` di forge, stato del generatore dentro lo stato della simulazione                                                                                        | Documento tecnico, Architettura              |
+| 28/11/2026 | Orologio a tick fissi nel tipo `Soup` invece del sistema `ticks` dell'engine                                                                                                            | Documento tecnico, Architettura              |
+| 28/11/2026 | Lotti automatici prima delle protocellule                                                                                                                                               | Questo documento, Step                       |
+| 28/11/2026 | _Four Fs_ resta nome in codice; titolo definitivo da scegliere                                                                                                                          | Documento di game design, Visione            |
+| 28/11/2026 | File di documentazione con nomi in kebab-case                                                                                                                                           | Questo documento                             |
+| 28/11/2026 | `v()` e IngloriousScript ovunque tranne nel nucleo `src/sim/`, che resta ad array tipizzati (13 volte più veloce, misurato); coordinate `v(x, 0, z)` come nell'engine                   | Documento tecnico, Architettura              |
+| 28/11/2026 | `@inglorious/store` sempre elencato esplicitamente accanto all'engine; in forge diventa dipendenza peer di engine e ssx                                                                 | Questo documento, Step 0                     |
+| 28/11/2026 | Griglia dei campi a 64 colonne invece di 128 (quattro volte più veloce, risoluzione sufficiente)                                                                                        | Documento tecnico, Ambiente e Parametri      |
+| 28/11/2026 | Trasporto a volumi finiti, che conserva esattamente le quantità; degradazione lenta di mattoni e lipidi                                                                                 | Documento tecnico, Ambiente                  |
+| 28/11/2026 | Corrente di fondo da una funzione di corrente nulla sulle pareti, diversa per seme                                                                                                      | Documento tecnico, Ambiente                  |
+| 28/11/2026 | IngloriousScript applicato solo ai file `.ijs`, non ai `.js`                                                                                                                            | Documento tecnico, Architettura              |
+| 28/11/2026 | Mattoni mostrati come puntini colorati che nascono in proporzione alla concentrazione e seguono la corrente; liquido come immagine a bassa risoluzione smussata                         | Documento tecnico, Come si vede              |
+| 28/11/2026 | I tratti del pennello sono l'unico input della simulazione; a gioco in pausa il pennello non spinge                                                                                     | Documento tecnico, Interazione del giocatore |
+| 28/11/2026 | Il codice generico va in forge: orologio (`ticks`), griglia dei campi (`field.js`) e `split` subito; fisica dei fluidi in `utils/physics` solo dopo la taratura                         | Questo documento, Candidati per forge        |
+| 28/11/2026 | Anelli di convezione accanto alle sorgenti calde, perché il ciclo termico avvenga anche senza giocatore                                                                                 | Documento tecnico, Ambiente                  |
+| 28/11/2026 | Le mutazioni incorporano un mattone diverso e richiedono di averlo a portata: i mattoni si conservano tipo per tipo                                                                     | Documento tecnico, Mutazione                 |
+| 28/11/2026 | Il moto casuale dei replicatori è un vagare con persistenza invece di un salto per tick; la raccolta avviene dalla propria cella                                                        | Documento tecnico, Ambiente e Replicazione   |
+| 28/11/2026 | Taratura iniziale per la sopravvivenza: calore delle sorgenti 0,06, soglie 0,5/0,2, decadimento base 0,0004                                                                             | Documento tecnico, Parametri                 |
+| 28/11/2026 | Giocatori simulati a gesti (1 s di trascinamento, 2-4 s di pausa), "casuale" e "guidato" con gli stessi tempi e la stessa lunghezza trascinata, generatore separato da quello del brodo | Documento tecnico, Simulazioni automatiche   |
+| 28/11/2026 | Fissazione neutrale: un simbolo oltre il 95% con almeno 10 replicatori, contata una volta per simbolo; linee di discendenza dal fondatore per la soglia di errore                       | Documento tecnico, Simulazioni automatiche   |
+| 29/11/2026 | Primo verdetto: selezione sì, deriva solo per effetto del fondatore, agency negativa, mutazioni quasi tutte rifiutate; lo step 5 parte da mutazioni e agency                            | Questo documento, Step 4                     |
+| 28/11/2026 | Screenshot ripetibili nel repo: `pnpm screenshots [scenario]` gioca in Chrome e salva in `screenshots/` (ignorata da git)                                                               | Questo documento                             |
 
 ## Note aperte
 

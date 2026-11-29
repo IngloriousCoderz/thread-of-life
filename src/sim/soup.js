@@ -1,7 +1,6 @@
 import {
   createField,
   createGrid,
-  sample,
 } from "@inglorious/utils/data-structures/field.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 import { v } from "@inglorious/utils/v.js"
@@ -9,6 +8,12 @@ import { v } from "@inglorious/utils/v.js"
 import { BRICK_TYPES, createEnvironment, feed, wear } from "./environment.js"
 import { pushCurrent, stepCurrent } from "./fluid.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
+import {
+  createAgents,
+  liveAgents,
+  moveAgents,
+  seedAgents,
+} from "./replicators.js"
 import { measureFlow, transport } from "./transport.js"
 
 /**
@@ -35,28 +40,18 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
     lipids: createField(grid),
   }
 
-  const agents = {
-    count: 0,
-    x: new Float64Array(params.agentCapacity),
-    z: new Float64Array(params.agentCapacity),
-  }
-
-  for (let index = 0; index < params.initialAgents; index++) {
-    agents.x[index] = rng.random(0, params.width)
-    agents.z[index] = rng.random(0, params.depth)
-  }
-  agents.count = params.initialAgents
-
-  return {
+  const soup = {
     seed,
     tick: 0,
     params,
     grid,
     environment,
     fields,
-    rng: rng.getState(),
-    agents,
+    agents: createAgents(params.agentCapacity),
   }
+  seedAgents(soup, rng)
+  soup.rng = rng.getState()
+  return soup
 }
 
 const NO_INPUT = { strokes: [] }
@@ -81,6 +76,7 @@ export function stepSoup(soup, input = NO_INPUT) {
   carry(soup)
   wear(soup)
   moveAgents(soup, rng)
+  liveAgents(soup, rng)
 
   soup.rng = rng.getState()
   soup.tick += 1
@@ -127,29 +123,4 @@ function carry({ fields, grid, params }) {
   transport(temperature, flow, params.heatDiffusion)
   for (const field of bricks) transport(field, flow, params.brickDiffusion)
   transport(lipids, flow, params.lipidDiffusion)
-}
-
-/** Agents drift with the current where they are, plus Brownian motion, and bounce off the walls. */
-function moveAgents({ agents, fields, grid, params }, rng) {
-  const { width, depth, brownianStep } = params
-  const { u, v } = fields
-
-  for (let index = 0; index < agents.count; index++) {
-    const x = agents.x[index]
-    const z = agents.z[index]
-    agents.x[index] = reflect(
-      x + sample(u, grid, x, z) + rng.randomBinomial() * brownianStep,
-      width,
-    )
-    agents.z[index] = reflect(
-      z + sample(v, grid, x, z) + rng.randomBinomial() * brownianStep,
-      depth,
-    )
-  }
-}
-
-function reflect(value, size) {
-  if (value < 0) return -value
-  if (value > size) return 2 * size - value
-  return value
 }

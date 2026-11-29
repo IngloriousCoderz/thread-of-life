@@ -28,7 +28,10 @@ describe("environment", () => {
   test("bricks settle where release and breakdown balance out", () => {
     const decay = 0.01
     const soup = runSoup(
-      createSoup({ seed: 1, parameters: { brickDecay: decay } }),
+      createSoup({
+        seed: 1,
+        parameters: { brickDecay: decay, initialAgents: 0 },
+      }),
       2000,
     )
     const released = soup.params.sources.reduce(
@@ -52,7 +55,7 @@ describe("environment", () => {
   test("agents drift with the current", () => {
     const soup = createSoup({
       seed: 1,
-      parameters: { initialAgents: 200, brownianStep: 0 },
+      parameters: { initialAgents: 200, wanderSpeed: 0 },
     })
     const start = Float64Array.from(soup.agents.x)
 

@@ -122,5 +122,43 @@ function createBackground(grid, params, rng) {
     backgroundV[index] *= scale
   }
 
+  for (const source of params.sources) {
+    addConvection(grid, source, params, rng, backgroundU, backgroundV)
+  }
+
   return { backgroundU, backgroundV }
+}
+
+const PEAK_AT_ONE_SIGMA = Math.exp(-0.5)
+
+/**
+ * Warm water rises and cool water sinks, so each hot source keeps a ring of water
+ * turning beside it: a vortex whose centre is set off from the source, so the water
+ * it carries passes through the hot core and out into cooler water, round and round.
+ * It comes from a Gaussian stream function, so it never piles water up; which way
+ * it turns, and on which side of the source, depends on the seed.
+ */
+function addConvection(grid, source, params, rng, backgroundU, backgroundV) {
+  const { convectionRadius, convectionSpeed } = params
+  if (!convectionRadius || !convectionSpeed) return
+
+  const { columns, rows, cellSize } = grid
+  const angle = rng.random() * Math.PI * 2
+  const turn = rng.random() < 0.5 ? -1 : 1
+  const centreX = source.x + Math.cos(angle) * convectionRadius * 0.5
+  const centreZ = source.z + Math.sin(angle) * convectionRadius * 0.5
+  const sigma = convectionRadius / 2
+  // ψ = strength · exp(-d² / 2σ²); its speed peaks at d = σ, at strength / σ · e^(-1/2)
+  const strength = (turn * convectionSpeed * sigma) / PEAK_AT_ONE_SIGMA
+
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const index = row * columns + column
+      const dx = (column + 0.5) * cellSize - centreX
+      const dz = (row + 0.5) * cellSize - centreZ
+      const falloff = Math.exp(-(dx * dx + dz * dz) / (2 * sigma * sigma))
+      backgroundU[index] -= (strength * dz * falloff) / (sigma * sigma)
+      backgroundV[index] += (strength * dx * falloff) / (sigma * sigma)
+    }
+  }
 }

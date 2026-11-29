@@ -13,16 +13,17 @@ pnpm install
 pnpm dev
 ```
 
-| Command           | What it does                                  |
-| ----------------- | --------------------------------------------- |
-| `pnpm dev`        | Runs the game, reloading on every save        |
-| `pnpm test`       | Runs the tests in `test/` once                |
-| `pnpm test:watch` | Runs the tests again on every save            |
-| `pnpm simulate`   | Runs the soup without a renderer, timing it   |
-| `pnpm build`      | Builds the game into `dist/`, ready to deploy |
-| `pnpm preview`    | Serves the build                              |
-| `pnpm lint`       | Checks the code                               |
-| `pnpm format`     | Formats the code                              |
+| Command            | What it does                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Runs the game, reloading on every save                                                 |
+| `pnpm test`        | Runs the tests in `test/` once                                                         |
+| `pnpm test:watch`  | Runs the tests again on every save                                                     |
+| `pnpm simulate`    | Runs the soup without a renderer, timing it                                            |
+| `pnpm screenshots` | Plays the game in Chrome and saves screenshots to `screenshots/`; fails on page errors |
+| `pnpm build`       | Builds the game into `dist/`, ready to deploy                                          |
+| `pnpm preview`     | Serves the build                                                                       |
+| `pnpm lint`        | Checks the code                                                                        |
+| `pnpm format`      | Formats the code                                                                       |
 
 With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.com/reduxjs/redux-devtools) show every event and entity.
 

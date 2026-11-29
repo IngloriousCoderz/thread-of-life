@@ -16,6 +16,8 @@ export const DEFAULT_PARAMETERS = {
   // Current
   backgroundSpeed: 0.3,
   backgroundSwirls: 3,
+  convectionRadius: 100, // the ring of water each hot source keeps turning
+  convectionSpeed: 1,
   damping: 0.01,
   viscosity: 0.05,
   maxSpeed: 0.5, // in cells per tick, so concentrations never jump a cell
@@ -38,7 +40,7 @@ export const DEFAULT_PARAMETERS = {
       x: 200,
       z: 300,
       radius: 40,
-      heat: 0.02,
+      heat: 0.06,
       brickRate: 2,
       proportions: [0.4, 0.3, 0.2, 0.1],
     },
@@ -46,7 +48,7 @@ export const DEFAULT_PARAMETERS = {
       x: 600,
       z: 300,
       radius: 40,
-      heat: 0.02,
+      heat: 0.06,
       brickRate: 2,
       proportions: [0.1, 0.2, 0.3, 0.4],
     },
@@ -59,8 +61,22 @@ export const DEFAULT_PARAMETERS = {
   brushRadius: 40,
   brushStrength: 0.15,
 
-  // Agents
+  // Replicators
   initialAgents: 50,
+  initialSpread: 60, // around the first hot source
   agentCapacity: 4096,
-  brownianStep: 1.5,
+  wanderSpeed: 0.1, // typical speed of their own meandering
+  wanderPersistence: 0.95, // how much of it carries over from tick to tick
+  gatherRate: 1, // bricks of each type taken from the water per tick
+  hotThreshold: 0.5, // warm enough to separate the strands
+  coldThreshold: 0.2, // cool enough to assemble a copy
+  baseCopyTicks: 60,
+  mineralSpeedup: 2,
+  baseError: 0.01,
+  fidelityEffect: 0.9,
+  baseDecay: 0.0004,
+  decayStabilityEffect: 0.8,
+  birthRadius: 6,
+  crowdRadius: 10,
+  maxCrowd: 4, // replicators within the crowd radius, the parent included
 }

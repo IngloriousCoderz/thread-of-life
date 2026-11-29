@@ -69,14 +69,16 @@ Poche regole locali, applicate a ogni replicatore a ogni tick; tutto il resto de
 
 ### Replicazione
 
-1. **Raccolta:** il replicatore assorbe dall'intorno (raggio r) i mattoni che gli servono, uno per simbolo del genoma, fino ad averne la scorta completa.
-2. **Ciclo termico:** la copia parte solo dopo che il replicatore è passato da una zona calda (separazione dei filamenti) e poi da una fredda (assemblaggio). Sono le correnti a portarlo da una zona all'altra.
+1. **Raccolta:** il replicatore assorbe dalla cella in cui si trova (raggio r ≈ una cella, 12,5 unità) i mattoni che gli servono, uno per simbolo del genoma, al massimo uno per tipo per tick, fino ad averne la scorta completa.
+2. **Ciclo termico:** la copia parte solo dopo che il replicatore è passato da una zona calda (temperatura ≥ 0,5: separazione dei filamenti) e poi da una fredda (≤ 0,2: assemblaggio), con la scorta completa. Dopo ogni copia serve un nuovo passaggio dal caldo. Sono le correnti a portarlo da una zona all'altra.
 3. **Copia:** dura un certo numero di tick: base × (1 + stabilità) / (0,5 + velocità). Su una superficie minerale la durata si dimezza.
-4. **Nascita:** la copia compare accanto al genitore, a una distanza casuale entro un piccolo raggio. Se entro il raggio di affollamento ci sono già troppi replicatori (densità massima), la copia fallisce e i mattoni tornano nell'ambiente.
+4. **Nascita:** la copia compare accanto al genitore, a una distanza casuale entro 6 unità. Se entro il raggio di affollamento (10 unità) ci sono già 4 replicatori, genitore compreso, la copia fallisce e i mattoni tornano nell'ambiente. Fallisce anche se la vasca ha raggiunto la capienza massima di agenti.
 
 ### Mutazione
 
 Durante la copia ogni simbolo ha una probabilità di errore (vedi Genoma e proprietà) e viene sostituito da un altro simbolo a caso. Nessun'altra fonte di variazione.
+
+Un errore significa che è stato incorporato un mattone diverso, quindi può avvenire solo se nella cella ce n'è uno: il mattone giusto torna nell'acqua e quello sbagliato viene preso dall'acqua. Così i mattoni si conservano tipo per tipo: ogni mattone è libero nell'acqua, nella scorta di un replicatore o dentro un genoma, e le regole lo spostano solo tra questi tre posti.
 
 ### Decadimento
 
@@ -98,9 +100,10 @@ Lo spazio è continuo: gli agenti hanno posizioni in virgola mobile e si muovono
 Perché non tutto a particelle: un fluido a particelle (SPH) costa molto di più e non serve agli obiettivi del prototipo. Campi su griglia e agenti continui sono l'approccio classico ("Stable Fluids" di Jos Stam).
 
 - **Fluido:** campo di velocità. A ogni tick: spinta verso la corrente di fondo, viscosità, trasporto di sé stesso (semi-lagrangiano), proiezione che toglie la parte che comprimerebbe l'acqua (20 iterazioni di Gauss-Seidel rosso-nero, in ordine fisso perché resti deterministico), smorzamento e tetto di velocità (mezza cella per tick). Le pareti non lasciano passare acqua. Non è una vera fluidodinamica, ma una spinta diventa davvero un vortice e si spegne in pochi secondi.
+- **Anelli di convezione:** l'acqua calda sale e quella fredda scende, quindi accanto a ogni sorgente gira un anello d'acqua (raggio 100 unità, velocità 1 unità per tick). Il centro dell'anello è spostato rispetto alla sorgente, così l'acqua trasportata passa dal nucleo caldo all'acqua più fresca e torna indietro: il ciclo termico avviene da solo, lentamente. Viene da una funzione di corrente gaussiana, quindi non accumula acqua; verso e lato dipendono dal seme. Senza questi anelli, nelle simulazioni senza giocatore i replicatori si estinguevano sempre: dopo la prima copia nessuno tornava al caldo.
 - **Corrente di fondo:** debole (0,3 unità per tick) e stabile, fatta di qualche grande vortice che dipende dal seme. Viene da una funzione di corrente nulla sulle pareti, quindi non le attraversa e non accumula acqua. La corrente vi tende con lo stesso ritmo con cui si smorza, così senza disturbi si assesta proprio lì.
-- **Movimento degli agenti:** a ogni tick un replicatore si sposta secondo la corrente nel suo punto (interpolata) più un piccolo moto casuale (diffusione browniana). Le protocellule, più grandi, risentono meno del moto casuale. Le pareti della vasca riflettono gli agenti.
-- **Vicinato:** per trovare gli agenti e le risorse entro un raggio (raccolta, affollamento, incapsulamento) si usa un indice spaziale a secchi, ricostruito a ogni tick. È un dettaglio di calcolo, non una griglia di gioco.
+- **Movimento degli agenti:** a ogni tick un replicatore si sposta secondo la corrente nel suo punto (interpolata) più un vagare suo: una piccola velocità casuale che cambia poco da un tick all'altro (0,1 unità per tick, persistenza 0,95). Sulle lunghe distanze si sparpaglia come il moto browniano, ma a schermo serpeggia invece di tremolare. Le protocellule, più grandi, risentiranno meno del moto casuale. Le pareti della vasca riflettono gli agenti.
+- **Vicinato:** per contare gli agenti entro un raggio (affollamento, e allo step 6 incapsulamento) si usa un indice spaziale a secchi grandi quanto il raggio di affollamento, ricostruito a ogni tick (`src/sim/neighbours.js`). Tiene una copia delle posizioni, quindi risponde in modo coerente anche mentre nel tick nascono e muoiono agenti. È un dettaglio di calcolo, non una griglia di gioco.
 - **Temperatura:** le sorgenti calde scaldano le celle vicine (più al centro), il calore si diffonde, viene trasportato dalla corrente e si disperde verso la temperatura ambiente. Scala indicativa: 0 ambiente, circa 1 al centro di una sorgente.
 - **Mattoni e lipidi:** quantità per cella e per tipo. Le sorgenti rilasciano mattoni a ritmo costante, con proporzioni diverse tra una sorgente e l'altra; i lipidi si formano lentamente nelle zone lipidiche. Anche loro sono trasportati dalla corrente e si diffondono.
 - **Degradazione:** mattoni e lipidi si degradano lentamente (idrolisi). Senza replicatori a consumarli, la quantità totale si assesta dove rilascio e degradazione si bilanciano, invece di crescere per sempre.
@@ -195,34 +198,38 @@ La simulazione è una funzione deterministica dallo stato e dagli input allo sta
 
 I valori sotto sono punti di partenza da tarare con le simulazioni automatiche, non decisioni.
 
-| Parametro                                     | Valore iniziale                                                  |
-| --------------------------------------------- | ---------------------------------------------------------------- |
-| Vasca                                         | 800 (x) × 600 (z) unità, spazio continuo                         |
-| Griglia nascosta dei campi                    | 64 × 48 celle da 12,5 unità                                      |
-| Tick al secondo (1×)                          | 30                                                               |
-| Corrente di fondo                             | 0,3 unità per tick, 3 vortici                                    |
-| Smorzamento della corrente                    | 1% per tick                                                      |
-| Viscosità                                     | 0,05                                                             |
-| Velocità massima della corrente               | 0,5 celle per tick                                               |
-| Sorgenti: calore, mattoni                     | 0,02 per tick; 2 mattoni per tick                                |
-| Raffreddamento                                | 1% per tick verso l'ambiente                                     |
-| Degradazione di mattoni e lipidi              | 0,05% per tick                                                   |
-| Zona lipidica                                 | 1, 0,5 lipidi per tick                                           |
-| Lunghezza del genoma                          | 32 simboli, alfabeto di 4                                        |
-| Replicatori iniziali                          | 50, con genomi casuali, vicino a una sorgente                    |
-| Sorgenti calde                                | 2, con proporzioni di mattoni diverse                            |
-| Errore base per simbolo                       | 0,01                                                             |
-| Durata base della copia                       | 60 tick                                                          |
-| Decadimento base                              | 0,001 per tick                                                   |
-| Densità massima                               | 4 replicatori entro il raggio di affollamento (raggio da tarare) |
-| Soglia lipidi per l'incapsulamento            | Da tarare                                                        |
-| Replicatori per dividere una protocellula (N) | 8                                                                |
-| Durata di una simulazione automatica          | 100.000 tick                                                     |
+| Parametro                                     | Valore iniziale                                             |
+| --------------------------------------------- | ----------------------------------------------------------- |
+| Vasca                                         | 800 (x) × 600 (z) unità, spazio continuo                    |
+| Griglia nascosta dei campi                    | 64 × 48 celle da 12,5 unità                                 |
+| Tick al secondo (1×)                          | 30                                                          |
+| Corrente di fondo                             | 0,3 unità per tick, 3 vortici                               |
+| Smorzamento della corrente                    | 1% per tick                                                 |
+| Viscosità                                     | 0,05                                                        |
+| Velocità massima della corrente               | 0,5 celle per tick                                          |
+| Sorgenti: calore, mattoni                     | 0,06 per tick (circa 1 al centro); 2 mattoni per tick       |
+| Raffreddamento                                | 1% per tick verso l'ambiente                                |
+| Degradazione di mattoni e lipidi              | 0,05% per tick                                              |
+| Zona lipidica                                 | 1, 0,5 lipidi per tick                                      |
+| Lunghezza del genoma                          | 32 simboli, alfabeto di 4                                   |
+| Replicatori iniziali                          | 50, con genomi casuali, entro 60 unità dalla prima sorgente |
+| Sorgenti calde                                | 2, con proporzioni di mattoni diverse                       |
+| Errore base per simbolo                       | 0,01                                                        |
+| Durata base della copia                       | 60 tick                                                     |
+| Soglie del ciclo termico                      | caldo ≥ 0,5, freddo ≤ 0,2                                   |
+| Raccolta                                      | 1 mattone per tipo per tick, dalla propria cella            |
+| Vagare dei replicatori                        | 0,1 unità per tick, persistenza 0,95                        |
+| Anelli di convezione                          | raggio 100 unità, 1 unità per tick                          |
+| Decadimento base                              | 0,0004 per tick                                             |
+| Densità massima                               | 4 replicatori entro 10 unità, genitore compreso             |
+| Soglia lipidi per l'incapsulamento            | Da tarare                                                   |
+| Replicatori per dividere una protocellula (N) | 8                                                           |
+| Durata di una simulazione automatica          | 100.000 tick                                                |
 
 **Questioni aperte:**
 
-- [ ] I replicatori iniziali compaiono già formati o devono assemblarsi dai mattoni? Per il prototipo: già formati.
-- [ ] Il ciclo termico obbligatorio rende la replicazione troppo difficile senza giocatore? Lo diranno le simulazioni con strategia "nessuno".
+- [x] I replicatori iniziali compaiono già formati o devono assemblarsi dai mattoni? Per il prototipo: già formati (i loro mattoni si aggiungono a quelli dell'acqua).
+- [ ] Il ciclo termico obbligatorio rende la replicazione troppo difficile senza giocatore? Senza anelli di convezione sì: estinzione in tutti i semi provati. Con gli anelli la popolazione cresce senza giocatore (5 semi su 5, 300-660 replicatori a 30.000 tick; con il seme 2 si assesta intorno a 800 verso i 100.000). Da verificare che il giocatore conti ancora (step 4): se senza giocatore va già tutto bene, gli anelli potrebbero dover essere più deboli.
 - [x] Rappresentare i mattoni come particelle o come concentrazioni? **Concentrazioni** nella simulazione, mostrate a schermo come puntini campionati: la velocità dell'una e la leggibilità dell'altra.
 - [x] Griglia o spazio continuo? **Spazio continuo** per gli agenti, campi su griglia nascosta (vedi Ambiente).
 - [ ] Cosa mostra l'osservatorio nel prototipo: almeno popolazione nel tempo e distribuzione dei tratti.

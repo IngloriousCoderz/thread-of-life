@@ -17,7 +17,7 @@ Gli step per costruire il prototipo descritto nel [documento tecnico](brodo-prim
 | 0   | **Fondamenta:** `createRng(seed)` in forge, struttura `src/sim/` (pura) + entità `soup` con `copy-on-dispatch` e orologio a tick fissi, velocità pausa/1×/4×/16×, test di determinismo      | I test passano e stesso seme dà stesso stato                             | Fatto   |
 | 1   | **Ambiente senza renderer:** griglia nascosta dei campi, fluido (smorzamento, diffusione, trasporto), temperatura dalle sorgenti, mattoni e lipidi; agenti mossi dalla corrente interpolata | Test su conservazione della massa, determinismo e diffusione plausibile  | Fatto   |
 | 2   | **Prima vista e pennello:** campi disegnati come liquido sfumato, pennello di corrente, misura delle prestazioni                                                                            | Si vede l'acqua muoversi col dito e si sa quanto costa un tick           | Fatto   |
-| 3   | **Replicatori:** genoma, tratti, indice spaziale, raccolta, ciclo termico, copia, mutazione, decadimento, riciclo                                                                           | Un test per ogni regola; a schermo la popolazione cresce e si stabilizza | Da fare |
+| 3   | **Replicatori:** genoma, tratti, indice spaziale, raccolta, ciclo termico, copia, mutazione, decadimento, riciclo                                                                           | Un test per ogni regola; a schermo la popolazione cresce e si stabilizza | Fatto   |
 | 4   | **Lotti e metriche:** script da riga di comando, i 3 giocatori simulati, metriche (popolazione, tratti medi, Shannon, fissazioni neutrali, catastrofe da errore)                            | Primo verdetto sui criteri 2, 3 e 4 con soli replicatori liberi          | Da fare |
 | 5   | **Taratura** dei parametri sulla base dei lotti                                                                                                                                             | Selezione e deriva visibili in modo affidabile                           | Da fare |
 | 6   | **Protocellule:** incapsulamento, vantaggi e svantaggi, divisione                                                                                                                           | Criterio 1: nascono da sole in una buona quota dei lotti                 | Da fare |
@@ -60,22 +60,35 @@ Lo step 2 viene presto di proposito: vedere il fluido serve sia per il debug sia
 - Misure in Chrome senza schermo: simulazione 0,6-1,1 ms per tick, disegno 0,5-0,8 ms per frame, 60 fps anche a 16×.
 - Spostati in forge e pubblicati: `ticks` che tiene il ritmo, con `game.timeScale` e `maxPerFrame` (engine 24.4.0); `data-structures/field.js` e `split` in `math/segment.js` (utils 5.6.0).
 
+## Step 3 – cosa c'è
+
+- `src/sim/genome.js`: regioni e tratti, tasso di errore, durata della copia, probabilità di degradarsi, copia con mutazioni.
+- `src/sim/replicators.js`: agenti come array tipizzati (posizione, vagare, genoma, tratti, mattoni necessari e raccolti, stato del ciclo termico e della copia), semina iniziale, movimento, regole (degradazione, raccolta, ciclo termico, copia, nascita, affollamento), contatori (`tally`: nascite, copie fallite per affollamento, morti, copie avviate, mutazioni).
+- `src/sim/neighbours.js`: indice spaziale a secchi per contare i vicini.
+- `src/sim/environment.js`: anelli di convezione accanto alle sorgenti.
+- Vista: replicatori colorati dai tratti (rosso velocità, verde fedeltà, blu stabilità), anello attorno a chi si sta copiando. HUD con replicatori, nascite e morti.
+- Test: un test per regola (tratti, regione neutrale, errore, durata, degradazione, copia perfetta e con errori, mutazione rifiutata, mattoni necessari, raccolta, scorta completa, ciclo termico, durata e minerali, nascita, affollamento, mutazione che richiede un mattone, degradazione che restituisce i mattoni), conservazione dei mattoni tipo per tipo con i replicatori attivi, crescita della popolazione, anelli di convezione.
+- Comportamento senza giocatore (seme 2): 72 replicatori a 3.000 tick, 496 a 30.000, circa 800 da 90.000 in poi. La stabilità media sale da 0,33 a 0,63, la velocità scende da 0,27 a 0,11: la selezione si vede già. La fedeltà scende (0,17 → 0,06), forse perché con errore base 0,01 non conviene pagarla: da guardare allo step 4.
+- Prestazioni: 0,45-0,5 ms per tick in Node con 500-800 replicatori; in Chrome 0,52 ms per tick e 57-60 fps a 16× con 118 replicatori.
+
 ## Candidati per forge
 
 Codice generico per giochi e simulazioni, da spostare in forge quando sarà stabile (dopo la taratura dello step 5) o quando avrà un secondo caso d'uso.
 
-| Cosa                                                                       | Dove è ora                                            | Destinazione                                                                                                                      | Quando                 |
-| -------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Corrente alla Stam e trasporto conservativo                                | `src/sim/fluid.js`, `src/sim/transport.js`            | `@inglorious/utils/physics`, come funzioni pure (non un pacchetto nuovo); la spinta verso la corrente di fondo diventa un'opzione | Dopo la taratura       |
-| Disegno di un campo come immagine smussata                                 | `paintFields`/`drawFields` in `src/view/soup-view.js` | `@inglorious/renderer-2d`, con i colori passati come funzione                                                                     | Dopo la taratura       |
-| Puntini trasportati da un campo e nati in proporzione a una concentrazione | `updateMotes` in `src/view/soup-view.js`              | Insieme al disegno dei campi                                                                                                      | Insieme al punto sopra |
-| Trascinamento unificato mouse e dito                                       | `startDrag`/`drag` in `src/game.ijs`                  | Comportamento dell'engine (inizio, spostamento, fine)                                                                             | Al secondo caso d'uso  |
-| Registrazione e riproduzione degli input                                   | `runSoup` con la mappa tick → input                   | Registratore generico per giochi deterministici                                                                                   | Allo step 7            |
+| Cosa                                                                                       | Dove è ora                                            | Destinazione                                                                                                                      | Quando                                                 |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Corrente alla Stam e trasporto conservativo                                                | `src/sim/fluid.js`, `src/sim/transport.js`            | `@inglorious/utils/physics`, come funzioni pure (non un pacchetto nuovo); la spinta verso la corrente di fondo diventa un'opzione | Dopo la taratura                                       |
+| Disegno di un campo come immagine smussata                                                 | `paintFields`/`drawFields` in `src/view/soup-view.js` | `@inglorious/renderer-2d`, con i colori passati come funzione                                                                     | Dopo la taratura                                       |
+| Puntini trasportati da un campo e nati in proporzione a una concentrazione                 | `updateMotes` in `src/view/soup-view.js`              | Insieme al disegno dei campi                                                                                                      | Insieme al punto sopra                                 |
+| Trascinamento unificato mouse e dito                                                       | `startDrag`/`drag` in `src/game.ijs`                  | Comportamento dell'engine (inizio, spostamento, fine)                                                                             | Al secondo caso d'uso                                  |
+| Indice spaziale a secchi per contare i vicini                                              | `src/sim/neighbours.js`                               | `@inglorious/utils`, accanto a `field.js`                                                                                         | Allo step 6, quando servirà anche per l'incapsulamento |
+| Screenshot di momenti di gioco con Chrome e Vite, che falliscono sugli errori della pagina | `scripts/screenshots.js`                              | Uno script dei template di create-game, o accanto a `listing-assets` di `@inglorious/capacitor`                                   | Quando servirà in un secondo gioco                     |
+| Registrazione e riproduzione degli input                                                   | `runSoup` con la mappa tick → input                   | Registratore generico per giochi deterministici                                                                                   | Allo step 7                                            |
 
 ## Prossime azioni
 
-1. Provare il pennello dal vivo (`pnpm dev`) e tarare raggio e intensità se serve.
-2. Partire con lo step 3: i replicatori, ritarando anche il moto browniano, che a schermo fa tremolare gli agenti.
+1. Provare dal vivo (`pnpm dev`, oppure `pnpm screenshots`): pennello, anelli di convezione, colori dei replicatori.
+2. Partire con lo step 4: simulazioni in lotti, i tre giocatori simulati e le metriche.
 
 ## Registro delle decisioni
 
@@ -98,6 +111,11 @@ Codice generico per giochi e simulazioni, da spostare in forge quando sarà stab
 | 28/11/2026 | Mattoni mostrati come puntini colorati che nascono in proporzione alla concentrazione e seguono la corrente; liquido come immagine a bassa risoluzione smussata       | Documento tecnico, Come si vede              |
 | 28/11/2026 | I tratti del pennello sono l'unico input della simulazione; a gioco in pausa il pennello non spinge                                                                   | Documento tecnico, Interazione del giocatore |
 | 28/11/2026 | Il codice generico va in forge: orologio (`ticks`), griglia dei campi (`field.js`) e `split` subito; fisica dei fluidi in `utils/physics` solo dopo la taratura       | Questo documento, Candidati per forge        |
+| 28/11/2026 | Anelli di convezione accanto alle sorgenti calde, perché il ciclo termico avvenga anche senza giocatore                                                               | Documento tecnico, Ambiente                  |
+| 28/11/2026 | Le mutazioni incorporano un mattone diverso e richiedono di averlo a portata: i mattoni si conservano tipo per tipo                                                   | Documento tecnico, Mutazione                 |
+| 28/11/2026 | Il moto casuale dei replicatori è un vagare con persistenza invece di un salto per tick; la raccolta avviene dalla propria cella                                      | Documento tecnico, Ambiente e Replicazione   |
+| 28/11/2026 | Taratura iniziale per la sopravvivenza: calore delle sorgenti 0,06, soglie 0,5/0,2, decadimento base 0,0004                                                           | Documento tecnico, Parametri                 |
+| 28/11/2026 | Screenshot ripetibili nel repo: `pnpm screenshots [scenario]` gioca in Chrome e salva in `screenshots/` (ignorata da git)                                             | Questo documento                             |
 
 ## Note aperte
 

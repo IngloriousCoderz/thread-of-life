@@ -13,7 +13,6 @@ import { BRICK_TYPES } from "../sim/environment.js"
 
 export const BRICK_COLORS = ["#4fc3f7", "#f06292", "#ffd54f", "#81c784"]
 const WATER = [8, 22, 38]
-const AGENT_COLOR = "#ffffff"
 const MOTE_COUNT = 1500
 const MOTE_SIZE = 2
 const MOTE_LIFE = [60, 180] // ticks
@@ -211,18 +210,31 @@ function drawMotes(ctx, motes) {
   ctx.restore()
 }
 
+/**
+ * Replicators coloured by what their genome makes them: red for copying speed, green
+ * for fidelity, blue for stability, so a population that is changing changes colour.
+ * One copying itself has a ring around it.
+ */
 function drawAgents(ctx, { agents }) {
   ctx.save()
-  ctx.fillStyle = AGENT_COLOR
   for (let index = 0; index < agents.count; index++) {
-    ctx.fillRect(
-      agents.x[index] - AGENT_SIZE / 2,
-      -agents.z[index] - AGENT_SIZE / 2,
-      AGENT_SIZE,
-      AGENT_SIZE,
-    )
+    const x = agents.x[index]
+    const z = -agents.z[index]
+    ctx.fillStyle = traitColor(agents, index)
+    ctx.fillRect(x - AGENT_SIZE / 2, z - AGENT_SIZE / 2, AGENT_SIZE, AGENT_SIZE)
+    if (agents.copying[index]) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"
+      ctx.beginPath()
+      ctx.arc(x, z, AGENT_SIZE, 0, Math.PI * 2)
+      ctx.stroke()
+    }
   }
   ctx.restore()
+}
+
+export function traitColor({ speed, fidelity, stability }, index) {
+  const channel = (value) => Math.round(90 + 165 * value)
+  return `rgb(${channel(speed[index])}, ${channel(fidelity[index])}, ${channel(stability[index])})`
 }
 
 function drawBrush(ctx, { params }, [x, , z], dragging) {

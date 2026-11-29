@@ -52,3 +52,6 @@ lerna-debug.log*
 
 # Store listing images (pnpm mobile:listing-assets)
 /listing-assets/
+
+# Screenshots (pnpm screenshots)
+/screenshots/

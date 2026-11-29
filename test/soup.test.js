@@ -13,6 +13,7 @@ function snapshot({ tick, rng, agents, fields }) {
       ...fields.bricks,
       fields.lipids,
     ].map((field) => Array.from(field)),
+    genomes: Array.from(agents.genomes.subarray(0, agents.count * 32)),
     x: Array.from(agents.x.subarray(0, agents.count)),
     z: Array.from(agents.z.subarray(0, agents.count)),
   }
@@ -47,7 +48,7 @@ describe("soup", () => {
     const soup = runSoup(
       createSoup({
         seed: 3,
-        parameters: { width: 50, depth: 30, brownianStep: 10 },
+        parameters: { width: 50, depth: 30, wanderSpeed: 10, sources: [] },
       }),
       1000,
     )

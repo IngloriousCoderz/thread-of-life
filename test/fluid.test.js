@@ -1,4 +1,7 @@
-import { createField } from "@inglorious/utils/data-structures/field.js"
+import {
+  cellCenter,
+  createField,
+} from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
 import { divergence, pushCurrent, stepCurrent } from "@/sim/fluid.js"
@@ -63,8 +66,8 @@ describe("current", () => {
   })
 
   test("settles into a weak background current that depends on the seed", () => {
-    const first = createSoup({ seed: 1 })
-    const second = createSoup({ seed: 2 })
+    const first = createSoup({ seed: 1, parameters: { convectionSpeed: 0 } })
+    const second = createSoup({ seed: 2, parameters: { convectionSpeed: 0 } })
 
     for (let tick = 0; tick < 300; tick++) {
       stepCurrent(first)
@@ -76,5 +79,23 @@ describe("current", () => {
       first.params.backgroundSpeed * 1.5,
     )
     expect(Array.from(first.fields.u)).not.toEqual(Array.from(second.fields.u))
+  })
+
+  test("keeps a ring of water turning beside each hot source", () => {
+    const soup = createSoup({ seed: 3, parameters: { backgroundSpeed: 0 } })
+    const { backgroundU: u, backgroundV: v } = soup.environment
+
+    for (const { x, z } of soup.params.sources) {
+      let fastestNear = 0
+      for (let index = 0; index < u.length; index++) {
+        const [cx, cz] = cellCenter(soup.grid, index)
+        if (Math.hypot(cx - x, cz - z) < soup.params.convectionRadius) {
+          fastestNear = Math.max(fastestNear, Math.hypot(u[index], v[index]))
+        }
+      }
+      expect(fastestNear).toBeGreaterThan(soup.params.convectionSpeed * 0.8)
+    }
+    const swirl = divergence(u, v, soup.grid, createField(soup.grid))
+    expect(Math.max(...swirl.map(Math.abs))).toBeLessThan(0.05)
   })
 })

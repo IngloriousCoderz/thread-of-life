@@ -1,5 +1,5 @@
 // Prints what a batch says about the success criteria: emergence of protocells (1),
-// selection (2), drift (3) and agency (4), plus the error threshold.
+// selection (2), drift (3) and agency (4), plus the error threshold and parasites.
 //
 // Usage: pnpm batch:report batches/<name>.json
 import { readFile } from "node:fs/promises"
@@ -60,6 +60,7 @@ export function printReport({ runs, ticks }) {
   selection(runs)
   drift(runs, length)
   errors(groups)
+  parasites(groups)
 }
 
 /**
@@ -129,7 +130,7 @@ function agency(runs, length) {
         .map((run) => [run.seed, run]),
     )
     if (!nobody.size) continue
-    for (const player of ["random", "guided", "colonizer", "wary"]) {
+    for (const player of ["random", "guided", "colonizer", "wary", "builder"]) {
       const pairs = group
         .filter((run) => run.player === player && nobody.has(run.seed))
         .map((run) => [run, nobody.get(run.seed)])
@@ -522,6 +523,91 @@ function errors(groups) {
         fixed(mean(group.map((run) => run.extinctLines.length)), 1),
         fixed(mean(lost.map((line) => line.errors)), 2),
         fixed(mean(surviving), 2),
+      ]
+    }),
+  )
+}
+
+/**
+ * Step 6: parasites, strands that lost their replicase. How often copies make them,
+ * how much of the line they become, and whether membranes keep them apart: their
+ * share inside protocells against outside, and the protocells by what they hold.
+ */
+function parasites(groups) {
+  const runs = [...groups.values()].flat()
+  if (!runs.some((run) => last(run).parasites)) return
+  section(
+    "Parasites: share of the line's strands (mean over time, peak), outside and inside protocells at the end, protocells at the end",
+  )
+  const share = (sample) => {
+    const { count } = sample.parasites ?? { count: 0 }
+    const strands = sample.population + count
+    return strands ? count / strands : NaN
+  }
+  table(
+    [
+      "tank",
+      "player",
+      "losses/birth",
+      "hijacks/copy",
+      "share",
+      "peak",
+      "outside",
+      "inside",
+      "healthy/infected/overrun",
+    ],
+    [...groups].map(([, group]) => {
+      const ends = group.map(last)
+      const insideShare = ends.map((sample) => {
+        const inside = sample.protocells?.inside ?? 0
+        return inside ? (sample.parasites?.inside ?? 0) / inside : NaN
+      })
+      const outsideShare = ends.map((sample) => {
+        const parasitesOut =
+          (sample.parasites?.count ?? 0) - (sample.parasites?.inside ?? 0)
+        const out =
+          sample.population +
+          (sample.parasites?.count ?? 0) -
+          (sample.protocells?.inside ?? 0)
+        return out > 0 ? parasitesOut / out : NaN
+      })
+      const cells = ["healthy", "infected", "overrun"].map((state) =>
+        fixed(mean(ends.map((sample) => sample.parasites?.[state] ?? 0)), 1),
+      )
+      return [
+        group[0].environment,
+        group[0].player,
+        fixed(
+          mean(
+            group.map(
+              (run) => last(run).losses / Math.max(1, last(run).births),
+            ),
+          ),
+          3,
+        ),
+        fixed(
+          mean(
+            group.map(
+              (run) => last(run).hijacks / Math.max(1, last(run).copies),
+            ),
+          ),
+          3,
+        ),
+        fixed(mean(group.map((run) => mean(run.samples.map(share)))), 2),
+        fixed(
+          mean(
+            group.map((run) =>
+              Math.max(
+                ...run.samples.map(share).filter((v) => !Number.isNaN(v)),
+                0,
+              ),
+            ),
+          ),
+          2,
+        ),
+        fixed(mean(outsideShare), 2),
+        fixed(mean(insideShare), 2),
+        cells.join("/"),
       ]
     }),
   )

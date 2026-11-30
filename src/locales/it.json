@@ -21,9 +21,20 @@
     "resume": "Riprendi",
     "restart": "Ricomincia il capitolo",
     "chapters": "Capitoli",
-    "back": "Indietro"
+    "back": "Indietro",
+    "toTitle": "Schermata iniziale"
   },
   "chapters": {
     "title": "Capitoli"
+  },
+  "title": {
+    "name": "Out of the Goo",
+    "play": "Gioca",
+    "quit": "Esci"
+  },
+  "gameOver": {
+    "title": "La tua linea si è estinta",
+    "text": "Non resta nessun replicatore che possa copiarsi. Niente può riportare in vita la linea: l'evoluzione non dà seconde possibilità. Ma puoi ricominciare il capitolo.",
+    "retry": "Riprova"
   }
 }

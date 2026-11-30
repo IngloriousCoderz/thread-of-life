@@ -1,6 +1,6 @@
 # Out of the Goo
 
-A game made with the [Inglorious Engine](https://inglorious-engine.vercel.app/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
+A game made with the [Inglorious Engine](https://inglorious.dev/engine/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
 
 An educational game about evolution: you start as the environment of a primordial soup, stirring currents so replicating molecules meet what they need, and selection takes it from there. The design and the plan are in [`docs/`](docs/): start from [`docs/action-plan.md`](docs/action-plan.md).
 
@@ -39,7 +39,7 @@ With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.c
 
 ## Learn more
 
-- [Engine documentation](https://inglorious-engine.vercel.app/)
+- [Engine documentation](https://inglorious.dev/engine)
 - [Example games](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/examples/games)
 
 ## IngloriousScript

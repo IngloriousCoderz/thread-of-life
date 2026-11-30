@@ -3,7 +3,7 @@ import { scenes } from "@inglorious/store/scenes"
 
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { cardButtons, menuHeight, veilOver } from "../view/card-view.js"
-import { noteInAddress, query } from "./address.js"
+import { notePageInAddress, pageInAddress } from "./address.js"
 
 // The cards of the story, shown by the game's state machine over the soup. Texts are
 // catalogue keys, translated when drawn: a chapter's under its folder's name (see
@@ -16,10 +16,20 @@ const CARD = {
   collisions: veilOver(TANK),
 }
 
-/** The chapter named in the address (`?chapter=2`), if there is one, else the first. */
+/**
+ * The number of the chapter named in the address (`/chapter-2`), so a link lands on
+ * it; 0 if there is none, for the start screen.
+ */
 export function startChapter(chapters) {
-  const number = Number.parseInt(query.get("chapter") ?? "1", 10)
-  return chapters[number - 1] ? number : 1
+  return chapters.findIndex(({ key }) => key === pageInAddress()) + 1
+}
+
+/**
+ * Whether the game can close itself: only as an installed app, in a window of its
+ * own. A browser tab refuses, so there the start screen has no Quit.
+ */
+export function canQuit() {
+  return Boolean(globalThis.matchMedia?.("(display-mode: standalone)").matches)
 }
 
 /**
@@ -28,18 +38,25 @@ export function startChapter(chapters) {
  * `chapters/<chapter>/chapter.ijs`). The entity's `chapter` is the number of the one
  * being played.
  *
+ * - "title": the start screen, at the address's root: play from the first chapter,
+ *   choose one, or quit where the game can close itself (`canQuit`).
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
  * - "complete": its closing card over the paused soup; Space or "Keep playing" plays
  *   on, "Next chapter" starts the next one.
  * - "sandbox": playing on after the goal.
+ * - "gameOver": the line is lost (the chapter's `isLost`), while playing or playing
+ *   on: a card over the paused soup, to try the chapter again from the start, or
+ *   go back to the start screen.
  * - "menu": Esc from any of those pauses under a menu: resume, next chapter (once
- *   this one is complete), restart the chapter, choose another. Esc again resumes.
+ *   this one is complete), restart the chapter, choose another, back to the start
+ *   screen. Esc again resumes.
  * - "chapters": the chapter selector, every chapter open (for now, also a tool for
- *   testing); Esc goes back to the menu.
+ *   testing); Esc goes back to where it was opened from, the menu or the start
+ *   screen.
  *
  * Each state's card and its buttons come from `scenes`. Starting a chapter tells the
- * soup its tank and goal with `chapterStart`, and notes it in the address.
+ * soup its tank and goal with `chapterStart`, and notes it in the address's path.
  */
 export function story(chapters) {
   const chapterOf = (game) => chapters[game.chapter - 1]
@@ -52,11 +69,49 @@ export function story(chapters) {
     const { tank, goal } = chapterOf(entity)
     api.notify("chapterStart", { tank, goal: goal ?? null })
     api.notify("resume")
-    noteInAddress({ chapter: number })
+    notePageInAddress(
+      chapterOf(entity).key,
+      chapters.map(({ key }) => key),
+    )
+  }
+
+  /** Back to the start screen, and the address back to the root. */
+  function toTitle(entity) {
+    entity.state = "title"
+    notePageInAddress(
+      "",
+      chapters.map(({ key }) => key),
+    )
+  }
+
+  /** Space or Play on the start screen: the first chapter, on its title card. */
+  function playGame(entity, _, api) {
+    start(entity, 1, api)
+  }
+
+  /** Retry after a game over: the chapter from the start, playing at once. */
+  function retry(entity, _, api) {
+    start(entity, entity.chapter, api)
+    entity.state = "playing"
+  }
+
+  function chooseChapter(entity) {
+    entity.chaptersFrom = entity.state
+    entity.state = "chapters"
+  }
+
+  function back(entity) {
+    entity.state = entity.chaptersFrom ?? "menu"
   }
 
   return [
     scenes({
+      title: () =>
+        menuCards("title", "title.name", [
+          PLAY,
+          CHOOSE,
+          ...(canQuit() ? [QUIT] : []),
+        ]),
       intro: (game) => storyCards(chapterOf(game), "intro", [BEGIN]),
       complete: (game) =>
         storyCards(
@@ -70,7 +125,9 @@ export function story(chapters) {
           ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
           RESTART,
           CHOOSE,
+          TO_TITLE,
         ]),
+      gameOver: () => gameOverCards([RETRY, TO_TITLE]),
       chapters: () =>
         menuCards("chapters", "chapters.title", [
           ...chapters.map(({ key }, index) => ({
@@ -83,6 +140,14 @@ export function story(chapters) {
         ]),
     }),
     fsm({
+      title: {
+        togglePause: playGame,
+        playGame,
+        chooseChapter,
+        quitGame() {
+          globalThis.close?.()
+        },
+      },
       intro: {
         togglePause: play("playing"),
         begin: play("playing"),
@@ -91,7 +156,9 @@ export function story(chapters) {
       playing: {
         tick(entity, _, api) {
           const { soup } = api.getEntity("soup")
-          if (soup && chapterOf(entity).isComplete(soup)) {
+          if (!soup) return
+          if (chapterOf(entity).isLost?.(soup)) api.notify("lineLost")
+          else if (chapterOf(entity).isComplete(soup)) {
             api.notify("chapterComplete")
           }
         },
@@ -101,6 +168,7 @@ export function story(chapters) {
           api.notify("pause")
         },
 
+        lineLost: gameOver,
         openMenu,
       },
       complete: {
@@ -111,7 +179,19 @@ export function story(chapters) {
         },
         openMenu,
       },
-      sandbox: { openMenu },
+      sandbox: {
+        tick(entity, _, api) {
+          const { soup } = api.getEntity("soup")
+          if (soup && chapterOf(entity).isLost?.(soup)) api.notify("lineLost")
+        },
+        lineLost: gameOver,
+        openMenu,
+      },
+      gameOver: {
+        togglePause: retry,
+        retry,
+        toTitle,
+      },
       menu: {
         togglePause: resumeGame,
         openMenu: resumeGame,
@@ -122,13 +202,12 @@ export function story(chapters) {
         restartChapter(entity, _, api) {
           start(entity, entity.chapter, api)
         },
-        chooseChapter(entity) {
-          entity.state = "chapters"
-        },
+        chooseChapter,
+        toTitle,
       },
       chapters: {
-        openMenu: backToMenu,
-        backToMenu,
+        openMenu: back,
+        back,
         playChapter(entity, number, api) {
           start(entity, number, api)
         },
@@ -137,6 +216,11 @@ export function story(chapters) {
   ]
 }
 
+const PLAY = { id: "play", label: "title.play", action: "playGame" }
+const QUIT = { id: "quit", label: "title.quit", action: "quitGame" }
+const TO_TITLE = { id: "to-title", label: "menu.toTitle", action: "toTitle" }
+const RETRY = { id: "retry", label: "gameOver.retry", action: "retry" }
+const GAME_OVER_HEIGHT = 230
 const BEGIN = { id: "begin", label: "story.begin", action: "begin" }
 const KEEP_PLAYING = {
   id: "keep-playing",
@@ -159,7 +243,7 @@ const CHOOSE = {
   label: "menu.chapters",
   action: "chooseChapter",
 }
-const BACK = { id: "back", label: "menu.back", action: "backToMenu" }
+const BACK = { id: "back", label: "menu.back", action: "back" }
 
 /** A chapter's title or closing card, with its buttons side by side. */
 export function storyCards({ key, heights }, which, buttons) {
@@ -169,6 +253,18 @@ export function storyCards({ key, heights }, which, buttons) {
     title: `${key}.${which}.title`,
     text: `${key}.${which}.text`,
     height: heights[which],
+  }
+  return [card, ...cardButtons(card, buttons)]
+}
+
+/** The game over card: what happened, and its buttons side by side. */
+function gameOverCards(buttons) {
+  const card = {
+    ...CARD,
+    id: "gameOver",
+    title: "gameOver.title",
+    text: "gameOver.text",
+    height: GAME_OVER_HEIGHT,
   }
   return [card, ...cardButtons(card, buttons)]
 }
@@ -183,6 +279,12 @@ function menuCards(id, title, buttons) {
     height: menuHeight(buttons.length),
   }
   return [card, ...cardButtons(card, buttons)]
+}
+
+/** The line is lost: the game over card, over the paused soup. */
+function gameOver(entity, _, api) {
+  entity.state = "gameOver"
+  api.notify("pause")
 }
 
 /** A handler that moves the game to a playing state and lets the soup run. */
@@ -205,8 +307,4 @@ function openMenu(entity, _, api) {
 function resumeGame(entity, _, api) {
   entity.state = entity.returnTo
   if (!entity.wasPaused) api.notify("resume")
-}
-
-function backToMenu(entity) {
-  entity.state = "menu"
 }

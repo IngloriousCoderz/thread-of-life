@@ -9,9 +9,13 @@ import {
   copyTicks,
   D,
   decayChance,
+  dropReplicase,
+  EMPTY,
   errorRate,
   GENOME_LENGTH,
+  hasReplicase,
   REGIONS,
+  REPLICASE,
   trait,
 } from "@/chapters/chapter-1/sim/genome.js"
 
@@ -54,6 +58,38 @@ describe("genome", () => {
     expect(copyTicks(60, 0.5, 0)).toBeCloseTo(60)
     expect(copyTicks(60, 0.5, 1)).toBeCloseTo(120)
     expect(copyTicks(60, 1, 0)).toBeCloseTo(40)
+  })
+
+  test("a shorter genome is copied sooner, in proportion to its length", () => {
+    expect(copyTicks(60, 0.5, 0, 0.5)).toBeCloseTo(30)
+  })
+
+  test("dropping the replicase empties regions R and F, and only them", () => {
+    const genomes = genomeOf(C, { 0: A, 6: B })
+    const released = []
+
+    expect(hasReplicase(genomes, 0)).toBe(true)
+    dropReplicase(genomes, 0, (symbol) => released.push(symbol))
+
+    expect(hasReplicase(genomes, 0)).toBe(false)
+    expect(REPLICASE).toEqual({ start: 0, length: 12 })
+    expect(Array.from(genomes.subarray(0, 12))).toEqual(Array(12).fill(EMPTY))
+    expect(Array.from(genomes.subarray(12))).toEqual(Array(20).fill(C))
+    expect(released.sort()).toEqual([A, B, ...Array(10).fill(C)].sort())
+    expect(trait(genomes, 0, REGIONS.speed)).toBe(0)
+  })
+
+  test("lost symbols stay lost in a copy, however sloppy", () => {
+    const genomes = new Uint8Array(GENOME_LENGTH * 2)
+    genomes.set(genomeOf(C))
+    dropReplicase(genomes, 0, () => {})
+
+    copyGenome(genomes, 0, GENOME_LENGTH, 1, createRng(1))
+
+    expect(hasReplicase(genomes, GENOME_LENGTH)).toBe(false)
+    expect(
+      Array.from(genomes.subarray(GENOME_LENGTH, GENOME_LENGTH + 12)),
+    ).toEqual(Array(12).fill(EMPTY))
   })
 
   test("stability protects from breaking down, heat harms", () => {

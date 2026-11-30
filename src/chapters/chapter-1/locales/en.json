@@ -12,7 +12,8 @@
     "replicators": "replicators {{count}}",
     "goal": "replicators {{count}} / {{goal}}",
     "protocells": "protocells {{count}}",
-    "rivals": "rivals {{count}}"
+    "rivals": "rivals {{count}}",
+    "parasites": "parasites {{count}}"
   },
   "replicator": {
     "rival": "rival: {{doing}}",
@@ -21,14 +22,20 @@
     "gatheringWarmed": "gathering bricks, {{gathered}} of {{needed}}, already warmed",
     "ready": "warmed and full: copies itself in cool water",
     "notWarmed": "full of bricks, not warmed yet",
-    "inCell": "{{replicator}}, inside a protocell"
+    "inCell": "{{replicator}}, inside a protocell",
+    "parasite": "parasite, no replicase: {{doing}}",
+    "lending": "copying a parasite instead of itself, {{percent}}%",
+    "beingCopied": "being copied by a neighbour, {{percent}}%",
+    "waiting": "warmed and full: waits for a replicator nearby to copy it"
   },
   "protocell": {
     "inside_one": "protocell, {{count}} replicator inside",
     "inside_other": "protocell, {{count}} replicators inside",
     "needsLipids": "{{inside}}, needs lipids to divide",
     "dividesAt": "{{inside}}, divides at {{members}}",
-    "dividing": "{{inside}}, dividing"
+    "dividing": "{{inside}}, dividing",
+    "withParasites_one": "{{inside}} and {{count}} parasite",
+    "withParasites_other": "{{inside}} and {{count}} parasites"
   },
   "places": {
     "rivalColony": "{{place}}, rival colony"

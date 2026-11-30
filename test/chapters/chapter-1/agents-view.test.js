@@ -1,7 +1,15 @@
+import { removeFrom } from "@inglorious/utils/data-structures/pool.js"
 import { describe, expect, test } from "vitest"
 
-import { A, B, C, D } from "@/chapters/chapter-1/sim/genome.js"
-import { addAgent, removeAgent } from "@/chapters/chapter-1/sim/replicators.js"
+import {
+  A,
+  B,
+  C,
+  D,
+  EMPTY,
+  REPLICASE,
+} from "@/chapters/chapter-1/sim/genome.js"
+import { addAgent } from "@/chapters/chapter-1/sim/replicators.js"
 import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import {
   agentState,
@@ -49,6 +57,8 @@ describe("replicator states", () => {
       full: false,
       warmed: false,
       copying: 0,
+      parasite: false,
+      lending: false,
       rival: false,
     })
     expect(describeAgent(state)).toBe("gathering bricks, 0 of 32")
@@ -67,12 +77,35 @@ describe("replicator states", () => {
 
   test("a copy under way reports how far it has got", () => {
     const soup = soupWith(1)
+    soup.agents.copyTotal[0] = 60
     soup.agents.copying[0] = 1 // almost done
     const state = agentState(soup, 0)
 
     expect(state.copying).toBeGreaterThan(0.9)
     expect(state.copying).toBeLessThanOrEqual(1)
     expect(describeAgent(state)).toMatch(/^copying itself/)
+  })
+
+  test("a parasite says so, and waits for a neighbour to copy it", () => {
+    const soup = soupWith(1)
+    soup.agents.genomes.fill(EMPTY, 0, REPLICASE.length)
+    soup.agents.stock.fill(8, 0, 4)
+    soup.agents.melted[0] = 1
+    const state = agentState(soup, 0)
+
+    expect(state.parasite).toBe(true)
+    expect(describeAgent(state)).toMatch(/^parasite.*waits for a replicator/)
+  })
+
+  test("a replicase copying a parasite says it is not copying itself", () => {
+    const soup = soupWith(1)
+    soup.agents.copyTotal[0] = 40
+    soup.agents.copying[0] = 20
+    soup.agents.lending[0] = 1
+
+    expect(describeAgent(agentState(soup, 0))).toBe(
+      "copying a parasite instead of itself, 50%",
+    )
   })
 })
 
@@ -121,7 +154,7 @@ describe("births and deaths", () => {
     const events = createEvents()
     noticeEvents(events, soup)
 
-    removeAgent(soup.agents, 0)
+    removeFrom(soup.agents, 0)
     addAgent(soup.agents, 400, 300, (genomes, offset) =>
       genomes.set(MIXED, offset),
     )

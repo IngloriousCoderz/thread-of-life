@@ -1,9 +1,16 @@
 import { describe, expect, test } from "vitest"
 
-import { drawCells } from "@/chapters/chapter-1/view/cells-view.js"
+import {
+  createCellEvents,
+  drawCells,
+  noticeCells,
+} from "@/chapters/chapter-1/view/cells-view.js"
 
-/** One protocell with two replicators inside, `melted` saying which are warmed. */
-function soupWith(melted) {
+/**
+ * One protocell with a strand inside for each of `melted`, which says which are
+ * warmed; `replicators` of them can copy, the rest are parasites.
+ */
+function soupWith(melted, replicators = melted.length) {
   return {
     agents: {
       count: melted.length,
@@ -15,6 +22,7 @@ function soupWith(melted) {
       x: [100],
       z: [100],
       members: [melted.length],
+      replicators: [replicators],
       membrane: [3],
     },
     params: { cellRadius: 8, membraneLipids: 3 },
@@ -46,5 +54,31 @@ describe("protocells", () => {
   test("it turns orange as its replicators are warmed", () => {
     expect(membraneOf(soupWith([1, 0]))).toBe("rgba(255, 193, 104, 0.85)")
     expect(membraneOf(soupWith([1, 1]))).toBe("rgba(255, 159, 67, 0.85)")
+  })
+
+  test("parasites tint it magenta, as much as their share", () => {
+    expect(membraneOf(soupWith([0, 0], 1))).toBe("rgba(255, 153, 178, 0.85)")
+    expect(membraneOf(soupWith([0, 0], 0))).toBe("rgba(255, 79, 216, 0.85)")
+  })
+
+  test("one that dies overrun bursts in a magenta ring; a healthy one just goes", () => {
+    const events = createCellEvents()
+    const cells = (members, replicators) => ({
+      cells: {
+        count: 2,
+        id: [1, 2],
+        x: [100, 300],
+        z: [100, 100],
+        members,
+        replicators,
+      },
+    })
+
+    noticeCells(events, cells([2, 2], [0, 2])) // the first overrun, the second healthy
+    noticeCells(events, { cells: { count: 0, id: [], x: [], z: [] } })
+
+    expect(events.flashes).toEqual([
+      { kind: "overrun", x: 100, z: 100, age: 0 },
+    ])
   })
 })

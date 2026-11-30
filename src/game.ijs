@@ -16,6 +16,7 @@ import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
 
 import { chapter1 } from "./chapters/chapter-1/chapter.ijs"
 import { chapter2 } from "./chapters/chapter-2/chapter.ijs"
+import { chapter3 } from "./chapters/chapter-3/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { gameControls } from "./types/game-controls.ijs"
@@ -26,11 +27,13 @@ import { CardButton, renderCard, shownCard } from "./view/card-view.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
+const GRAPH_WIDTH = 200 // the population graph, with its margin
 
-// The chapters, in order. Both play chapter 1's soup, in different tanks.
-const CHAPTERS = [chapter1, chapter2]
+// The chapters, in order. All play chapter 1's soup, in different tanks.
+const CHAPTERS = [chapter1, chapter2, chapter3]
+// The chapter in the address, or 0 for the start screen, with chapter 1's soup behind it.
 const CHAPTER = startChapter(CHAPTERS)
-const { tank: TANK, goal: GOAL } = CHAPTERS[CHAPTER - 1]
+const { tank: TANK, goal: GOAL } = CHAPTERS[Math.max(CHAPTER, 1) - 1]
 
 export default {
   updateStrategy: "copy-on-dispatch",
@@ -74,8 +77,8 @@ export default {
       size: v(WIDTH, DEPTH),
       backgroundColor: "#08162a",
       timeScale: 1,
-      state: "intro",
-      chapter: CHAPTER, // the number of the chapter being played
+      state: CHAPTER ? "intro" : "title",
+      chapter: Math.max(CHAPTER, 1), // the number of the chapter being played
     },
 
     soup: {
@@ -99,6 +102,8 @@ export default {
       font: "monospace",
       size: 14,
       lineHeight: 20,
+      // wraps short of the population graph at the top right
+      maxWidth: WIDTH - 2 * MARGIN - GRAPH_WIDTH,
       color: "rgba(255, 255, 255, 0.8)",
       fps: 60,
     },

@@ -15,15 +15,24 @@ const VIEWPORT = { width: 900, height: 700 }
 const LOAD_SETTLE_MS = 3000
 // Scenarios in another language than English, which the others are forced to.
 // Close-ups taken at a higher device scale, so the picture is big enough to read.
-const SCALES = { strands: 3, protocell: 2 }
+const SCALES = { strands: 3, protocell: 2, parasite: 3, infected: 3 }
 // Scenarios that need a particular seed: on seed 12 a membrane forms by tick 8,000.
 const SEEDS = { protocell: 12 }
+// Scenarios in a tank other than their chapter's.
+const TANKS = {
+  rivals: "rivals",
+  fortress: "rival-fortress",
+  infected: "parasites-in-lipids",
+}
 const LANGUAGES = {
   "intro-it": "it",
   "complete-it": "it",
   "start-it": "it",
   "chapter-2-it": "it",
   "menu-it": "it",
+  "chapter-3-it": "it",
+  "title-it": "it",
+  "game-over-it": "it",
 }
 // The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
 // 2, the game with its sources that come and go, lipids and protocells.
@@ -36,8 +45,25 @@ const CHAPTER_1 = [
   "menu-it",
   "goal",
 ]
+// Chapter 3's scenarios, with parasites; the start screen's open at the root.
+const CHAPTER_3 = [
+  "parasite",
+  "chapter-3",
+  "chapter-3-it",
+  "chapter-3-graph",
+  "infected",
+]
+const AT_ROOT = ["title", "title-it"]
 // Scenarios that start on a title card, instead of past it.
-const ON_CARD = ["intro", "intro-it", "chapter-2", "chapter-2-it"]
+const ON_CARD = [
+  "intro",
+  "intro-it",
+  "chapter-2",
+  "chapter-2-it",
+  "chapter-3",
+  "chapter-3-it",
+  ...AT_ROOT,
+]
 
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
@@ -154,6 +180,90 @@ const SCENARIOS = {
     await shoot("chapter-2-complete")
   },
 
+  // The start screen, at the address's root: the game's title and its buttons.
+  async title({ shoot }) {
+    await shoot("title")
+  },
+
+  async "title-it"({ shoot }) {
+    await shoot("title-it")
+  },
+
+  async "chapter-3"({ page, shoot }) {
+    await shoot("chapter-3-intro")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(500)
+    await shoot("chapter-3-complete")
+  },
+
+  // Chapter 3 a while in at 16×: the graph with its counters, parasites included.
+  async "chapter-3-graph"({ page, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForFunction(
+      () => window.engine._store.getEntity("soup").soup.cells.count > 0,
+      null,
+      { timeout: 120000, polling: 250 },
+    )
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await shoot("chapter-3-graph", { x: 0, y: 0, width: 900, height: 160 })
+  },
+
+  // At 16× until a protocell holds parasites, paused and close up: its membrane
+  // tinted magenta by their share.
+  async infected({ page, at, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    const infectedAt = () => {
+      const { cells } = window.engine._store.getEntity("soup").soup
+      for (let cell = 0; cell < cells.count; cell++) {
+        if (cells.members[cell] > cells.replicators[cell]) {
+          return [cells.x[cell], cells.z[cell]]
+        }
+      }
+      return null
+    }
+    await page.waitForFunction(infectedAt, null, {
+      timeout: 240000,
+      polling: 250,
+    })
+    await page.keyboard.press("Space")
+    const [x, z] = await page.evaluate(infectedAt)
+    await page.mouse.move(...at(x, z))
+    await page.waitForTimeout(300)
+    const cx = Math.min(Math.max(x, 90), TANK.width - 90)
+    const cz = Math.min(Math.max(z, 70), TANK.depth - 70)
+    const [left, top] = at(cx - 90, cz + 70)
+    const [right, bottom] = at(cx + 90, cz - 70)
+    await shoot("infected", {
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
+    })
+  },
+
+  // The game over card, as when the line is lost.
+  async "game-over"({ page, shoot }) {
+    await page.evaluate(() => window.engine._store.notify("lineLost"))
+    await page.waitForTimeout(500)
+    await shoot(page.url().includes("lang=it") ? "game-over-it" : "game-over")
+  },
+
+  async "game-over-it"(context) {
+    await SCENARIOS["game-over"](context)
+  },
+
+  async "chapter-3-it"(context) {
+    await SCENARIOS["chapter-3"]({
+      ...context,
+      shoot: (label, clip) => context.shoot(`${label}-it`, clip),
+    })
+  },
+
   async "chapter-2-it"(context) {
     await SCENARIOS["chapter-2"]({
       ...context,
@@ -229,10 +339,9 @@ const SCENARIOS = {
     await shoot("fading")
   },
 
-  // The "rivals" tank (second with T): a rival colony on the right source, and the
-  // pointer over one of them.
+  // The "rivals" tank: a rival colony on the right source, and the pointer over one
+  // of them.
   async rivals({ page, at, shoot }) {
-    await page.keyboard.press("KeyT")
     await page.waitForTimeout(4000)
     await page.mouse.move(...at(600, 300))
     await page.waitForTimeout(300)
@@ -250,10 +359,8 @@ const SCENARIOS = {
     await shoot("rivals-hover")
   },
 
-  // The rival-fortress tank (third with T), at the start and after a while at 16×.
+  // The rival-fortress tank, at the start and after a while at 16×.
   async fortress({ page, shoot }) {
-    await page.keyboard.press("KeyT")
-    await page.keyboard.press("KeyT")
     await page.waitForTimeout(1500)
     await shoot("fortress-start")
     await page.keyboard.press("ArrowRight")
@@ -346,6 +453,53 @@ const SCENARIOS = {
     })
   },
 
+  // At 16× until a free parasite appears with nobody else close by, paused and
+  // hovered: a shorter strand among whole ones, with its tooltip.
+  async parasite({ page, at, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    const parasiteAt = () => {
+      const { agents, environment } =
+        window.engine._store.getEntity("soup").soup
+      for (let agent = 0; agent < agents.count; agent++) {
+        // a lost replicase leaves its first slot empty (255)
+        if (agents.genomes[agent * 32] !== 255 || agents.host[agent] >= 0)
+          continue
+        const x = agents.x[agent]
+        const z = agents.z[agent]
+        let alone = true
+        for (let other = 0; other < agents.count; other++) {
+          const far = Math.hypot(agents.x[other] - x, agents.z[other] - z)
+          if (other !== agent && far < 15) alone = false
+        }
+        // away from the sources, whose labels would cover the tooltip
+        const clear = environment.sources.every(
+          (source) => Math.hypot(source.x - x, source.z - z) > 60,
+        )
+        if (alone && clear) return [x, z]
+      }
+      return null
+    }
+    await page.waitForFunction(parasiteAt, null, {
+      timeout: 120000,
+      polling: 250,
+    })
+    await page.keyboard.press("Space")
+    const [x, z] = await page.evaluate(parasiteAt)
+    await page.mouse.move(...at(x, z))
+    await page.waitForTimeout(300)
+    const cx = Math.min(Math.max(x, 80), TANK.width - 80)
+    const cz = Math.min(Math.max(z, 60), TANK.depth - 60)
+    const [left, top] = at(cx - 80, cz + 60)
+    const [right, bottom] = at(cx + 80, cz - 60)
+    await shoot("parasite", {
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
+    })
+  },
+
   async fast({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
@@ -388,12 +542,16 @@ try {
       errors.push(`${name}: ${text}`)
     })
 
-    const seed = SEEDS[name] ? `&seed=${SEEDS[name]}` : ""
-    const chapter = CHAPTER_1.includes(name) ? 1 : 2
-    await open(
-      page,
-      `${url}?lang=${LANGUAGES[name] ?? "en"}&chapter=${chapter}${seed}`,
-    )
+    const extra =
+      (SEEDS[name] ? `&seed=${SEEDS[name]}` : "") +
+      (TANKS[name] ? `&tank=${TANKS[name]}` : "")
+    const chapter = CHAPTER_1.includes(name)
+      ? 1
+      : CHAPTER_3.includes(name)
+        ? 3
+        : 2
+    const path = AT_ROOT.includes(name) ? "" : `chapter-${chapter}`
+    await open(page, `${url}${path}?lang=${LANGUAGES[name] ?? "en"}${extra}`)
     const box = await page.locator("canvas").boundingBox()
     const scale = Math.min(box.width / TANK.width, box.height / TANK.depth)
     const at = (x, z) => [box.x + x * scale, box.y + (TANK.depth - z) * scale]

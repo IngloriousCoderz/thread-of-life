@@ -9,12 +9,19 @@ import { cellRadius } from "../sim/protocells.js"
  * copy in cool water. Two bars over it, like a replicator's, show how near it is to
  * dividing: lipids for a second membrane, and replicators enough to share out. A protocell that has
  * just appeared, by forming or dividing, flashes.
+ *
+ * Parasites tint it magenta, their colour, as much as their share of what is inside:
+ * a protocell turning magenta is being overrun. One that dies overrun, with no
+ * replicator left, bursts in a magenta ring, wider and slower than a birth's.
  */
 
 const MEMBRANE = [255, 226, 140] // the lipids' pale yellow
 const WARMED = [255, 159, 67] // a warmed replicator's orange
+const OVERRUN = [255, 79, 216] // the parasites' magenta
 const PADDING = 4
 const FLASH_FRAMES = 40
+const BURST_FRAMES = 70
+const BURST_REACH = 36 // how far an overrun protocell's ring spreads
 const BAR_WIDTH = 18
 const BAR_HEIGHT = 2
 const BAR_BACK = "rgba(4, 10, 20, 0.8)"
@@ -24,22 +31,35 @@ export function createCellEvents() {
   return {
     frame: 0,
     primed: false,
-    known: new Set(),
+    known: new Map(), // id → where it was and whether it was overrun, last seen
     flashes: [],
   }
 }
 
 /**
- * Compares the protocells with the ones seen last time: a new one flashes.
+ * Compares the protocells with the ones seen last time: a new one flashes, and one
+ * gone that was overrun when last seen (parasites inside, no replicator) bursts. A
+ * protocell keeps its id when it divides, so one that is gone has burst.
  */
 export function noticeCells(events, { cells }) {
   events.frame++
-  const seen = new Set()
+  const seen = new Map()
   for (let cell = 0; cell < cells.count; cell++) {
     const id = cells.id[cell]
-    seen.add(id)
+    const x = cells.x[cell]
+    const z = cells.z[cell]
+    seen.set(id, {
+      x,
+      z,
+      overrun: cells.members[cell] > 0 && cells.replicators[cell] === 0,
+    })
     if (events.primed && !events.known.has(id)) {
-      events.flashes.push({ x: cells.x[cell], z: cells.z[cell], age: 0 })
+      events.flashes.push({ kind: "birth", x, z, age: 0 })
+    }
+  }
+  for (const [id, { x, z, overrun }] of events.known) {
+    if (overrun && !seen.has(id)) {
+      events.flashes.push({ kind: "overrun", x, z, age: 0 })
     }
   }
   events.known = seen
@@ -50,7 +70,13 @@ export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
   const warmed = warmedShares(agents, cells)
   ctx.save()
   for (let cell = 0; cell < cells.count; cell++) {
-    const color = blend(MEMBRANE, WARMED, warmed[cell])
+    const members = cells.members[cell]
+    const infested = members ? 1 - cells.replicators[cell] / members : 0
+    const color = mix(
+      mix(MEMBRANE, WARMED, warmed[cell]),
+      OVERRUN,
+      infested,
+    ).join(", ")
     const x = cells.x[cell]
     const y = -cells.z[cell]
     const radius = cellRadius(params, cells.members[cell]) + PADDING
@@ -80,12 +106,13 @@ export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
 
 /**
  * Two bars over a protocell, for the two things it needs to divide: lipids for a
- * second membrane (yellow, on top) and more than `cellSplit` replicators (green).
+ * second membrane (yellow, on top) and more than `cellSplit` replicators (green),
+ * parasites left out.
  * When both are full it divides. `bottom` is where the lower bar ends.
  */
 function drawDivisionBars(ctx, cells, params, cell, x, bottom) {
   const lipids = Math.min(1, cells.membrane[cell] / (2 * params.membraneLipids))
-  const members = Math.min(1, cells.members[cell] / (params.cellSplit + 1))
+  const members = Math.min(1, cells.replicators[cell] / (params.cellSplit + 1))
   const left = x - BAR_WIDTH / 2
   const top = bottom - 2 * BAR_HEIGHT - 1
   ctx.fillStyle = BAR_BACK
@@ -112,32 +139,45 @@ function warmedShares(agents, cells) {
   return shares
 }
 
-/** A colour between `from` and `to`, as "r, g, b". */
-function blend(from, to, share) {
-  return from
-    .map((value, i) => Math.round(value + (to[i] - value) * share))
-    .join(", ")
+/** A colour between `from` and `to`, as [r, g, b]. */
+function mix(from, to, share) {
+  return from.map((value, i) => Math.round(value + (to[i] - value) * share))
 }
 
 export function drawCellFlashes(ctx, events) {
   ctx.save()
-  ctx.strokeStyle = `rgb(${MEMBRANE})`
-  ctx.lineWidth = 2
-  events.flashes = events.flashes.filter((flash) => ++flash.age <= FLASH_FRAMES)
+  events.flashes = events.flashes.filter(
+    (flash) => ++flash.age <= framesOf(flash),
+  )
   for (const flash of events.flashes) {
-    const progress = flash.age / FLASH_FRAMES
+    const progress = flash.age / framesOf(flash)
+    const overrun = flash.kind === "overrun"
     ctx.globalAlpha = 1 - progress
+    ctx.strokeStyle = `rgb(${overrun ? OVERRUN : MEMBRANE})`
+    ctx.lineWidth = overrun ? 3 : 2
     ctx.beginPath()
-    ctx.arc(flash.x, -flash.z, 10 + progress * 20, 0, Math.PI * 2)
+    const reach = overrun ? BURST_REACH : 20
+    ctx.arc(flash.x, -flash.z, 10 + progress * reach, 0, Math.PI * 2)
     ctx.stroke()
   }
   ctx.restore()
 }
 
+function framesOf({ kind }) {
+  return kind === "overrun" ? BURST_FRAMES : FLASH_FRAMES
+}
+
 /** A protocell in a few words, for the tooltip. */
 export function describeCell({ cells, params }, cell) {
-  const members = cells.members[cell]
-  const inside = t("chapter-1.protocell.inside", { count: members })
+  const members = cells.replicators[cell]
+  const parasites = cells.members[cell] - members
+  const replicators = t("chapter-1.protocell.inside", { count: members })
+  const inside = parasites
+    ? t("chapter-1.protocell.withParasites", {
+        inside: replicators,
+        count: parasites,
+      })
+    : replicators
   if (cells.membrane[cell] < 2 * params.membraneLipids) {
     return t("chapter-1.protocell.needsLipids", { inside })
   }

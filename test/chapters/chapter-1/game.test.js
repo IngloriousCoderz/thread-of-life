@@ -1,12 +1,16 @@
 import { createGame } from "@inglorious/engine/test.js"
 import { sample } from "@inglorious/utils/data-structures/field.js"
 import { v } from "@inglorious/utils/v.js"
-import { beforeEach, describe, test } from "vitest"
+import { beforeEach, describe, expect, test } from "vitest"
 
 import { chapter1 } from "@/chapters/chapter-1/chapter.ijs"
+import { GENOME_LENGTH } from "@/chapters/chapter-1/sim/genome.js"
 import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
+import { addCell } from "@/chapters/chapter-1/sim/protocells.js"
+import { addAgent } from "@/chapters/chapter-1/sim/replicators.js"
 import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
+import { chapter3 } from "@/chapters/chapter-3/chapter.ijs"
 import gameConfig from "@/game.ijs"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
@@ -15,7 +19,7 @@ describe("game", () => {
   let game
 
   beforeEach(() => {
-    game = createGame(gameConfig)
+    game = atChapterOne()
     game.press("Space") // past the title card
   })
 
@@ -138,7 +142,7 @@ describe("game", () => {
   })
 
   test("the chapter opens on a title card, with the soup waiting", () => {
-    const fresh = createGame(gameConfig)
+    const fresh = atChapterOne()
     fresh.advance(1)
 
     fresh.check(
@@ -173,7 +177,7 @@ describe("game", () => {
   })
 
   test("while a card is up, only its button goes on", () => {
-    const fresh = createGame(gameConfig)
+    const fresh = atChapterOne()
     fresh.advance(0.1)
     const onIt = v(...fresh.entity("begin").position)
 
@@ -197,7 +201,7 @@ describe("game", () => {
   })
 
   test("the pointer turns into a hand over a card's button", () => {
-    const fresh = createGame(gameConfig)
+    const fresh = atChapterOne()
     fresh.advance(0.1)
 
     fresh.notify("mouseMove", v(...fresh.entity("begin").position))
@@ -210,7 +214,7 @@ describe("game", () => {
   })
 
   test("a finger on the button starts the chapter too", () => {
-    const fresh = createGame(gameConfig)
+    const fresh = atChapterOne()
     fresh.advance(0.1)
 
     fresh.notify("touchStart", { index: 0, position: v(50, 0, 50) })
@@ -255,6 +259,12 @@ describe("game", () => {
     const { tank, goal, soup } = game.entity("soup")
     game.check(tank === "base" && goal === null, "in its own tank")
     game.check(soup.tick === 0, "with a fresh soup, waiting")
+
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 3, "chapter 3")
+    game.check(game.entity("soup").tank === "parasites", "with parasites")
 
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
@@ -326,7 +336,7 @@ describe("game", () => {
   })
 
   test("Esc on a title card opens the menu too", () => {
-    const fresh = createGame(gameConfig)
+    const fresh = atChapterOne()
     fresh.advance(0.1)
     fresh.press("Escape").advance(0.1)
     fresh.check(fresh.entity("game").state === "menu", "the menu")
@@ -336,6 +346,122 @@ describe("game", () => {
     fresh.check(fresh.entity("soup").soup.tick === 0, "the soup still waits")
   })
 })
+
+describe("game over", () => {
+  test("a line with no replicators left is lost, in every chapter", () => {
+    const empty = createSoup({ seed: 1, parameters: { initialAgents: 0 } })
+    const alive = createSoup({ seed: 1 })
+
+    for (const chapter of [chapter1, chapter3]) {
+      expect(chapter.isLost(empty)).toBe(true)
+      expect(chapter.isLost(alive)).toBe(false)
+    }
+  })
+
+  test("losing the line pauses under a card, and Try again replays the chapter", () => {
+    const game = atChapterOne()
+    game.press("Space").advance(1)
+    game.notify("lineLost").advance(0.1)
+    game.check(game.entity("game").state === "gameOver", "game over")
+    game.check(game.entity("game").paused, "the soup waits")
+    game.check(Boolean(game.entity("retry")), "with Try again")
+    game.check(Boolean(game.entity("to-title")), "and the start screen")
+
+    pressButton(game, "retry")
+    game.check(game.entity("game").state === "playing", "playing again")
+    game.check(game.entity("game").chapter === 1, "the same chapter")
+    game.check(game.entity("soup").soup.tick < 10, "from a fresh soup")
+    game.check(!game.entity("game").paused, "running")
+  })
+
+  test("the line can be lost after the goal too", () => {
+    const game = atChapterOne()
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    game.press("Space").advance(0.1)
+    game.check(game.entity("game").state === "sandbox", "playing on")
+    game.notify("lineLost").advance(0.1)
+    game.check(game.entity("game").state === "gameOver", "game over")
+  })
+})
+
+describe("start screen", () => {
+  test("the game opens on the start screen, the soup waiting", () => {
+    const game = createGame(gameConfig)
+    game.advance(1)
+    game.check(game.entity("game").state === "title", "the start screen")
+    game.check(Boolean(game.entity("play")), "with Play")
+    game.check(Boolean(game.entity("choose")), "and Chapters")
+    game.check(!game.entity("quit"), "no Quit in a browser tab")
+    game.check(game.entity("soup").soup.tick === 0, "the soup waits")
+
+    game.press("Escape").advance(0.1)
+    game.check(game.entity("game").state === "title", "Esc does nothing")
+
+    pressButton(game, "play")
+    game.check(game.entity("game").state === "intro", "Play: a title card")
+    game.check(game.entity("game").chapter === 1, "of chapter 1")
+  })
+
+  test("its chapter selector goes back to it", () => {
+    const game = createGame(gameConfig)
+    game.advance(0.1)
+    pressButton(game, "choose")
+    game.check(game.entity("game").state === "chapters", "the selector")
+    game.check(Boolean(game.entity("play-chapter-3")), "with chapter 3")
+
+    game.press("Escape").advance(0.1)
+    game.check(game.entity("game").state === "title", "Esc: back")
+
+    pressButton(game, "choose")
+    pressButton(game, "back")
+    game.check(game.entity("game").state === "title", "Back: back")
+
+    pressButton(game, "choose")
+    pressButton(game, "play-chapter-3")
+    game.check(game.entity("game").chapter === 3, "chapter 3")
+    game.check(game.entity("soup").tank === "parasites", "in its tank")
+    game.check(game.entity("game").state === "intro", "on its title card")
+  })
+
+  test("the menu leads back to it", () => {
+    const game = atChapterOne()
+    game.press("Escape").advance(0.1)
+    pressButton(game, "to-title")
+    game.check(game.entity("game").state === "title", "the start screen")
+  })
+
+  test("chapter 3 is won with 10 protocells free of parasites", () => {
+    const soup = createSoup({
+      seed: 1,
+      parameters: { ...TANKS.parasites, initialAgents: 0 },
+    })
+    const healthy = (count) => {
+      for (let cell = 0; cell < count; cell++) {
+        const index = addCell(soup.cells, 100 + cell * 30, 100, 3, 0)
+        const agent = addAgent(
+          soup.agents,
+          100 + cell * 30,
+          100,
+          (genomes, offset) => genomes.fill(0, offset, offset + GENOME_LENGTH),
+        )
+        soup.agents.host[agent] = index
+      }
+    }
+    healthy(9)
+    expect(chapter3.isComplete(soup)).toBe(false)
+    healthy(1)
+    expect(chapter3.isComplete(soup)).toBe(true)
+  })
+})
+
+/** A new game, past the start screen: chapter 1's title card. */
+function atChapterOne() {
+  const game = createGame(gameConfig)
+  game.advance(0.1)
+  game.press("Space").advance(0.1)
+  return game
+}
 
 /** Clicks a card's button, as the mouse would. */
 function pressButton(game, id) {

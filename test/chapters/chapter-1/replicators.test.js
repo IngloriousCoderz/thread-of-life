@@ -34,6 +34,7 @@ const QUIET = {
   minerals: [],
   backgroundSpeed: 0,
   baseDecay: 0,
+  replicaseLoss: 0,
 }
 
 const MIXED = [
@@ -199,6 +200,7 @@ describe("replicators", () => {
       soup.agents.stock.fill(0, 0, 4)
       soup.agents.stock[parent * 4 + B] = 32
       soup.agents.copying[parent] = 1
+      soup.agents.copyError[parent] = 1
     }
     fillBricks(fed, 100)
     const before = [A, B, C, D].map((type) => everyBrick(fed, type))
@@ -221,6 +223,7 @@ describe("replicators", () => {
     soup.agents.stock.fill(0, 0, 4)
     soup.agents.stock[parent * 4 + B] = 32
     soup.agents.copying[parent] = 1
+    soup.agents.copyError[parent] = 1
     // a little of every other type in each cell, less than one brick alone
     for (const type of [A, C, D]) soup.fields.bricks[type].fill(0.4)
     const before = [A, B, C, D].map((type) => everyBrick(soup, type))

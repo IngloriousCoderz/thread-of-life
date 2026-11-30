@@ -15,13 +15,12 @@ body {
   color: #fff;
 }
 
-/* The canvas fills the window up to 1280x720 and keeps the tank's 4:3 inside it,
-   letterboxed: "height: auto" alone let max-height squash it when the width was
-   also capped, stretching everything sideways on large screens. */
+/* The canvas is the largest 4:3 box that fits the window, the tank's shape;
+   src/main.js gives it as many pixels when the game starts, so it is sharp. */
 canvas {
-  width: min(100vw, 1280px);
-  height: min(100vh, 720px);
-  object-fit: contain;
+  width: min(100vw, calc(100vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  height: auto;
 }
 
 img {

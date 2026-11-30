@@ -3,7 +3,8 @@ import { createRng } from "@inglorious/utils/math/rng.js"
 
 import { strokesAlong } from "../../../sim/brush.js"
 import { isFading } from "../../../sim/environment.js"
-import { isStocked, PLAYER_CLAN } from "./replicators.js"
+import { NO_HOST } from "./protocells.js"
+import { isReplicator, isStocked, PLAYER_CLAN } from "./replicators.js"
 
 /**
  * Simulated players, to measure whether the currents matter. Each one draws brush
@@ -12,7 +13,10 @@ import { isStocked, PLAYER_CLAN } from "./replicators.js"
  * dragging, so the only difference between them is where they drag; "colonizer"
  * drags only when it has a reason to, "wary" is a colonizer that keeps away from
  * rival colonies, and "strategist" one that attacks them only once it outnumbers them;
- * "cycler" runs the hot-cold cycle by hand, for tanks without convection rings. Players only look after their own replicators, not the rivals.
+ * "cycler" runs the hot-cold cycle by hand, for tanks without convection rings;
+ * "builder" is a colonizer that, with nowhere to colonise, carries replicators into
+ * the lipids, so membranes form. Players only look after their own replicators, not
+ * the rivals.
  *
  * A player has its own random generator, seeded from the soup's seed but apart from
  * it: the soup draws the same numbers whatever the player does, and the same seed
@@ -41,12 +45,13 @@ export const PLAYERS = [
   "wary",
   "strategist",
   "cycler",
+  "builder",
 ]
 
 const PLAYER_SALT = 0x5eed
 
 /**
- * @param {"none" | "random" | "guided" | "colonizer" | "wary" | "strategist" | "cycler"} kind
+ * @param {"none" | "random" | "guided" | "colonizer" | "wary" | "strategist" | "cycler" | "builder"} kind
  * @param {number} seed - The soup's seed.
  * @param {Object} [options] - Overrides for `PLAYER_DEFAULTS`.
  */
@@ -306,6 +311,56 @@ function startCycler(player, soup, options, rng) {
   }
 }
 
+/**
+ * Membranes by hand, against parasites: when there is nowhere to colonise, it takes
+ * the free replicator nearest to a lipid zone, but not yet in it, and drags it there,
+ * as "colonizer" drags towards a source. Parasites are shorter strands, so a person
+ * can tell them apart: it carries only replicators.
+ */
+function startBuilder(player, soup, options, rng) {
+  const moving = startColonizer(player, soup, options, rng)
+  if (moving) return moving
+
+  const { agents, environment, params } = soup
+  const { gestureTicks, gestureSpeed, behind } = options
+  let front = -1
+  let zone = null
+  let nearest = Infinity
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (
+      agents.clan[agent] !== PLAYER_CLAN ||
+      agents.host[agent] !== NO_HOST ||
+      !isReplicator(agents, agent)
+    )
+      continue
+    for (const candidate of environment.lipidZones) {
+      const distance = Math.hypot(
+        agents.x[agent] - candidate.x,
+        agents.z[agent] - candidate.z,
+      )
+      if (distance > candidate.radius / 2 && distance < nearest) {
+        nearest = distance
+        front = agent
+        zone = candidate
+      }
+    }
+  }
+  if (front < 0) return null
+
+  const dx = (zone.x - agents.x[front]) / nearest
+  const dz = (zone.z - agents.z[front]) / nearest
+  const back = Math.max(behind, gestureTicks * gestureSpeed - nearest)
+  const margin = params.brushRadius
+  return {
+    path: "line",
+    ticksLeft: gestureTicks,
+    x: clamp(agents.x[front] - dx * back, margin, params.width - margin),
+    z: clamp(agents.z[front] - dz * back, margin, params.depth - margin),
+    dx,
+    dz,
+  }
+}
+
 function lifeLeft({ born, lifespan }, tick) {
   return lifespan - (tick - born)
 }
@@ -317,6 +372,7 @@ const START = {
   wary: startColonizer,
   strategist: startColonizer,
   cycler: startCycler,
+  builder: startBuilder,
 }
 
 /**

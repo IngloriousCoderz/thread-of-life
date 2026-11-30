@@ -32,6 +32,7 @@ The prototype succeeds if:
 | Brick (monomer) | Concentration on a hidden grid; on screen, sampled dots                              | Resource used up to copy; 4 kinds, one per symbol |
 | Lipid           | Concentration on a hidden grid                                                       | Material for membranes                            |
 | Replicator      | Agent with a continuous position and a genome                                        | Copies itself using the bricks nearby             |
+| Parasite        | A replicator that has lost its replicase                                             | Gets copied by a neighbour's replicase            |
 | Protocell       | Agent with a continuous position, membrane, replicators inside and a store of bricks | Divides when it grows; selected as a group        |
 | Hot source      | Point                                                                                | Releases bricks and heat                          |
 | Mineral surface | Fixed area                                                                           | Speeds up the assembly of copies                  |
@@ -48,12 +49,14 @@ A string of 32 symbols over A, B, C, D, split into regions; each trait is the sh
 | M      | 6      | Affinity for lipids                 | D      |
 | N      | 8      | None: the neutral region, for drift | —      |
 
+**The replicase.** Regions R and F are the copying machinery, so speed and fidelity are its own. A copy may drop the replicase whole (see Rules, Parasites); the lost slots are marked empty, so the other regions keep their places.
+
 **Trade-offs:**
 
 - **Composition and resources:** a copy uses one brick per symbol, of the same kind, so a genome rich in A needs A bricks and composition adapts to local resources.
 - **Speed against fidelity:** error per symbol = base error × (1 + speed) × (1 − fidelity × 0.9).
 - **Stability against time:** a stable replicator breaks down more slowly but copies more slowly.
-- **Error threshold:** Eigen's error catastrophe should emerge on its own. It does not yet: any genome replicates and a mutation moves a trait by 1/6 at most, so there is no sequence to lose. See Open questions.
+- **Error threshold:** Eigen's error catastrophe should emerge on its own. Substitutions alone could not do it: any genome replicates, and a mutation moves a trait by 1/6 at most. The parasites' rule makes copying errors costly: the sloppier the copy, the more parasites, and above some error rate they should tie up every replicase and the line should collapse. This is the parasite-driven version of the catastrophe described in the literature (decided 30/11/2026). **It emerges** (journal, Step 6, Parasites, error sweep): in the `parasites` tank, between a base error of 0.01 and 0.03 the line goes from surviving to dying out in most seeds, while without parasites it survives at every error tried; and with parasites, fidelity is selected (errors per copy fall among survivors), which it is not without them.
 
 ## Rules
 
@@ -63,10 +66,27 @@ Local rules applied to every replicator every tick; everything else must emerge.
 
 1. **Gathering:** from its own cell, the bricks it needs (one per symbol), at most one per kind per tick, until its stock is complete.
 2. **Thermal cycle:** copying starts only after a pass through hot water (≥ 0.5) and then cold water (≤ 0.2), with a full stock; each copy needs a new pass through the heat.
-3. **Copy:** lasts base × (1 + stability) / (0.5 + speed) ticks, half on a mineral surface.
+3. **Copy:** lasts base × length share × (1 + stability) / (0.5 + speed) ticks, half on a mineral surface. The length share is 1 for a whole genome and 20/32 for a parasite.
 4. **Birth:** the copy appears within 6 units of the parent. It fails, returning the bricks, if 4 replicators are already within 10 units (parent included) or the tank is at capacity.
 
 **Mutation.** Each symbol may be copied wrong (see the error rate above) and replaced by another at random. The wrong brick must be at hand: it is taken from the cells within 2 of the parent's (5 × 5) and the right one goes back to the water, so bricks are conserved kind by kind. No other source of variation.
+
+**Parasites** (one rule, decided 30/11/2026):
+
+- **Loss:** a copy drops the replicase with chance `replicaseLoss` × the error per symbol, so fast copying makes more parasites and fidelity fewer. The child is 20 symbols long, and the 12 bricks it lacks go back to the water (or the store). There is no way back: substitutions never touch empty slots.
+- **Copied by others (30/11/2026):** a parasite gathers, warms up and cools down like any replicator, but when it is ready it needs an idle replicase within `parasiteReach`, on the same side of a membrane (inside, any member of its protocell). That replicase copies the parasite instead of itself, with its own speed and fidelity, and stays busy for the whole copy. The parasite pays the bricks; the replicase pays its turn: while it is busy, its own strands, opened by the heat, pair up again in the cool water (separated complementary strands re-pair when nothing is copying them), so it is warmed no more and must go back through the heat. With no replicase at hand, the parasite waits. The lost turn is what makes parasites costly, since the hot-cold cycle, not the copy, limits how often a replicator copies: without it a parasite cost only a wait, and parasites could not bring a line down (playtest, journal). Tried and dropped: a ready replicator choosing at random between itself and the ready parasites near it (mass action), and strands opening at a heat in proportion to their length; with either, parasites drifted out.
+- **Why they win:** being shorter, a parasite is copied in 62% of the time with 62% of the bricks, and it never spends time copying others (Spiegelman's monster).
+- **Why membranes protect:** a parasite can use only its own compartment's replicases, and a protocell divides by counting its replicators, not its parasites (Division, below). An infected protocell falls behind, and one overrun can copy nothing and dies out, while healthy ones divide: the stochastic corrector, as in Szathmáry's model, where a compartment grows through what its working genes do. Counting every strand let infected protocells divide as fast as healthy ones and spread their parasites (journal, Step 6, Parasites).
+- Parasites do not count as the line's replicators (goal, extinction, traits), and the metrics count them apart. A replicase that dies mid-copy does not stop the copy.
+- On only in the `parasites` tank (chapter 3), where 5 of the first 50 replicators also start as parasites (`initialParasites`), so they are there from the first minute instead of after thousands of ticks; off elsewhere, chapters 1 and 2 included.
+
+**Parasites in open water (proposal, 30/11/2026, to agree before coding).** The batches showed no protection from membranes (journal, Step 6, Parasites): free replicators were already shielded by their spacing, so there was nothing for membranes to save the line from. What the science says membranes do is contain parasites, not keep them out. In a well-mixed solution a parasite can use every replicase it meets and takes over the whole population (Spiegelman's test tube); in compartments, a parasite ruins only its own protocell, and healthy ones divide on.
+
+- **The change:** a free parasite looks for an idle free replicase within `parasiteReach` (proposed 40 units, four times the crowding radius) instead of within the crowding radius. The reason is mixing: in water, strands diffuse and are stirred far faster than our slow wandering shows, so over the time a parasite waits it meets replicases well beyond its neighbours. Crowding (who has room to be born) stays at 10 units; inside a protocell nothing changes, since every member is already within reach. One new parameter.
+- **Rejected:** faster wandering or weaker crowding for everyone, which would mix the free line as well, but would change migration, crowding and every batch so far; a well-mixed pool of all free strands, which would let a parasite use a replicase across the tank.
+- **Kept:** division counts only replicators. It is what lets healthy protocells outgrow infected ones.
+- **What should happen:** in open water, parasites spread through a colony, tie up its replicases and, past some error rate, bring it down: the error catastrophe. Protocells keep their parasites to themselves: infected ones fall behind and overrun ones die, while healthy ones divide. Two levers for the player, both carrying replicators where the current would not: into the lipids, to found protocells before parasites take over the free line; and to a new source, where a small group may leave the parasites behind (founder effect).
+- **Measures** (base tank, parasites on and off, "colonizer" and "builder"): (1) with parasites on, the free line ("colonizer") shrinks or dies out clearly more than with them off; (2) "builder"'s lead over "colonizer" is clearly larger with parasites on than off (agency, the probation's first test); (3) the healthy share of protocells holds or grows over a game; (4) raising the base error gives a sharper drop than the gradual one so far. To avoid: a free line that collapses before a player could reach the lipids, which would make the chapter a race against the clock; `parasiteReach` and `replicaseLoss` are the two knobs.
 
 **Breakdown.** Each tick, probability = base × (1 − 0.8 × stability) × (1 + local heat); the symbols go back to the water as bricks.
 
@@ -74,7 +94,7 @@ Local rules applied to every replicator every tick; everything else must emerge.
 
 - **Encapsulation:** where lipids exceed 1 per cell, a replicator ends up in a membrane with probability 0.01 × affinity × excess per tick. The membrane takes 3 lipids from the cells within 2, so lipids are conserved.
 - **Inside:** replicators follow their protocell; breakdown is halved; they gather from the protocell's store, which lets bricks in at half the outside rate, up to 8 per kind; copies are not limited by crowding (only free replicators crowd each other); mutation bricks and broken-down replicators' bricks go through the store. The membrane slowly takes up lipids (0.02 per tick).
-- **Division:** with more than 8 replicators and twice a membrane's lipids, it splits; each replicator goes to one half by a coin toss (at least one each), store and lipids halved. A protocell that has divided at least once is **stable**.
+- **Division:** with more than 8 replicators (parasites not counted) and twice a membrane's lipids, it splits; each strand, parasites included, goes to one half by a coin toss (at least one each), store and lipids halved. A protocell that has divided at least once is **stable**.
 - **Bursting:** an empty membrane returns its lipids and store to the water.
 - Protocells drift with the current and wander 0.3 as much as replicators.
 
@@ -101,7 +121,7 @@ The player has one tool, the current; replicators are never touched directly.
 
 - **Current brush:** dragging adds velocity along the stroke (radius 40, 0.1 per unit dragged): a 240-unit drag moves replicators at its centre about 120 units. Fast drags are cut into pieces at most half the radius long, so the push does not depend on the pointer's report rate. While paused the brush does not push.
 - **Simulation input:** strokes are the only input of `stepSoup(soup, { strokes })`, delivered at the first tick after their frame. `runSoup(soup, tick, inputs)` takes a tick → input map, already the format to record and replay a game.
-- **Tank and seed:** `?tank=<name>&seed=<n>` (default the chapter's tank, seed 1); T and N switch them while playing. `?chapter=` opens a chapter.
+- **The address:** `/chapter-2?tank=<name>&seed=<n>` (default chapter 1, the chapter's tank, seed 1); T and N switch tank and seed while playing. The chapter is the path's last segment, its `key`; the game writes it only when the path is the root or already a chapter, so where it is served from a file (`/html/123/index.html`, as on itch.io) the path is left alone and a reload still works. Hosting must serve `index.html` for unknown paths (Vite, `vite preview` and Capacitor do). The game only notes what it plays (`replaceState`), so Back does not step through chapters, tanks or seeds; `@inglorious/web`'s router was ruled out for this reason, and because the game has no pages or links.
 - **To do (step 7):** a force reserve that drains while dragging and refills over time; input recording and replay.
 - **To try later:** a second tool to heat or cool an area.
 
@@ -112,11 +132,12 @@ The view reads the state and never changes it (`src/view/world-view.js` for the 
 - **Liquid:** one pixel per cell, stretched and smoothed: dark blue water, orange with heat, hazy yellow with lipids, lighter with bricks.
 - **Bricks as dots:** 1,500 small, faint dots coloured by kind, born in proportion to concentration and carried by the current for a few seconds: they are what shows the current.
 - **Places:** sources as hot spots that shrink as they die down, with a shortening ring and the label "hot source, dying down" (or "new hot source"); mineral surfaces as dashed circles; the brush as a ring that is the pointer while playing.
-- **Replicators as RNA strands:** a wriggling strand, one segment per symbol in the bricks' colours, so the genome shows (a spreading line is a spreading colour pattern; shorter genomes will be shorter strands). A bar over each free replicator fills green with gathered bricks, then white with the copy; a second strand assembles alongside. An orange halo means warmed; it glows when ready to copy in cool water. The tooltip shows the genome close up.
-- **Protocells:** pale yellow membranes that thicken with lipids and turn orange with the share of warmed replicators inside, with two bars for what division needs (lipids, replicators); a flash when one forms.
+- **Replicators as RNA strands:** a wriggling strand, one segment per symbol in the bricks' colours, so the genome shows (a spreading line is a spreading colour pattern). A parasite is a shorter strand, without the replicase, with a magenta halo (the colour of its count over the graph, apart from the warm orange and the rivals' lavender); while a neighbour copies it, the neighbour's bar fills too, but the second strand assembles beside the parasite. The tooltip names parasites. A bar over each free replicator fills green with gathered bricks, then white with the copy; a second strand assembles alongside. An orange halo means warmed; it glows when ready to copy in cool water. The tooltip shows the genome close up.
+- **Protocells:** pale yellow membranes that thicken with lipids and turn orange with the share of warmed replicators inside, with two bars for what division needs (lipids, replicators); a flash when one forms. Parasites tint the membrane magenta as much as their share of what is inside, and one that dies overrun (no replicator left) bursts in a wide, slow magenta ring; the tooltip counts both ("3 replicators inside and 6 parasites").
 - **Births and deaths:** worked out by the view from replicator ids: a widening ring, or a strand crumbling into dots.
 - **Graph and names:** population over the last few minutes at the top right, with drag moments shaded and the goal as a dashed line ("replicators 87 / 100"). Place names show for 20 seconds, then on hover.
-- **Chapters, cards and the menu:** the game is a list of chapters (`CHAPTERS` in `src/game.ijs`), each defined in `src/chapters/<chapter>/chapter.ijs` (text key, tank, optional goal, card heights, `isComplete(soup)`). Chapter 1, "There's a replicator in my soup", is the `by-hand` tank, won at 100 replicators; chapter 2, "A room of one's own", is the `base` tank, won at the first stable protocell, playing chapter 1's soup. The `Game` entity is a shared state machine (`story(chapters)` in `src/types/story.ijs`): intro, playing, complete, sandbox, menu, chapters. Cards sit over a veil that catches every press, so the soup (dragging on `scenePress`) never hears them; buttons are the engine's `button()` + `pressable()` drawn by forge's `renderButton`, with the system cursor shown only while a card is up. The closing card offers "Keep playing" and "Next chapter"; Esc opens the menu (Resume, Next chapter once complete, Restart, Chapters) and the chapter selector.
+- **Chapters, cards and the menu:** the game is a list of chapters (`CHAPTERS` in `src/game.ijs`), each defined in `src/chapters/<chapter>/chapter.ijs` (text key, tank, optional goal, card heights, `isComplete(soup)`). Chapter 1, "There's a replicator in my soup", is the `by-hand` tank, won at 100 replicators; chapter 2, "A room of one's own", is the `base` tank, won at the first stable protocell; chapter 3, "Freeloaders" (working title), is the `parasites` tank, won with 10 protocells free of parasites at once; all play chapter 1's soup. Each chapter has its own address (`/chapter-3`), so a link lands on it; the root opens on the start screen (the game's title, Play, Chapters, and Quit only where the game can close itself, as an installed app in its own window). The `Game` entity is a shared state machine (`story(chapters)` in `src/types/story.ijs`): title, intro, playing, complete, sandbox, gameOver, menu, chapters. A chapter's `isLost(soup)` ends it when the line has no replicators left (parasites alone cannot copy), while playing or playing on: a game over card over the paused soup, with "Try again" (the chapter from the start, playing at once, same seed) and "Title screen". Cards sit over a veil that catches every press, so the soup (dragging on `scenePress`) never hears them; buttons are the engine's `button()` + `pressable()` drawn by forge's `renderButton`, with the system cursor shown only while a card is up. The closing card offers "Keep playing" and "Next chapter"; Esc opens the menu (Resume, Next chapter once complete, Restart, Chapters, Title screen) and the chapter selector, whose Back returns to wherever it was opened from. Above the graph, one counter per row in its line's colour: replicators, protocells once there are any, parasites from the start in a tank that makes them (magenta), rivals once there are any; the HUD wraps short of the graph.
+- **Canvas:** the largest 4:3 box that fits the window, with as many pixels when the game starts (`fitCanvas` in `src/main.js`, times the screen's pixel ratio), so the 800 × 600 tank is drawn large and sharp; resizing later stretches it, still in shape.
 - **Screenshots:** `pnpm screenshots [scenario]` (scenarios in `scripts/screenshots.js`).
 
 ## Automatic runs and metrics
@@ -131,20 +152,22 @@ The simulation runs thousands of times without renderer or people, so results do
 4. **Colonizer:** carries replicators to a rich, long-lived source with few of them, before home dies down.
 5. **Wary** and **Strategist:** colonizer variants that weigh rival colonies (experiments only).
 6. **Cycler:** runs the hot-cold cycle by hand (chapter 1, `by-hand` tank), carrying warmed, full replicators out of the heat and the others in.
+7. **Builder:** a colonizer that, with nowhere to colonise, carries replicators (never parasites, which a person can tell by their shorter strand) into the lipids so membranes form. It tests the agency of parasites: building membranes should beat doing nothing.
 
 If "guided" gives no different results from "none", the currents do not matter and the design must be revised.
 
 **Metrics** (`src/chapters/chapter-1/sim/metrics.js`), sampled every 1,000 ticks, about the player's line:
 
-| Metric                                          | What it says                                             |
-| ----------------------------------------------- | -------------------------------------------------------- |
-| Population, births, deaths, failed copies       | Growth, crashes, extinctions                             |
-| Mean traits and composition, per nearest source | Selection: which traits are favoured, and where          |
-| Shannon index, distinct and most common genome  | How much variation remains                               |
-| Neutral fixations (a symbol > 95%, ≥ 10 alive)  | How much drift weighs                                    |
-| Lines (`line`, the founder) and their errors    | Whether the lines that die out are those that copy worst |
-| Protocells formed, divided, burst; first ones   | Whether, and how easily, the main leap emerges           |
-| Final outcome                                   | Extinct, free replicators only, protocells               |
+| Metric                                                                 | What it says                                             |
+| ---------------------------------------------------------------------- | -------------------------------------------------------- |
+| Population, births, deaths, failed copies                              | Growth, crashes, extinctions                             |
+| Mean traits and composition, per nearest source                        | Selection: which traits are favoured, and where          |
+| Shannon index, distinct and most common genome                         | How much variation remains                               |
+| Neutral fixations (a symbol > 95%, ≥ 10 alive)                         | How much drift weighs                                    |
+| Lines (`line`, the founder) and their errors                           | Whether the lines that die out are those that copy worst |
+| Protocells formed, divided, burst; first ones                          | Whether, and how easily, the main leap emerges           |
+| Parasites, outside and inside; protocells healthy, infected or overrun | Whether parasites spread, and whether membranes protect  |
+| Final outcome                                                          | Extinct, free replicators only, protocells               |
 
 **Batches.** `pnpm batch` runs tanks × players × seeds in parallel, saves samples to `batches/<name>.json` (ignored by git) and prints a report (`pnpm batch:report <file>`) comparing each player with "none" on the same seed (agency), traits against the neutral region (selection), fixations against population (drift), and errors against extinct lines (error threshold). `--set name=value` overrides a parameter. Tanks are in `src/chapters/chapter-1/sim/tanks.js`: `base` (the game), `by-hand` (chapter 1), the rival tanks, and steady tanks that each change one thing (`steady`, `rich-in-a`, `hot`, `small`, `tiny`). `pnpm simulate` measures the speed of one game.
 
@@ -155,7 +178,7 @@ If "guided" gives no different results from "none", the currents do not matter a
 The simulation is a deterministic function from state and inputs to the next state; the renderer reads the state and never changes it. Folders and their rules are in `CLAUDE.md`.
 
 - **The world and the chapters:** `src/sim/` is the world every chapter shares, with `createWorld` and `stepWorld` (`world.js`) and `WORLD_PARAMETERS`; each chapter's `sim/` builds its soup on it (chapter 1's `soup.js` calls `stepWorld`, then moves replicators and protocells, sharing one random generator). `soupType({ createSoup, stepSoup, tanks, render })` in `src/types/soup.ijs` makes the engine type a chapter plays. A chapter's goal is checked by the story's state machine on `tick`, so the soup knows nothing about chapters.
-- **Entities for what is addressed one by one, typed arrays for crowds:** the game, the soup, the HUD, cards and the language are entities; replicators, protocells, fields and dots are typed arrays inside one `soup` entity, one array per property. `stepSoup` changes the state it receives: the store (`updateStrategy: "copy-on-dispatch"`) hands it a copy, copied in bulk with `structuredClone`.
+- **Entities for what is addressed one by one, typed arrays for crowds:** the game, the soup, the HUD, cards and the language are entities; replicators, protocells, fields and dots are typed arrays inside one `soup` entity, one array per property; replicators and protocells are pools (`createPool` in `@inglorious/utils/data-structures/pool.js`), which add and remove them for every property at once. `stepSoup` changes the state it receives: the store (`updateStrategy: "copy-on-dispatch"`) hands it a copy, copied in bulk with `structuredClone`.
 - **Plain JS in the simulation:** a `v()` per agent costs about 13 times a typed array (5,000 agents: 6.9 ms against 0.5 ms per tick), so `sim/` and `view/` stay plain JS; `v()` and IngloriousScript (only in `.ijs` files) everywhere else. At the boundary `agentPosition(soup, i)` and `tankSize(soup)` return `v(x, 0, z)`.
 - **Clock:** the engine's `ticks` system, 30 a second carrying the remainder over, at most 64 per frame; speed is `game.timeScale`.
 - **Randomness:** `createRng(seed)` from `@inglorious/utils` (sfc32), its four-number state in `soup.rng`.
@@ -168,29 +191,32 @@ The simulation is a deterministic function from state and inputs to the next sta
 
 Starting values, tuned with batches; the code (`WORLD_PARAMETERS`, chapter 1's `parameters.js`, `tanks.js`) is the source of truth.
 
-| Parameter                             | Value                                                    |
-| ------------------------------------- | -------------------------------------------------------- |
-| Tank                                  | 800 × 600 units                                          |
-| Hidden field grid                     | 64 × 48 cells of 12.5 units                              |
-| Ticks per second (1×)                 | 30                                                       |
-| Current damping, viscosity, max speed | 1% per tick, 0.05, 0.5 cells per tick                    |
-| Sources: heat, bricks                 | 0.06 per tick (about 1 at the centre); 2 bricks per tick |
-| Cooling; brick and lipid degradation  | 1% per tick; 0.05% per tick                              |
-| Lipid zone                            | 1, 0.5 lipids per tick                                   |
-| Genome                                | 32 symbols, alphabet of 4                                |
-| Starting replicators                  | 50 within 60 units of the first source (10 in `by-hand`) |
-| Base error per symbol                 | 0.01                                                     |
-| Base copy duration                    | 60 ticks                                                 |
-| Thermal cycle thresholds              | hot ≥ 0.5, cold ≤ 0.2                                    |
-| Base breakdown                        | 0.0004 per tick (0.0002 in `by-hand`)                    |
-| Crowding                              | 4 replicators within 10 units, parent included           |
-| Brush                                 | radius 40 units, 0.1 per unit dragged                    |
-| Convection rings                      | radius 100 units, 1 unit per tick (0 in `by-hand`)       |
-| Protocells                            | lipid threshold 1, k = 0.01, divide above 8 replicators  |
-| Automatic run                         | 100,000 ticks                                            |
+| Parameter                             | Value                                                            |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| Tank                                  | 800 × 600 units                                                  |
+| Hidden field grid                     | 64 × 48 cells of 12.5 units                                      |
+| Ticks per second (1×)                 | 30                                                               |
+| Current damping, viscosity, max speed | 1% per tick, 0.05, 0.5 cells per tick                            |
+| Sources: heat, bricks                 | 0.06 per tick (about 1 at the centre); 2 bricks per tick         |
+| Cooling; brick and lipid degradation  | 1% per tick; 0.05% per tick                                      |
+| Lipid zone                            | 1, 0.5 lipids per tick                                           |
+| Genome                                | 32 symbols, alphabet of 4                                        |
+| Starting replicators                  | 50 within 60 units of the first source (10 in `by-hand`)         |
+| Base error per symbol                 | 0.01                                                             |
+| Replicase loss                        | 3 × the error per symbol, per copy, in `parasites` (0 elsewhere) |
+| Parasite reach (free parasites)       | 40 units                                                         |
+| Starting parasites                    | 5 of 50 in `parasites` (0 elsewhere)                             |
+| Base copy duration                    | 60 ticks                                                         |
+| Thermal cycle thresholds              | hot ≥ 0.5, cold ≤ 0.2                                            |
+| Base breakdown                        | 0.0004 per tick (0.0002 in `by-hand`)                            |
+| Crowding                              | 4 replicators within 10 units, parent included                   |
+| Brush                                 | radius 40 units, 0.1 per unit dragged                            |
+| Convection rings                      | radius 100 units, 1 unit per tick (0 in `by-hand`)               |
+| Protocells                            | lipid threshold 1, k = 0.01, divide above 8 replicators          |
+| Automatic run                         | 100,000 ticks                                                    |
 
 ## Open questions
 
-- [ ] **Error catastrophe:** most mutations need to do harm, for example a region that must match a sequence to work. Hoped from the parasites' genome rule (action plan, Next actions).
+- [x] **Error catastrophe:** emerges with parasites, between a base error of 0.01 and 0.03 (journal, Step 6, Parasites).
 - [ ] **What the observatory shows:** at least population over time and the distribution of traits.
-- [ ] **Without a player:** with convection rings the population grows by itself and no simulated player beats "none" around one source; the player's role is to carry replicators where the current does not (new sources, lipids). Criterion 1 (protocells on their own) is still open: they form but rarely divide without a player.
+- [x] **Without a player:** with convection rings the population grows by itself and no simulated player beats "none" around one source; the player's role is to carry replicators where the current does not (new sources, lipids). Criterion 1 is met (1/12/2026): with nobody playing, protocells form and divide in every seed where lipids meet the hot-cold cycle (`steady-lipids-at-source`); where the lipids are far from the heat, as in the game's tanks, they form but never divide, since nothing inside them is ever warmed. In the game's tank "colonizer", which never aims at the lipids, gets dividing protocells in 9 of 10 seeds (journal, Step 6, Criterion 1).

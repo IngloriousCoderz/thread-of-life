@@ -12,7 +12,8 @@
     "replicators": "replicatori {{count}}",
     "goal": "replicatori {{count}} / {{goal}}",
     "protocells": "protocellule {{count}}",
-    "rivals": "rivali {{count}}"
+    "rivals": "rivali {{count}}",
+    "parasites": "parassiti {{count}}"
   },
   "replicator": {
     "rival": "rivale: {{doing}}",
@@ -21,14 +22,20 @@
     "gatheringWarmed": "raccoglie mattoni, {{gathered}} di {{needed}}, già scaldato",
     "ready": "scaldato e pieno: si copia in acqua fresca",
     "notWarmed": "pieno di mattoni, non ancora scaldato",
-    "inCell": "{{replicator}}, dentro una protocellula"
+    "inCell": "{{replicator}}, dentro una protocellula",
+    "parasite": "parassita, senza replicasi: {{doing}}",
+    "lending": "copia un parassita invece di sé, {{percent}}%",
+    "beingCopied": "un vicino lo sta copiando, {{percent}}%",
+    "waiting": "scaldato e pieno: aspetta un replicatore vicino che lo copi"
   },
   "protocell": {
     "inside_one": "protocellula, {{count}} replicatore dentro",
     "inside_other": "protocellula, {{count}} replicatori dentro",
     "needsLipids": "{{inside}}, le servono lipidi per dividersi",
     "dividesAt": "{{inside}}, si divide a {{members}}",
-    "dividing": "{{inside}}, si sta dividendo"
+    "dividing": "{{inside}}, si sta dividendo",
+    "withParasites_one": "{{inside}} e {{count}} parassita",
+    "withParasites_other": "{{inside}} e {{count}} parassiti"
   },
   "places": {
     "rivalColony": "{{place}}, colonia rivale"

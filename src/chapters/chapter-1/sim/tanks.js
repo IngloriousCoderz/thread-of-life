@@ -20,6 +20,18 @@ export const TANKS = {
   // The game: hot sources that are born, die down and are replaced.
   base: {},
 
+  // The game with parasites: a copy may drop its replicase (chapter 3), and a few
+  // of the first replicators already have, so parasites are there from the start.
+  parasites: { replicaseLoss: 3, initialParasites: 5 },
+
+  // Chapter 3's tank with the lipids on the first source, so membranes form among
+  // the parasites without a player: for watching protocells get infected.
+  "parasites-in-lipids": {
+    replicaseLoss: 3,
+    initialParasites: 5,
+    lipidZones: [{ x: 200, z: 300, radius: 80, rate: 0.5 }],
+  },
+
   // The game with rival colonies (step 5d): the second source and half the new ones
   // are home to one. Rivals are no longer part of the game, but stay for experiments.
   rivals: {
@@ -101,6 +113,18 @@ export const TANKS = {
       { ...evenSource, x: 200, z: 300, proportions: [0.4, 0.3, 0.2, 0.1] },
       { ...evenSource, x: 600, z: 300, proportions: [0.1, 0.2, 0.3, 0.4] },
     ],
+  },
+
+  // "steady" with the lipids on the first source, over its whole convection ring, as
+  // where fatty acids are made at the vent itself: do protocells divide with nobody
+  // playing when lipids meet the hot-cold cycle? (criterion 1)
+  "steady-lipids-at-source": {
+    ...forEver,
+    sources: [
+      { ...evenSource, x: 200, z: 300, proportions: [0.4, 0.3, 0.2, 0.1] },
+      { ...evenSource, x: 600, z: 300, proportions: [0.1, 0.2, 0.3, 0.4] },
+    ],
+    lipidZones: [{ x: 200, z: 300, radius: 100, rate: 0.5 }],
   },
 
   // Both sources rich in A, the brick of the speed region.

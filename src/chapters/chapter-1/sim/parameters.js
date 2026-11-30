@@ -11,6 +11,7 @@ export const DEFAULT_PARAMETERS = {
   // Replicators
   initialAgents: 50,
   initialSpread: 60, // around the first hot source
+  initialParasites: 0, // of the first replicators, how many start without their replicase
   agentCapacity: 4096,
   wanderSpeed: 0.1, // typical speed of their own meandering
   wanderPersistence: 0.95, // how much of it carries over from tick to tick
@@ -20,6 +21,8 @@ export const DEFAULT_PARAMETERS = {
   baseCopyTicks: 60,
   mineralSpeedup: 2,
   baseError: 0.01,
+  parasiteReach: 40, // a free parasite finds a replicase to copy it this far away: water mixes
+  replicaseLoss: 0, // chance of a copy dropping the replicase, in errors per symbol: a parasite is born (on in the "parasites" tank)
   mutationReach: 2, // a wrong brick may come from this many cells around: 5 × 5
   fidelityEffect: 0.9,
   baseDecay: 0.0004,

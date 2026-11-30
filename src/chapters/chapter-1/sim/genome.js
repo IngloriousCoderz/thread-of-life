@@ -21,6 +21,32 @@ export const REGIONS = {
   neutral: { start: 24, length: 8 },
 }
 
+/**
+ * The replicase: regions R and F, the part of the strand that does the copying, so
+ * speed and fidelity are its own. A copy may drop it whole: what is left, a parasite,
+ * cannot copy itself and needs a neighbour's replicase. A lost slot holds `EMPTY`,
+ * so the other regions keep their places.
+ */
+export const REPLICASE = { start: 0, length: 12 }
+export const EMPTY = 255
+
+/** Whether the genome at `offset` still has its replicase. */
+export function hasReplicase(genomes, offset) {
+  return genomes[offset + REPLICASE.start] !== EMPTY
+}
+
+/**
+ * Drops the replicase from the genome at `offset`; `release(symbol)` is called for
+ * each symbol lost, so its brick can go back where it belongs.
+ */
+export function dropReplicase(genomes, offset, release) {
+  const { start, length } = REPLICASE
+  for (let position = start; position < start + length; position++) {
+    release(genomes[offset + position])
+    genomes[offset + position] = EMPTY
+  }
+}
+
 /** The share of a region's symbols that are the region's own, from 0 to 1. */
 export function trait(genomes, offset, { start, length, symbol }) {
   let matches = 0
@@ -35,9 +61,12 @@ export function errorRate(baseError, speed, fidelity, fidelityEffect) {
   return baseError * (1 + speed) * (1 - fidelity * fidelityEffect)
 }
 
-/** How long a copy takes: stable genomes are slower to copy. */
-export function copyTicks(baseTicks, speed, stability) {
-  return (baseTicks * (1 + stability)) / (0.5 + speed)
+/**
+ * How long a copy takes: stable genomes are slower to copy, and short ones quicker,
+ * in proportion to their share of a whole genome (`length`, from 0 to 1).
+ */
+export function copyTicks(baseTicks, speed, stability, length = 1) {
+  return (baseTicks * length * (1 + stability)) / (0.5 + speed)
 }
 
 /** Chance of breaking down this tick: stability protects, heat harms. */
@@ -47,8 +76,9 @@ export function decayChance(baseDecay, stability, heat, stabilityEffect) {
 
 /**
  * Copies a genome symbol by symbol; each symbol may come out as one of the other
- * three, at random. That is the only source of variation. `canMutate(from, to)` may
- * refuse a change, which then leaves the symbol as it was.
+ * three, at random. With the loss of the replicase (`dropReplicase`), that is the
+ * only source of variation. `canMutate(from, to)` may refuse a change, which then
+ * leaves the symbol as it was. Lost slots stay lost.
  *
  * @returns {number} How many symbols changed.
  */
@@ -57,7 +87,7 @@ export function copyGenome(genomes, from, to, error, rng, canMutate = always) {
   for (let position = 0; position < GENOME_LENGTH; position++) {
     const symbol = genomes[from + position]
     genomes[to + position] = symbol
-    if (rng.random() >= error) continue
+    if (symbol === EMPTY || rng.random() >= error) continue
     const other =
       (symbol + 1 + Math.floor(rng.random() * (SYMBOLS - 1))) % SYMBOLS
     if (!canMutate(symbol, other)) continue

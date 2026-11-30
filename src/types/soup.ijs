@@ -1,7 +1,7 @@
 import { strokesAlong } from "../sim/brush.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { shownCard } from "../view/card-view.js"
-import { noteInAddress, query } from "./address.js"
+import { choiceInAddress, countInAddress, noteInAddress } from "./address.js"
 
 const { brushRadius } = WORLD_PARAMETERS
 const SMOOTHING = 0.1
@@ -9,11 +9,11 @@ const FIRST_FINGER = 0
 
 // The seed comes from the address, `?seed=3`, and so may the tank, in place of the
 // chapter's (`?tank=rival-fortress`); T and N switch them while playing.
-export const START_SEED = Number.parseInt(query.get("seed") ?? "1", 10) || 1
+export const START_SEED = countInAddress("seed", 1)
 
 /** The tank named in the address, if there is one, else the chapter's. */
 export function startTank(tanks, chapterTank) {
-  return tanks[query.get("tank")] ? query.get("tank") : chapterTank
+  return choiceInAddress("tank", Object.keys(tanks), chapterTank)
 }
 
 /**

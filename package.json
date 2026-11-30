@@ -38,11 +38,11 @@
   "dependencies": {
     "@capacitor/core": "^8.6.3",
     "@capacitor/haptics": "^8.0.2",
-    "@inglorious/engine": "^24.5.0",
+    "@inglorious/engine": "^24.6.0",
     "@inglorious/i18n": "^2.1.2",
-    "@inglorious/renderer-2d": "^22.2.0",
-    "@inglorious/store": "^12.9.5",
-    "@inglorious/utils": "^5.6.0"
+    "@inglorious/renderer-2d": "^22.3.0",
+    "@inglorious/store": "^12.9.6",
+    "@inglorious/utils": "^5.7.0"
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.3",

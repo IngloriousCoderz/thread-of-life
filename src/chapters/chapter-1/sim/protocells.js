@@ -1,14 +1,20 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
+import {
+  addTo,
+  createPool,
+  removeFrom,
+} from "@inglorious/utils/data-structures/pool.js"
 
 import { BRICK_TYPES } from "../../../sim/environment.js"
 import { cellAt, reflect } from "../../../sim/space.js"
+import { GENOME_LENGTH, hasReplicase } from "./genome.js"
 
 export const NO_HOST = -1
 
 const UNIT_VARIANCE = Math.sqrt(6) // randomBinomial has a variance of 1/6
 
 /**
- * Protocells, one typed array per property, like the replicators. A protocell is a
+ * Protocells, a pool with one typed array per property, like the replicators. A protocell is a
  * membrane around a few replicators and a shared store of bricks: the replicators
  * inside say which one they are in with `agents.host`.
  *
@@ -18,24 +24,26 @@ const UNIT_VARIANCE = Math.sqrt(6) // randomBinomial has a variance of 1/6
  */
 export function createCells(capacity) {
   return {
-    count: 0,
+    ...createPool(capacity, {
+      id: Uint32Array,
+      born: Float64Array,
+      generation: Uint32Array, // divisions since the first membrane of its line
+      x: Float64Array,
+      z: Float64Array,
+      vx: Float64Array, // its own wandering, on top of the current
+      vz: Float64Array,
+      dx: Float64Array, // how far it moved this tick, which its replicators follow
+      dz: Float64Array,
+      membrane: Float64Array, // lipids
+      store: { type: Float64Array, stride: BRICK_TYPES },
+      members: Uint16Array, // strands inside, parasites included, counted every tick
+      replicators: Uint16Array, // those of them that can copy, which make it grow
+    }),
     nextId: 0,
     // Running totals, and when the first protocell formed and first divided.
     tally: { formed: 0, divisions: 0, burst: 0 },
     firstFormedAt: null,
     firstDividedAt: null,
-    id: new Uint32Array(capacity),
-    born: new Float64Array(capacity),
-    generation: new Uint32Array(capacity), // divisions since the first membrane of its line
-    x: new Float64Array(capacity),
-    z: new Float64Array(capacity),
-    vx: new Float64Array(capacity), // its own wandering, on top of the current
-    vz: new Float64Array(capacity),
-    dx: new Float64Array(capacity), // how far it moved this tick, which its replicators follow
-    dz: new Float64Array(capacity),
-    membrane: new Float64Array(capacity), // lipids
-    store: new Float64Array(capacity * BRICK_TYPES),
-    members: new Uint16Array(capacity), // replicators inside, counted every tick
   }
 }
 
@@ -49,20 +57,13 @@ export function cellRadius(params, members) {
  * @returns {number} Its index, or -1 if there is no room.
  */
 export function addCell(cells, x, z, membrane, tick) {
-  if (cells.count >= cells.x.length) return -1
-  const index = cells.count++
+  const index = addTo(cells)
+  if (index < 0) return -1
   cells.id[index] = cells.nextId++
   cells.born[index] = tick
-  cells.generation[index] = 0
   cells.x[index] = x
   cells.z[index] = z
-  cells.vx[index] = 0
-  cells.vz[index] = 0
-  cells.dx[index] = 0
-  cells.dz[index] = 0
   cells.membrane[index] = membrane
-  cells.members[index] = 0
-  cells.store.fill(0, index * BRICK_TYPES, (index + 1) * BRICK_TYPES)
   return index
 }
 
@@ -104,7 +105,7 @@ export function moveCells({ cells, fields, grid, params }, rng) {
  */
 export function encapsulate(soup, agent, cell, takeLipids) {
   const { agents, cells, params, tick } = soup
-  if (cells.count >= cells.x.length) return -1
+  if (cells.count >= cells.capacity) return -1
   if (!takeLipids(params.membraneLipids)) return -1
   const index = addCell(
     cells,
@@ -117,6 +118,9 @@ export function encapsulate(soup, agent, cell, takeLipids) {
   agents.vx[agent] = 0
   agents.vz[agent] = 0
   cells.members[index] = 1
+  cells.replicators[index] = hasReplicase(agents.genomes, agent * GENOME_LENGTH)
+    ? 1
+    : 0
   cells.tally.formed++
   if (cells.firstFormedAt === null) cells.firstFormedAt = tick
   return index
@@ -126,7 +130,9 @@ export function encapsulate(soup, agent, cell, takeLipids) {
  * What each protocell does every tick, after its replicators have lived: it counts
  * them, bursts if none is left, lets bricks and lipids in through the membrane, and
  * divides in two once it holds more than `cellSplit` replicators and has the lipids
- * for a second membrane.
+ * for a second membrane. Parasites do not count towards dividing: a protocell grows
+ * through what its working replicators do, so one full of parasites falls behind,
+ * and healthy ones outgrow it (the stochastic corrector).
  */
 export function liveCells(soup, rng) {
   const { agents, cells, grid, params } = soup
@@ -140,7 +146,7 @@ export function liveCells(soup, rng) {
     }
     absorb(soup, cell, at)
     if (
-      cells.members[cell] > params.cellSplit &&
+      cells.replicators[cell] > params.cellSplit &&
       cells.membrane[cell] >= 2 * params.membraneLipids
     ) {
       divide(soup, cell, rng)
@@ -219,15 +225,20 @@ export function divide(soup, cell, rng) {
   // a coin that sends everyone the same way is not a division: one goes across
   if (moved === 0) agents.host[inside[0]] = twin
   if (moved === inside.length) agents.host[inside[0]] = cell
-  moved = Math.min(Math.max(moved, 1), inside.length - 1)
 
+  // the coin does not tell parasites apart: a half may get no replicator, and is doomed
+  for (const half of [cell, twin]) {
+    cells.members[half] = 0
+    cells.replicators[half] = 0
+  }
   for (const agent of inside) {
     const home = agents.host[agent]
     agents.x[agent] = cells.x[home]
     agents.z[agent] = cells.z[home]
+    cells.members[home]++
+    if (hasReplicase(agents.genomes, agent * GENOME_LENGTH))
+      cells.replicators[home]++
   }
-  cells.members[twin] = moved
-  cells.members[cell] = inside.length - moved
 
   cells.tally.divisions++
   if (cells.firstDividedAt === null) cells.firstDividedAt = tick
@@ -245,35 +256,16 @@ export function burst({ agents, cells, fields }, cell, at) {
   removeCell(agents, cells, cell)
 }
 
-/** Takes a protocell out, filling its place with the last one. */
+/**
+ * Takes a protocell out, filling its place with the last one: the replicators that
+ * were inside that one follow it.
+ */
 export function removeCell(agents, cells, cell) {
-  const last = cells.count - 1
-  if (cell !== last) {
-    for (const name of [
-      "id",
-      "born",
-      "generation",
-      "x",
-      "z",
-      "vx",
-      "vz",
-      "dx",
-      "dz",
-      "membrane",
-      "members",
-    ]) {
-      cells[name][cell] = cells[name][last]
-    }
-    cells.store.copyWithin(
-      cell * BRICK_TYPES,
-      last * BRICK_TYPES,
-      (last + 1) * BRICK_TYPES,
-    )
-    for (let agent = 0; agent < agents.count; agent++) {
-      if (agents.host[agent] === last) agents.host[agent] = cell
-    }
+  const moved = removeFrom(cells, cell)
+  if (moved === cell) return
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.host[agent] === moved) agents.host[agent] = cell
   }
-  cells.count--
 }
 
 /** Every brick of a type held in the protocells' stores. */
@@ -294,8 +286,12 @@ export function lipidsInMembranes(cells) {
 
 function countMembers(agents, cells) {
   cells.members.fill(0, 0, cells.count)
+  cells.replicators.fill(0, 0, cells.count)
   for (let agent = 0; agent < agents.count; agent++) {
     const host = agents.host[agent]
-    if (host !== NO_HOST) cells.members[host]++
+    if (host === NO_HOST) continue
+    cells.members[host]++
+    if (hasReplicase(agents.genomes, agent * GENOME_LENGTH))
+      cells.replicators[host]++
   }
 }

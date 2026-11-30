@@ -1,8 +1,8 @@
 import { t } from "../../../i18n.js"
 import { BRICK_TYPES } from "../../../sim/environment.js"
 import { BRICK_COLORS } from "../../../view/world-view.js"
-import { copyTicks, GENOME_LENGTH } from "../sim/genome.js"
-import { PLAYER_CLAN } from "../sim/replicators.js"
+import { GENOME_LENGTH, REPLICASE } from "../sim/genome.js"
+import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
 
 /**
  * How replicators look: a short strand of RNA, its genome in the bricks' colours
@@ -17,6 +17,10 @@ import { PLAYER_CLAN } from "../sim/replicators.js"
  *   reaches cool water.
  * - A copy under way: a second strand assembles alongside, from one end to the
  *   other, until the child appears.
+ * - A parasite: a shorter strand, without the replicase, with a magenta halo (the
+ *   colour of its count over the graph). While a neighbour's
+ *   replicase copies it, the neighbour's bar fills too, but the second strand
+ *   assembles beside the parasite.
  * - A violet halo: a rival, not one of the player's.
  *
  * Births and deaths are not in the state, so the view notices them by comparing the
@@ -26,6 +30,7 @@ import { PLAYER_CLAN } from "../sim/replicators.js"
 
 export const WARM = "#ff9f43"
 export const RIVAL = "#c792ea"
+export const PARASITE = "#ff4fd8" // magenta: apart from the warm orange and the rivals' lavender
 const RADIUS = 3.5 // where births and deaths are drawn from
 const STRAND = 18 // a strand's length, free in the water
 const STRAND_INSIDE = 9 // and inside a protocell, where there is less room
@@ -36,6 +41,7 @@ const GAP_WARMED = 3.5 // once warm water has opened it up
 const STRAND_WIDTH = 2.2
 const HALO_WIDTH = 4.5
 const HALO_ALPHA = 0.35
+const PARASITE_ALPHA = 0.6 // a parasite's halo stands out more: it is the threat
 const BAR_WIDTH = 14
 const BAR_HEIGHT = 2
 const BAR_ABOVE = 14 // from the replicator's middle to the bar's top edge, clear of the strand
@@ -53,10 +59,11 @@ const CRUMB_SPREAD = 9
 
 /**
  * What a replicator is doing, for drawing it and describing it.
- * @returns {{ gathered: number, needed: number, full: boolean, warmed: boolean, copying: number }}
- *   `copying` is how far the copy has got, from 0 to 1, or 0 if there is none.
+ * @returns {{ gathered: number, needed: number, full: boolean, warmed: boolean, copying: number, parasite: boolean, lending: boolean, rival: boolean }}
+ *   `copying` is how far the copy has got, from 0 to 1, or 0 if there is none;
+ *   `lending`, that the copy is a parasite's, not its own.
  */
-export function agentState({ agents, params }, index) {
+export function agentState({ agents }, index) {
   let gathered = 0
   let needed = 0
   for (let type = 0; type < BRICK_TYPES; type++) {
@@ -65,17 +72,15 @@ export function agentState({ agents, params }, index) {
     gathered += Math.min(agents.stock[slot], agents.need[slot])
   }
   const left = agents.copying[index]
-  const total = copyTicks(
-    params.baseCopyTicks,
-    agents.speed[index],
-    agents.stability[index],
-  )
+  const total = agents.copyTotal[index]
   return {
     gathered: Math.floor(gathered + 1e-9),
     needed,
     full: gathered >= needed - 1e-9,
     warmed: agents.melted[index] === 1,
     copying: left > 0 ? Math.min(1, Math.max(0, 1 - left / total)) : 0,
+    parasite: !isReplicator(agents, index),
+    lending: agents.lending[index] === 1,
     rival: agents.clan[index] !== PLAYER_CLAN,
   }
 }
@@ -83,12 +88,20 @@ export function agentState({ agents, params }, index) {
 /** A replicator's state in a few words, for the tooltip. */
 export function describeAgent(state) {
   const doing = describeDoing(state)
-  return state.rival ? t("chapter-1.replicator.rival", { doing }) : doing
+  if (state.rival) return t("chapter-1.replicator.rival", { doing })
+  if (state.parasite) return t("chapter-1.replicator.parasite", { doing })
+  return doing
 }
 
 function describeDoing(state) {
+  if (state.lending) {
+    return t("chapter-1.replicator.lending", {
+      percent: Math.round(state.copying * 100),
+    })
+  }
   if (state.copying) {
-    return t("chapter-1.replicator.copying", {
+    const key = state.parasite ? "beingCopied" : "copying"
+    return t(`chapter-1.replicator.${key}`, {
       percent: Math.round(state.copying * 100),
     })
   }
@@ -104,10 +117,11 @@ function describeDoing(state) {
       },
     )
   }
+  if (!state.warmed) return t("chapter-1.replicator.notWarmed")
   return t(
-    state.warmed
-      ? "chapter-1.replicator.ready"
-      : "chapter-1.replicator.notWarmed",
+    state.parasite
+      ? "chapter-1.replicator.waiting"
+      : "chapter-1.replicator.ready",
   )
 }
 
@@ -138,14 +152,14 @@ export function drawAgents(ctx, soup, highlighted = -1) {
     )
   })
 
-  ctx.globalAlpha = HALO_ALPHA
   ctx.lineWidth = HALO_WIDTH
-  for (const color of [WARM, RIVAL]) {
+  for (const color of [WARM, RIVAL, PARASITE]) {
+    ctx.globalAlpha = color === PARASITE ? PARASITE_ALPHA : HALO_ALPHA
     ctx.strokeStyle = color
     ctx.beginPath()
     states.forEach((state, index) => {
       if (haloOf(state) !== color) return
-      polyline(ctx, points, index, 0, GENOME_LENGTH, 0)
+      polyline(ctx, points, index, firstSymbol(agents, index), GENOME_LENGTH, 0)
     })
     ctx.stroke()
   }
@@ -164,9 +178,10 @@ export function drawAgents(ctx, soup, highlighted = -1) {
     ctx.lineWidth = STRAND_WIDTH / 2
     ctx.beginPath()
     states.forEach((state, index) => {
-      if (!state.copying) return
-      const done = Math.round(state.copying * GENOME_LENGTH)
-      segmentsOf(ctx, agents, points, index, type, done, gapOf(state))
+      if (!state.copying || state.lending) return
+      const first = firstSymbol(agents, index)
+      const done = first + Math.round(state.copying * (GENOME_LENGTH - first))
+      segmentsOf(ctx, agents, points, index, type, done, gapOf(state), first)
     })
     ctx.stroke()
     ctx.lineWidth = STRAND_WIDTH
@@ -195,6 +210,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
  * along a gently bent line through it, turned by an angle that drifts slowly from
  * one it was born with, with bends that travel along it. Also the strand's normal,
  * for drawing the second strand beside it. Kept in a buffer reused between frames.
+ * A parasite's strand is shorter, centred on the symbols it has left.
  */
 function strandPoints({ agents, tick }) {
   const stride = (GENOME_LENGTH + 1) * 2 + 2
@@ -212,8 +228,10 @@ function strandPoints({ agents, tick }) {
     const x = agents.x[index]
     const y = -agents.z[index]
     const offset = index * stride
+    const first = firstSymbol(agents, index)
+    const middle = (first + GENOME_LENGTH) / 2
     for (let point = 0; point <= GENOME_LENGTH; point++) {
-      const along = (point / GENOME_LENGTH - 0.5) * length
+      const along = ((point - middle) / (GENOME_LENGTH - first)) * length
       const bend =
         Math.sin((point / GENOME_LENGTH) * WAVES * Math.PI * 2 + phase) * WIGGLE
       buffer[offset + point * 2] = x + dx * along - dy * bend
@@ -292,8 +310,10 @@ function drawBars(ctx, agents, states) {
   }
 }
 
+/** A rival's or a parasite's halo says what it is; a replicator's, that it is warmed. */
 function haloOf(state) {
   if (state.rival) return RIVAL
+  if (state.parasite) return PARASITE
   return state.warmed ? WARM : null
 }
 
@@ -301,8 +321,15 @@ function gapOf(state) {
   return state.warmed ? GAP_WARMED : GAP
 }
 
+/** How long a strand is drawn: shorter inside a protocell, and for a parasite. */
 function strandLength(agents, index) {
-  return agents.host[index] >= 0 ? STRAND_INSIDE : STRAND
+  const whole = agents.host[index] >= 0 ? STRAND_INSIDE : STRAND
+  return (whole * (GENOME_LENGTH - firstSymbol(agents, index))) / GENOME_LENGTH
+}
+
+/** Where its symbols start: after the replicase, for a parasite. */
+function firstSymbol(agents, index) {
+  return isReplicator(agents, index) ? 0 : REPLICASE.length
 }
 
 /** A number from 0 to 1 that always comes out the same for the same id. */
@@ -317,17 +344,18 @@ function hash(id) {
  * with its middle at `y` (canvas coordinates): the tooltip's close-up.
  */
 export function drawSequence(ctx, { agents }, index, x, y) {
-  const width = GENOME_LENGTH * SEQUENCE_CELL
-  const left = x - width / 2
+  const first = firstSymbol(agents, index)
+  const width = (GENOME_LENGTH - first) * SEQUENCE_CELL
+  const left = x - width / 2 - first * SEQUENCE_CELL
   ctx.save()
   ctx.fillStyle = "rgba(4, 10, 20, 0.7)"
   ctx.fillRect(
-    left - 3,
+    left + first * SEQUENCE_CELL - 3,
     y - SEQUENCE_CELL / 2 - 3,
     width + 6,
     SEQUENCE_CELL + 6,
   )
-  for (let position = 0; position < GENOME_LENGTH; position++) {
+  for (let position = first; position < GENOME_LENGTH; position++) {
     ctx.fillStyle =
       BRICK_COLORS[agents.genomes[index * GENOME_LENGTH + position]]
     ctx.fillRect(
@@ -366,7 +394,7 @@ export function noticeEvents(events, { agents }) {
       x: agents.x[index],
       z: agents.z[index],
       frame,
-      types: sampleTypes(agents.genomes, index),
+      types: sampleTypes(agents, index),
     })
     if (events.primed)
       addEffect(events, "birth", agents.x[index], agents.z[index])
@@ -424,11 +452,13 @@ function addEffect(events, kind, x, z, types = null) {
 }
 
 /** A few of its symbols, spread along the genome, as the colours it crumbles into. */
-function sampleTypes(genomes, index) {
+function sampleTypes(agents, index) {
+  const first = firstSymbol(agents, index)
   const types = []
   for (let crumb = 0; crumb < CRUMBS; crumb++) {
-    const position = Math.floor((crumb * GENOME_LENGTH) / CRUMBS)
-    types.push(genomes[index * GENOME_LENGTH + position])
+    const position =
+      first + Math.floor((crumb * (GENOME_LENGTH - first)) / CRUMBS)
+    types.push(agents.genomes[index * GENOME_LENGTH + position])
   }
   return types
 }

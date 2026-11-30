@@ -1,7 +1,7 @@
 import { BRICK_TYPES } from "../../../sim/environment.js"
 import { errorRate, GENOME_LENGTH, REGIONS, SYMBOLS } from "./genome.js"
 import { NO_HOST } from "./protocells.js"
-import { PLAYER_CLAN } from "./replicators.js"
+import { isReplicator, PLAYER_CLAN, strandLength } from "./replicators.js"
 
 const TRAITS = ["speed", "fidelity", "stability", "affinity"]
 const NEUTRAL = REGIONS.neutral
@@ -9,8 +9,9 @@ const NEUTRAL = REGIONS.neutral
 /**
  * Follows a soup through a run and takes a sample of it now and then: population,
  * mean traits, genome diversity, the neutral region, the lines that die out, the
- * protocells. It only reads the soup, so measuring never changes what happens.
- * Everything is about the player's replicators; rival colonies are only counted.
+ * protocells, the parasites. It only reads the soup, so measuring never changes what
+ * happens. Everything is about the player's replicators; rival colonies and the
+ * parasites of the player's line are counted apart.
  *
  * @param {Object} [options]
  * @param {number} [options.fixation=0.95] - Share at which a symbol counts as fixed in a neutral position.
@@ -38,7 +39,7 @@ export function record(tracker, soup) {
   const sample = {
     tick,
     population,
-    rivals: agents.count - population,
+    rivals: rivalCount(agents),
     ...agents.tally,
     traits: meanTraits(agents, own),
     composition: composition(agents, own),
@@ -50,6 +51,7 @@ export function record(tracker, soup) {
     lines: followLines(tracker, soup, own),
     bySource: bySource(soup),
     protocells: protocells(soup),
+    parasites: parasites(soup),
   }
   if (population === 0 && tracker.extinctAt === null) tracker.extinctAt = tick
   tracker.samples.push(sample)
@@ -96,12 +98,14 @@ export function meanTraits(agents, members) {
 export function composition(agents, members) {
   const shares = new Array(SYMBOLS).fill(0)
   if (!members.length) return shares.map(() => null)
+  let symbols = 0
   for (const agent of members) {
     for (let type = 0; type < BRICK_TYPES; type++) {
       shares[type] += agents.need[agent * BRICK_TYPES + type]
     }
+    symbols += strandLength(agents, agent)
   }
-  return shares.map((total) => total / (members.length * GENOME_LENGTH))
+  return shares.map((total) => total / symbols)
 }
 
 /**
@@ -227,6 +231,38 @@ export function protocells({ agents, cells }) {
 }
 
 /**
+ * The player's parasites: how many, how many inside protocells, and the protocells
+ * by what they hold: replicators only (healthy), both (infected), or parasites only
+ * (overrun, and doomed: nothing inside can copy).
+ */
+export function parasites({ agents, cells }) {
+  const replicators = new Uint16Array(cells.count)
+  const strands = new Uint16Array(cells.count)
+  let count = 0
+  let inside = 0
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] !== PLAYER_CLAN) continue
+    const host = agents.host[agent]
+    const replicator = isReplicator(agents, agent)
+    if (host !== NO_HOST) {
+      strands[host]++
+      if (replicator) replicators[host]++
+    }
+    if (replicator) continue
+    count++
+    if (host !== NO_HOST) inside++
+  }
+  const byState = { healthy: 0, infected: 0, overrun: 0 }
+  for (let cell = 0; cell < cells.count; cell++) {
+    if (!strands[cell]) continue
+    if (replicators[cell] === strands[cell]) byState.healthy++
+    else if (replicators[cell]) byState.infected++
+    else byState.overrun++
+  }
+  return { count, inside, ...byState }
+}
+
+/**
  * How a game ended for the player's line: it died out, only free replicators are
  * left, or some of them live in a protocell born of a division, which closes the
  * level.
@@ -236,7 +272,8 @@ export function outcome({ agents, cells }) {
   let alive = false
   let stable = false
   for (let agent = 0; agent < agents.count; agent++) {
-    if (agents.clan[agent] !== PLAYER_CLAN) continue
+    if (agents.clan[agent] !== PLAYER_CLAN || !isReplicator(agents, agent))
+      continue
     alive = true
     const host = agents.host[agent]
     if (host !== NO_HOST && cells.generation[host] > 0) stable = true
@@ -271,12 +308,22 @@ function dominantShare(counts, population) {
   return population ? most / population : null
 }
 
+/** The player's replicators, parasites left out: they have no speed or fidelity. */
 function ownAgents(agents) {
   const own = []
   for (let agent = 0; agent < agents.count; agent++) {
-    if (agents.clan[agent] === PLAYER_CLAN) own.push(agent)
+    if (agents.clan[agent] === PLAYER_CLAN && isReplicator(agents, agent))
+      own.push(agent)
   }
   return own
+}
+
+function rivalCount(agents) {
+  let rivals = 0
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] !== PLAYER_CLAN) rivals++
+  }
+  return rivals
 }
 
 function everyAgent(count) {

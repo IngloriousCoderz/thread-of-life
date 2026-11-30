@@ -1,15 +1,27 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
+import {
+  addTo,
+  createPool,
+  removeFrom,
+} from "@inglorious/utils/data-structures/pool.js"
+import { scratch } from "@inglorious/utils/data-structures/scratch.js"
+import {
+  countNear,
+  createSpatialIndex,
+  findNear,
+  indexPoints,
+} from "@inglorious/utils/data-structures/spatial-index.js"
 
 import { BRICK_TYPES } from "../../../sim/environment.js"
-import { countNear, indexNeighbours } from "../../../sim/neighbours.js"
-import { scratch } from "../../../sim/scratch.js"
 import { cellAt, reflect } from "../../../sim/space.js"
 import {
   copyGenome,
   copyTicks,
   decayChance,
+  dropReplicase,
   errorRate,
   GENOME_LENGTH,
+  hasReplicase,
   REGIONS,
   SYMBOLS,
   trait,
@@ -22,11 +34,14 @@ const UNIT_VARIANCE = Math.sqrt(6) // randomBinomial has a variance of 1/6
 const COMPLETE = 1e-9
 const NOT_COPYING = 0
 
+// Who is near whom among the free agents, rebuilt every tick; not part of the state.
+const freeIndex = createSpatialIndex()
+
 /** The clan of the player's replicators; rival colonies have their own. */
 export const PLAYER_CLAN = 0
 
 /**
- * The replicators, one typed array per property. An agent's genome takes
+ * The replicators, a pool with one typed array per property. An agent's genome takes
  * `GENOME_LENGTH` slots of `genomes` from `index * GENOME_LENGTH`; its bricks, needed
  * and gathered, take `BRICK_TYPES` slots of `need` and `stock`.
  *
@@ -35,27 +50,40 @@ export const PLAYER_CLAN = 0
  */
 export function createAgents(capacity) {
   return {
-    count: 0,
+    ...createPool(capacity, {
+      id: Uint32Array,
+      line: Uint32Array, // the id of the first replicator it descends from
+      clan: Uint32Array, // 0 for the player's replicators, else the id of the rival colony's source plus 1
+      x: Float64Array,
+      z: Float64Array,
+      vx: Float64Array, // its own wandering, on top of the current
+      vz: Float64Array,
+      genomes: { type: Uint8Array, stride: GENOME_LENGTH },
+      speed: Float64Array,
+      fidelity: Float64Array,
+      stability: Float64Array,
+      affinity: Float64Array,
+      need: { type: Uint8Array, stride: BRICK_TYPES },
+      stock: { type: Float64Array, stride: BRICK_TYPES },
+      host: { type: Int32Array, fill: NO_HOST }, // the protocell it is inside, if any
+      melted: Uint8Array, // has been through warm water since its last copy
+      copying: Float64Array, // ticks left of the copy under way, 0 if none
+      copyTotal: Float64Array, // how many ticks that copy takes in all
+      copyError: Float64Array, // its error per symbol: of whichever replicase makes it
+      lending: Uint8Array, // its replicase is copying a parasite, not itself
+    }),
     // Running totals, for the HUD and the batch runs.
-    tally: { births: 0, crowded: 0, deaths: 0, copies: 0, mutations: 0 },
+    // `losses`: copies that dropped the replicase; `hijacks`: parasites' copies.
+    tally: {
+      births: 0,
+      crowded: 0,
+      deaths: 0,
+      copies: 0,
+      mutations: 0,
+      losses: 0,
+      hijacks: 0,
+    },
     nextId: 0,
-    id: new Uint32Array(capacity),
-    line: new Uint32Array(capacity), // the id of the first replicator it descends from
-    clan: new Uint32Array(capacity), // 0 for the player's replicators, else the id of the rival colony's source plus 1
-    x: new Float64Array(capacity),
-    z: new Float64Array(capacity),
-    vx: new Float64Array(capacity), // its own wandering, on top of the current
-    vz: new Float64Array(capacity),
-    genomes: new Uint8Array(capacity * GENOME_LENGTH),
-    speed: new Float64Array(capacity),
-    fidelity: new Float64Array(capacity),
-    stability: new Float64Array(capacity),
-    affinity: new Float64Array(capacity),
-    need: new Uint8Array(capacity * BRICK_TYPES),
-    stock: new Float64Array(capacity * BRICK_TYPES),
-    host: new Int32Array(capacity).fill(NO_HOST), // the protocell it is inside, if any
-    melted: new Uint8Array(capacity), // has been through warm water since its last copy
-    copying: new Float64Array(capacity), // ticks left of the copy under way, 0 if none
   }
 }
 
@@ -75,25 +103,24 @@ export function addAgent(
   clan = PLAYER_CLAN,
   host = NO_HOST,
 ) {
-  if (agents.count >= agents.x.length) return -1
-  const index = agents.count++
+  const index = addTo(agents)
+  if (index < 0) return -1
   agents.id[index] = agents.nextId++
   agents.line[index] = line ?? agents.id[index]
   agents.clan[index] = clan
   agents.x[index] = x
   agents.z[index] = z
-  agents.vx[index] = 0
-  agents.vz[index] = 0
   agents.host[index] = host
-  agents.melted[index] = 0
-  agents.copying[index] = NOT_COPYING
-  agents.stock.fill(0, index * BRICK_TYPES, (index + 1) * BRICK_TYPES)
   write(agents.genomes, index * GENOME_LENGTH)
   describe(agents, index)
   return index
 }
 
-/** The first replicators: random genomes, already formed, around the first hot source. */
+/**
+ * The first replicators: random genomes, already formed, around the first hot source.
+ * The first `initialParasites` of them start without their replicase, as if parasites
+ * had already appeared in the line.
+ */
 export function seedAgents({ agents, params }, rng) {
   const [source] = params.sources
   const centreX = source ? source.x : params.width / 2
@@ -109,6 +136,9 @@ export function seedAgents({ agents, params }, rng) {
       (genomes, offset) => {
         for (let position = 0; position < GENOME_LENGTH; position++) {
           genomes[offset + position] = Math.floor(rng.random() * SYMBOLS)
+        }
+        if (agent < params.initialParasites) {
+          dropReplicase(genomes, offset, () => {})
         }
       },
     )
@@ -149,13 +179,39 @@ export function settleRivals({ agents, environment, params }, rng) {
   }
 }
 
-/** Counts the player's replicators: rivals do not count towards winning or losing. */
+/**
+ * Counts the player's replicators: rivals do not count towards winning or losing,
+ * and neither do parasites, which cannot copy themselves.
+ */
 export function countClan(agents, clan = PLAYER_CLAN) {
   let count = 0
   for (let agent = 0; agent < agents.count; agent++) {
-    if (agents.clan[agent] === clan) count++
+    if (agents.clan[agent] === clan && isReplicator(agents, agent)) count++
   }
   return count
+}
+
+/** Counts the player's parasites: strands of its line that lost their replicase. */
+export function countParasites(agents, clan = PLAYER_CLAN) {
+  let count = 0
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] === clan && !isReplicator(agents, agent)) count++
+  }
+  return count
+}
+
+/** Whether it still has its replicase, so it can copy itself: not a parasite. */
+export function isReplicator(agents, agent) {
+  return hasReplicase(agents.genomes, agent * GENOME_LENGTH)
+}
+
+/** How many symbols its genome has: fewer for a parasite. */
+export function strandLength(agents, agent) {
+  let length = 0
+  for (let type = 0; type < BRICK_TYPES; type++) {
+    length += agents.need[agent * BRICK_TYPES + type]
+  }
+  return length
 }
 
 function pick(shares, draw) {
@@ -205,9 +261,10 @@ export function moveAgents({ agents, cells, fields, grid, params }, rng) {
 /**
  * The rules, applied to every agent every tick: it may break down, it gathers the
  * bricks it lacks, it notes warm water, and it copies itself once it has everything,
- * has been warm and is now cool. A free agent in water rich in lipids may end up
- * inside a membrane. Agents are visited from last to first, so the ones born this
- * tick wait for the next one and a death never skips anybody.
+ * has been warm and is now cool. A parasite does the same, but its copy has to be
+ * made by a neighbour's replicase (`startCopy`). A free agent in water rich in
+ * lipids may end up inside a membrane. Agents are visited from last to first, so the
+ * ones born this tick wait for the next one and a death never skips anybody.
  *
  * Inside a protocell an agent breaks down more slowly, gathers from the protocell's
  * store instead of the water, and does not compete for room with the agents outside.
@@ -242,24 +299,102 @@ export function liveAgents(soup, rng) {
       agents.copying[agent] -= onMineral(soup, x, z) ? params.mineralSpeedup : 1
       if (agents.copying[agent] <= NOT_COPYING) {
         agents.copying[agent] = NOT_COPYING
-        giveBirth(soup, agent, cell, neighbours, rng)
+        if (agents.lending[agent]) agents.lending[agent] = 0
+        else giveBirth(soup, agent, cell, neighbours, rng)
       }
     } else if (
       agents.melted[agent] &&
       heat <= params.coldThreshold &&
       isStocked(agents, agent)
     ) {
-      agents.copying[agent] = copyTicks(
-        params.baseCopyTicks,
-        agents.speed[agent],
-        agents.stability[agent],
-      )
-      agents.melted[agent] = 0
-      agents.tally.copies++
+      startCopy(soup, agent, neighbours)
     }
 
     if (host === NO_HOST) mayEncapsulate(soup, agent, cell, rng)
   }
+}
+
+/**
+ * A copy begins, once the strand is warmed, full of bricks and in cool water. A
+ * replicator copies itself with its own replicase. A parasite needs one that is idle,
+ * within reach (`parasiteReach`, since water mixes) and on the same side of a
+ * membrane: that replicase copies the parasite, with its own speed and fidelity, and
+ * the parasite, shorter, is copied sooner. With none at hand the parasite waits.
+ *
+ * The parasite pays the bricks; the replicase pays its turn: while it is busy, its
+ * own strands, opened by the heat, pair up again in the cool water, so it is warmed
+ * no more and must go back through the heat before it can copy itself. That is what
+ * makes parasites costly, since the hot-cold cycle, not the copy, limits how often a
+ * replicator copies.
+ * @returns {boolean} Whether a copy began.
+ */
+export function startCopy(soup, agent, neighbours) {
+  const { agents, params } = soup
+  const replicase = isReplicator(agents, agent)
+    ? agent
+    : findHelper(soup, agent, neighbours)
+  if (replicase < 0) return false
+
+  const ticks = copyTicks(
+    params.baseCopyTicks,
+    agents.speed[replicase],
+    agents.stability[agent],
+    strandLength(agents, agent) / GENOME_LENGTH,
+  )
+  agents.copying[agent] = ticks
+  agents.copyTotal[agent] = ticks
+  agents.copyError[agent] = errorRate(
+    params.baseError,
+    agents.speed[replicase],
+    agents.fidelity[replicase],
+    params.fidelityEffect,
+  )
+  agents.melted[agent] = 0
+  agents.tally.copies++
+  if (replicase !== agent) {
+    agents.copying[replicase] = ticks
+    agents.copyTotal[replicase] = ticks
+    agents.lending[replicase] = 1
+    agents.melted[replicase] = 0
+    agents.tally.hijacks++
+  }
+  return true
+}
+
+/**
+ * An idle replicase that can copy a parasite: inside a protocell, any of its
+ * neighbours in the membrane; outside, a free one within `parasiteReach`, wider
+ * than the crowding radius because strands in water diffuse and are stirred, so a
+ * waiting parasite meets more than its neighbours.
+ * @returns {number} The replicator, or -1 if there is none.
+ */
+function findHelper({ agents, params }, parasite, neighbours) {
+  const idle = (agent) =>
+    agents.copying[agent] <= NOT_COPYING && isReplicator(agents, agent)
+  const host = agents.host[parasite]
+  if (host !== NO_HOST) {
+    for (let agent = 0; agent < agents.count; agent++) {
+      if (agents.host[agent] === host && idle(agent)) return agent
+    }
+    return -1
+  }
+
+  const { index, agentOf, idOf } = neighbours
+  const found = findNear(
+    index,
+    agents.x[parasite],
+    agents.z[parasite],
+    params.parasiteReach,
+    // the index was built at the start of the tick: deaths since may have moved
+    // an agent to another place, so check it is still the same one
+    (free) => {
+      const agent = agentOf[free]
+      return (
+        agent < agents.count && agents.id[agent] === idOf[free] && idle(agent)
+      )
+    },
+  )
+  return found < 0 ? -1 : agentOf[found]
 }
 
 /**
@@ -313,6 +448,8 @@ export function isStocked(agents, agent) {
  * crowded or full, in which case the bricks go back to the water. A mutation means a
  * different brick was built in, so it can only happen if one is at hand, in the cells
  * around: the right brick goes back to the water and the wrong one is taken from it.
+ * A copy may also drop the replicase whole, a chance `replicaseLoss` times the error
+ * per symbol: the child is a parasite, and the bricks it lacks go back to the water.
  *
  * Inside a protocell the child is born inside too; only the agents outside count for
  * crowding, so inside there is room until the protocell divides, and the bricks at
@@ -325,10 +462,10 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
   const host = agents.host[parent]
   const crowd =
     host === NO_HOST
-      ? countNear(neighbours, x, z, params.crowdRadius, params.maxCrowd)
+      ? countNear(neighbours.index, x, z, params.crowdRadius, params.maxCrowd)
       : 0
 
-  if (crowd >= params.maxCrowd || agents.count >= agents.x.length) {
+  if (crowd >= params.maxCrowd || agents.count >= agents.capacity) {
     release(soup, parent, cell, false)
     agents.tally.crowded++
     return -1
@@ -337,12 +474,8 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
   const reach = params.mutationReach
   const angle = rng.random() * Math.PI * 2
   const distance = rng.random() * params.birthRadius
-  const error = errorRate(
-    params.baseError,
-    agents.speed[parent],
-    agents.fidelity[parent],
-    params.fidelityEffect,
-  )
+  const error = agents.copyError[parent]
+  const loss = isReplicator(agents, parent) ? error * params.replicaseLoss : 0
   const swap =
     host === NO_HOST
       ? (from, to) => {
@@ -371,6 +504,13 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
         rng,
         swap,
       )
+      if (loss > 0 && rng.random() < loss) {
+        dropReplicase(genomes, offset, (symbol) => {
+          if (host === NO_HOST) fields.bricks[symbol][cell] += 1
+          else cells.store[host * BRICK_TYPES + symbol] += 1
+        })
+        agents.tally.losses++
+      }
     },
     agents.line[parent],
     agents.clan[parent],
@@ -394,48 +534,7 @@ export function giveBirth(soup, parent, cell, neighbours, rng) {
 export function breakDown(soup, agent, cell) {
   release(soup, agent, cell, true)
   soup.agents.tally.deaths++
-  removeAgent(soup.agents, agent)
-}
-
-/** Takes an agent out, filling its place with the last one. */
-export function removeAgent(agents, agent) {
-  const last = agents.count - 1
-  if (agent !== last) {
-    for (const name of [
-      "id",
-      "line",
-      "clan",
-      "x",
-      "z",
-      "vx",
-      "vz",
-      "speed",
-      "fidelity",
-      "stability",
-      "affinity",
-      "host",
-      "melted",
-      "copying",
-    ]) {
-      agents[name][agent] = agents[name][last]
-    }
-    agents.genomes.copyWithin(
-      agent * GENOME_LENGTH,
-      last * GENOME_LENGTH,
-      (last + 1) * GENOME_LENGTH,
-    )
-    agents.need.copyWithin(
-      agent * BRICK_TYPES,
-      last * BRICK_TYPES,
-      (last + 1) * BRICK_TYPES,
-    )
-    agents.stock.copyWithin(
-      agent * BRICK_TYPES,
-      last * BRICK_TYPES,
-      (last + 1) * BRICK_TYPES,
-    )
-  }
-  agents.count--
+  removeFrom(soup.agents, agent)
 }
 
 /**
@@ -507,18 +606,26 @@ function keepInside(agents, cells, params, agent, host) {
   agents.z[agent] = Math.min(params.depth, Math.max(0, centreZ + dz))
 }
 
-/** The neighbours index, of the free agents only: those inside do not crowd them. */
+/**
+ * The neighbours index, of the free agents only: those inside do not crowd them.
+ * `agentOf` and `idOf` say which agent each of them was when it was built.
+ */
 function indexFree(agents, params) {
-  const x = scratch("free-x", agents.x.length)
-  const z = scratch("free-z", agents.x.length)
+  const x = scratch("free-x", agents.capacity)
+  const z = scratch("free-z", agents.capacity)
+  const agentOf = scratch("free-agent", agents.capacity, Int32Array)
+  const idOf = scratch("free-id", agents.capacity, Uint32Array)
   let free = 0
   for (let agent = 0; agent < agents.count; agent++) {
     if (agents.host[agent] !== NO_HOST) continue
     x[free] = agents.x[agent]
     z[free] = agents.z[agent]
+    agentOf[free] = agent
+    idOf[free] = agents.id[agent]
     free++
   }
-  return indexNeighbours(
+  indexPoints(
+    freeIndex,
     x,
     z,
     free,
@@ -526,6 +633,7 @@ function indexFree(agents, params) {
     params.depth,
     params.crowdRadius,
   )
+  return { index: freeIndex, agentOf, idOf }
 }
 
 function describe(agents, index) {

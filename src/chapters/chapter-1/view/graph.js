@@ -1,10 +1,12 @@
 import { t } from "../../../i18n.js"
-import { countClan } from "../sim/replicators.js"
-import { RIVAL } from "./agents-view.js"
+import { countClan, countParasites, PLAYER_CLAN } from "../sim/replicators.js"
+import { PARASITE, RIVAL } from "./agents-view.js"
 
 /**
  * A small graph of the population at the top right, shaded where the player was
- * stirring, with the count of protocells and, in tanks with rivals, theirs. When the
+ * stirring. Above it, one counter per row, each in its line's colour: replicators,
+ * protocells once there are any, parasites from the start in a tank where copies can
+ * make them, rivals once there are any. When the
  * chapter's goal is a number of replicators, the count reads "replicators 87 / 100"
  * and a dashed line marks the goal.
  */
@@ -12,13 +14,17 @@ import { RIVAL } from "./agents-view.js"
 const SAMPLE_EVERY = 30 // ticks: one sample a second at 1×
 const HISTORY = 240
 const GRAPH = { width: 180, height: 64, margin: 16 }
-const LABEL_HEIGHT = 18
+const ROW = 15 // each counter's row above the plot
+const LABEL_TOP = 4
 const FONT = "12px sans-serif"
+const LINE = "#d8ffe0" // the line's replicators
+const TEXT = "rgba(255, 255, 255, 0.85)"
 
 export function createHistory() {
   return {
     counts: [],
     rivals: [],
+    parasites: [],
     cells: 0,
     stirred: [],
     nextTick: 0,
@@ -30,9 +36,10 @@ export function createHistory() {
 export function recordHistory(history, soup, stirring) {
   history.stirring ||= stirring
   if (soup.tick < history.nextTick) return
-  const own = countClan(soup.agents)
-  history.counts.push(own)
-  history.rivals.push(soup.agents.count - own)
+  const parasites = countParasites(soup.agents)
+  history.counts.push(countClan(soup.agents))
+  history.parasites.push(parasites)
+  history.rivals.push(countRivals(soup.agents))
   history.cells = soup.cells.count
   history.stirred.push(history.stirring)
   history.stirring = false
@@ -40,6 +47,7 @@ export function recordHistory(history, soup, stirring) {
   if (history.counts.length > HISTORY) {
     history.counts.shift()
     history.rivals.shift()
+    history.parasites.shift()
     history.stirred.shift()
   }
 }
@@ -48,15 +56,42 @@ export function drawGraph(ctx, { params }, history, goal = null) {
   const { width, height, margin } = GRAPH
   const left = params.width - width - margin
   const top = -params.depth + margin
-  const { counts, rivals, stirred } = history
-  const peak = Math.max(10, goal ?? 0, ...counts, ...rivals) * 1.15
+  const { counts, rivals, parasites, stirred } = history
+  const peak =
+    Math.max(10, goal ?? 0, ...counts, ...rivals, ...parasites) * 1.15
+  const count = counts.at(-1) ?? 0
+  const rows = [
+    [
+      goal
+        ? t("chapter-1.graph.goal", { count, goal })
+        : t("chapter-1.graph.replicators", { count }),
+      LINE,
+    ],
+  ]
+  if (history.cells) {
+    rows.push([t("chapter-1.graph.protocells", { count: history.cells }), TEXT])
+  }
+  if (params.replicaseLoss > 0) {
+    rows.push([
+      t("chapter-1.graph.parasites", { count: parasites.at(-1) ?? 0 }),
+      PARASITE,
+    ])
+  }
+  if (rivals.some(Boolean)) {
+    rows.push([
+      t("chapter-1.graph.rivals", { count: rivals.at(-1) ?? 0 }),
+      RIVAL,
+    ])
+  }
+  const labels = LABEL_TOP + rows.length * ROW
   const step = width / (HISTORY - 1)
-  const plotTop = top + LABEL_HEIGHT
-  const plotHeight = height - LABEL_HEIGHT
+  const plotTop = top + labels
+  const plotHeight = height - ROW - LABEL_TOP
+  const total = labels + plotHeight
 
   ctx.save()
   ctx.fillStyle = "rgba(4, 10, 20, 0.6)"
-  ctx.fillRect(left, top, width, height)
+  ctx.fillRect(left, top, width, total)
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.12)"
   stirred.forEach((touched, index) => {
@@ -89,28 +124,22 @@ export function drawGraph(ctx, { params }, history, goal = null) {
     ctx.setLineDash([])
   }
   if (rivals.some(Boolean)) plot(rivals, RIVAL)
-  plot(counts, "#d8ffe0")
+  if (parasites.some(Boolean)) plot(parasites, PARASITE)
+  plot(counts, LINE)
 
   ctx.font = FONT
-  ctx.fillStyle = "rgba(255, 255, 255, 0.85)"
   ctx.textBaseline = "top"
-  const count = counts.at(-1) ?? 0
-  const label =
-    (goal
-      ? t("chapter-1.graph.goal", { count, goal })
-      : t("chapter-1.graph.replicators", { count })) +
-    (history.cells
-      ? `   ${t("chapter-1.graph.protocells", { count: history.cells })}`
-      : "")
-  ctx.fillText(label, left + 6, top + 4)
-  if (rivals.some(Boolean)) {
-    ctx.fillStyle = RIVAL
-    ctx.textAlign = "right"
-    ctx.fillText(
-      t("chapter-1.graph.rivals", { count: rivals.at(-1) ?? 0 }),
-      left + width - 6,
-      top + 4,
-    )
-  }
+  rows.forEach(([label, color], row) => {
+    ctx.fillStyle = color
+    ctx.fillText(label, left + 6, top + LABEL_TOP + row * ROW)
+  })
   ctx.restore()
+}
+
+function countRivals(agents) {
+  let count = 0
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] !== PLAYER_CLAN) count++
+  }
+  return count
 }

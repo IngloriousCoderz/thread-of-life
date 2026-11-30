@@ -2,8 +2,7 @@ import {
   cellsInCircle,
   sampleCells,
 } from "@inglorious/utils/data-structures/field.js"
-
-import { scratch } from "./scratch.js"
+import { scratch } from "@inglorious/utils/data-structures/scratch.js"
 
 /**
  * Moves the current on by one tick, in the manner of Jos Stam's "Stable Fluids":

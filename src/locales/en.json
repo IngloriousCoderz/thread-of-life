@@ -21,9 +21,20 @@
     "resume": "Resume",
     "restart": "Restart the chapter",
     "chapters": "Chapters",
-    "back": "Back"
+    "back": "Back",
+    "toTitle": "Title screen"
   },
   "chapters": {
     "title": "Chapters"
+  },
+  "title": {
+    "name": "Out of the Goo",
+    "play": "Play",
+    "quit": "Quit"
+  },
+  "gameOver": {
+    "title": "Your line has died out",
+    "text": "No replicator is left to copy itself. Nothing can bring the line back: evolution gives no second chances. But you can start the chapter again.",
+    "retry": "Try again"
   }
 }

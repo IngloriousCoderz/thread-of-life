@@ -39,7 +39,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 - **`devMode`:** it can now be turned on (store 12.9.5), but stays off by default: Redux DevTools might slow down serialising the fields at every event. To try once the fields exist.
 - **Title:** _Out of the Goo_ (game design document, Vision); before publishing, check itch.io, Steam, trademarks and domains. _The Selfish Gene_ was ruled out: an HTML5 game with that name appeared on itch.io in mid-November 2026, and it is also Dawkins's book title.
 
-- **Chapter titles:** when chapter 0 is built, it takes "Waiter, there's a replicator in my soup!" and chapter 1 becomes "It's getting hot in here" ("Fa caldo qui dentro"); until then chapter 1 keeps "There's a replicator in my soup".
+- **Chapter titles:** decided for chapters 0, 1 and 3, candidate for 2 (game design document, Chapters of the soup phase, Titles); the game's texts change when the chapters are split.
 
 ## Forge candidates
 

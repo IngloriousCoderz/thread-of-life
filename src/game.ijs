@@ -2,7 +2,17 @@ import {
   controlTypes,
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
+import { hover } from "@inglorious/engine/behaviors/input/hover.js"
+import {
+  createMouseEntity,
+  mouse,
+} from "@inglorious/engine/behaviors/input/mouse.js"
+import {
+  createTouchEntity,
+  touch,
+} from "@inglorious/engine/behaviors/input/touch.js"
 import { ticks } from "@inglorious/engine/systems/ticks.js"
+import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
 
 import { chapter1 } from "./chapters/chapter-1/chapter.ijs"
 import { I18n } from "./i18n.js"
@@ -10,7 +20,7 @@ import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { gameControls } from "./types/game-controls.ijs"
 import { Hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
-import { renderCard } from "./view/card-view.js"
+import { CardButton, renderCard } from "./view/card-view.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
@@ -23,9 +33,14 @@ export default {
 
   types: {
     ...controlTypes(),
+    // the engine finds what the pointer is over and presses it; the cursor is the
+    // system's own, a hand over anything to press
+    Mouse: [{ render: renderSystemCursor }, mouse(), hover()],
+    Touch: touch(),
     I18n,
     Game: [gameControls, ...chapter1.game],
     Card: { render: renderCard },
+    CardButton,
     Soup: soupType(chapter1.soup),
     Hud,
   },
@@ -40,6 +55,8 @@ export default {
       KeyL: "nextLanguage",
     }),
 
+    mouse: createMouseEntity(),
+    touch: createTouchEntity(),
     i18n: { type: "I18n" },
 
     game: {

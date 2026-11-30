@@ -21,16 +21,10 @@ const SCENARIOS = {
   // The chapter's title card, before playing, with the pointer on its button,
   // which must show a hand cursor.
   async intro({ page, at, shoot }) {
-    // laid out in the page, where Vite serves the game's modules
-    const { button } = await page.evaluate(async () => {
-      const { cardLayout } = await import("/src/view/card-view.js")
-      const store = window.engine._store
-      return cardLayout(store.getEntity("intro"), store.getEntity("game").size)
-    })
-    const onButton = at(
-      button.x + button.width / 2,
-      -(button.y + button.height / 2),
+    const [x, , z] = await page.evaluate(
+      () => window.engine._store.getEntity("begin").position,
     )
+    const onButton = at(x, z)
     await page.mouse.move(...onButton)
     await page.waitForTimeout(300)
     const cursor = await page.evaluate(
@@ -44,6 +38,13 @@ const SCENARIOS = {
     if (elsewhere === "none") throw new Error("The cursor is hidden")
     await page.mouse.move(...onButton)
     await shoot("intro")
+    await page.mouse.click(...onButton)
+    await page.waitForTimeout(300)
+    const state = await page.evaluate(
+      () => window.engine._store.getEntity("game").state,
+    )
+    if (state !== "playing")
+      throw new Error(`The button did not start: ${state}`)
   },
 
   // The card that closes the chapter, called up directly.

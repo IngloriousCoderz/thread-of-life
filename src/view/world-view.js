@@ -1,7 +1,6 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
-import { onButton, shownCard } from "./card-view.js"
 
 /**
  * How the world looks: liquid, bricks, places and the brush. A chapter's soup view
@@ -234,15 +233,4 @@ function peakOf(field) {
 
 function clamp01(value) {
   return value < 0 ? 0 : value > 1 ? 1 : value
-}
-
-/** A hand cursor over a card's button, the usual arrow everywhere else. */
-export function pointAtButtons(ctx, pointer, api) {
-  const style = ctx.canvas?.style
-  if (!style || !api) return
-  const card = shownCard(api)
-  const over =
-    card && pointer && onButton(card, api.getEntity("game").size, pointer)
-  const cursor = over ? "pointer" : ""
-  if (style.cursor !== cursor) style.cursor = cursor
 }

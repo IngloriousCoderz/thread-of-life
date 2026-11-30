@@ -4,7 +4,6 @@ import {
   drawBrush,
   drawStats,
   drawWorld,
-  pointAtButtons,
   prepareView,
 } from "../../../view/world-view.js"
 import {
@@ -31,10 +30,9 @@ import { agentUnder, drawLabels } from "./tooltips.js"
 
 let view
 
-export function renderSoup(entity, ctx, api) {
+export function renderSoup(entity, ctx) {
   const { soup, pointer, dragging } = entity
   if (!soup) return
-  pointAtButtons(ctx, pointer, api)
   const started = performance.now()
 
   view = prepareView(view, soup, () => ({

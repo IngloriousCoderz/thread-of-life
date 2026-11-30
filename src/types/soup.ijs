@@ -19,7 +19,7 @@ export function startTank(tanks) {
 /**
  * The whole simulation in one entity: it turns the soup on each `tick` of the
  * world's clock, with the brush strokes drawn since the last one, and draws it.
- * While a card is up the soup holds still and ignores the pointer.
+ * While a card is up the soup holds still; the card's veil keeps the pointer off it.
  *
  * What the soup is comes from the chapter: how to create it, step it and draw it,
  * and the tanks it can be played in.
@@ -78,8 +78,9 @@ export function soupType({ createSoup, stepSoup, tanks, render }) {
       entity.ticksSinceUpdate = 0
     },
 
-    mouseDown(entity, position, api) {
-      if (!shownCard(api)) startDrag(entity, position)
+    // a press on the scene: one on a card, or on its veil, is not
+    scenePress(entity, position) {
+      startDrag(entity, position)
     },
 
     mouseMove(entity, position, api) {
@@ -90,8 +91,8 @@ export function soupType({ createSoup, stepSoup, tanks, render }) {
       entity.dragging = false
     },
 
-    touchStart(entity, { index, position }, api) {
-      if (index === FIRST_FINGER && !shownCard(api)) startDrag(entity, position)
+    sceneTouchStart(entity, position) {
+      startDrag(entity, position)
     },
 
     touchMove(entity, { index, position }, api) {

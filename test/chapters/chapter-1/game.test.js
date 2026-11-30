@@ -5,7 +5,6 @@ import { beforeEach, describe, test } from "vitest"
 
 import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
 import gameConfig from "@/game.ijs"
-import { cardLayout } from "@/view/card-view.js"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
 
@@ -67,7 +66,8 @@ describe("game", () => {
   })
 
   test("dragging the mouse pushes the water along", () => {
-    game.notify("mouseDown", v(300, 0, 300))
+    // the press reaches the soup as `scenePress`, which the mouse sends on
+    game.notify("mouseDown", v(300, 0, 300)).step()
     for (let x = 310; x <= 500; x += 10) game.notify("mouseMove", v(x, 0, 300))
     game.notify("mouseUp", v(500, 0, 300)).advance(0.2)
 
@@ -91,7 +91,7 @@ describe("game", () => {
   })
 
   test("a finger drags the water too", () => {
-    game.notify("touchStart", { index: 0, position: v(400, 0, 200) })
+    game.notify("touchStart", { index: 0, position: v(400, 0, 200) }).step()
     for (let z = 210; z <= 400; z += 10) {
       game.notify("touchMove", { index: 0, position: v(400, 0, z) })
     }
@@ -107,7 +107,8 @@ describe("game", () => {
 
   test("dragging while paused stores nothing up for later", () => {
     game.press("Space")
-    game.notify("mouseDown", v(300, 0, 300))
+    // the press reaches the soup as `scenePress`, which the mouse sends on
+    game.notify("mouseDown", v(300, 0, 300)).step()
     for (let x = 310; x <= 500; x += 10) game.notify("mouseMove", v(x, 0, 300))
     game.notify("mouseUp", v(500, 0, 300))
     game.press("Space").advance(0.2)
@@ -171,13 +172,7 @@ describe("game", () => {
   test("while a card is up, only its button goes on", () => {
     const fresh = createGame(gameConfig)
     fresh.advance(0.1)
-    const { size } = fresh.entity("game")
-    const { button } = cardLayout(fresh.entity("intro"), size)
-    const onIt = v(
-      button.x + button.width / 2,
-      0,
-      -(button.y + button.height / 2),
-    )
+    const onIt = v(...fresh.entity("begin").position)
 
     fresh.notify("mouseDown", v(50, 0, 50))
     fresh.notify("mouseUp", v(50, 0, 50))
@@ -195,5 +190,35 @@ describe("game", () => {
       fresh.entity("game").state === "playing",
       "the button starts the chapter",
     )
+    fresh.check(!fresh.entity("begin"), "and goes with its card")
+  })
+
+  test("the pointer turns into a hand over a card's button", () => {
+    const fresh = createGame(gameConfig)
+    fresh.advance(0.1)
+
+    fresh.notify("mouseMove", v(...fresh.entity("begin").position))
+    fresh.advance(0.1)
+    fresh.check(fresh.entity("mouse").cursor === "hand", "a hand on the button")
+
+    fresh.notify("mouseMove", v(50, 0, 50))
+    fresh.advance(0.1)
+    fresh.check(fresh.entity("mouse").cursor === "arrow", "an arrow elsewhere")
+  })
+
+  test("a finger on the button starts the chapter too", () => {
+    const fresh = createGame(gameConfig)
+    fresh.advance(0.1)
+
+    fresh.notify("touchStart", { index: 0, position: v(50, 0, 50) })
+    fresh.notify("touchEnd", { index: 0 })
+    fresh.advance(0.5)
+    fresh.check(fresh.entity("game").state === "intro", "not elsewhere")
+
+    const onIt = v(...fresh.entity("begin").position)
+    fresh.notify("touchStart", { index: 0, position: onIt })
+    fresh.notify("touchEnd", { index: 0 })
+    fresh.advance(0.5)
+    fresh.check(fresh.entity("game").state === "playing", "on the button")
   })
 })

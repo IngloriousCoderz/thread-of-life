@@ -26,6 +26,6 @@ export const { I18n, t, ready } = createI18n({
   resources,
   locales: ["en", "it"],
   defaultLocale: "en",
-  storageKey: "four-fs-locale",
+  storageKey: "out-of-the-goo-locale",
   queryParam: "lang",
 })

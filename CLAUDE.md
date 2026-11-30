@@ -1,4 +1,4 @@
-# Four Fs
+# Out of the Goo
 
 Before working on this project, read `docs/action-plan.md` (current step, next actions, decision log), then the docs it links to.
 

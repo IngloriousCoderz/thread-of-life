@@ -9,7 +9,7 @@ A game where you learn evolution by living it: you start as a molecule that copi
 - **Educational goal:** to make players understand through play, not explanations, that mutations are random, that the environment selects, and that evolution has no goal.
 - **Formula:** the system of SimCity, the pace of Civilization ("one more generation"), the first-person action of E.V.O. and the role of Dungeon Keeper, where you are the one who sets the trials.
 - **Audience:** to be defined. Kids from 11 up and curious adults; also usable in schools and museums.
-- **Working title:** to be decided. Project code name: _Four Fs_ (the four Fs of animal behaviour: _feeding, fighting, fleeing_ and, in the joke version, the fourth). It is a poor final title for an audience from 11 up and for schools, because online the fourth F immediately points to its vulgar meaning. Candidate directions, to check for availability: _Offshoot_, _Twig_, _Cespuglio_ (the tree of life as a bush), _Drift_, _Deriva_ (the role of chance), _Lineage_, _Discendenza_.
+- **Title:** _Out of the Goo_ (chosen 30/11/2026): the player starts in the primordial goo as a molecule that copies itself, and the title promises the whole way out of it. Many games with "goo" in the name are physics platformers starring a blob (_World of Goo_, _Goo Saga_); nobody owns the word, and no game with this exact title was found. The intro should keep "out of" from reading as a ladder of progress (principle 4). Former code name: _Four Fs_ (the four Fs of animal behaviour: _feeding, fighting, fleeing_ and, in the joke version, the fourth). It is a poor final title for an audience from 11 up and for schools, because online the fourth F immediately points to its vulgar meaning. Other candidates considered: _Offshoot_, _Twig_, _Cespuglio_ (the tree of life as a bush), _Drift_, _Deriva_ (the role of chance), _Lineage_, _Discendenza_.
 
 ## Scientific principles
 
@@ -138,7 +138,7 @@ Years and details of the older titles are from memory, to check.
 
 ## Open questions and next steps
 
-- [ ] Choose the title
+- [x] Choose the title: _Out of the Goo_
 - [ ] Define the platform (PC, mobile, both) and the art style (2D or 3D)
 - [ ] Decide how long a game is and how many eras it covers
 - [ ] Settle which traits to simulate and how they map to the controls

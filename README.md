@@ -1,4 +1,4 @@
-# Four Fs
+# Out of the Goo
 
 A game made with the [Inglorious Engine](https://inglorious-engine.vercel.app/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
 

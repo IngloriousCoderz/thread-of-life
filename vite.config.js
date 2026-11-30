@@ -21,8 +21,8 @@ export default defineConfig({
         preset: "minimal-2023",
       },
       manifest: {
-        name: "Four Fs",
-        short_name: "Four Fs",
+        name: "Out of the Goo",
+        short_name: "Out of the Goo",
         description: "An Inglorious Engine game.",
         theme_color: "#1d1f33",
         background_color: "#1d1f33",

@@ -18,7 +18,13 @@ const LOAD_SETTLE_MS = 3000
 const SCALES = { strands: 3, protocell: 2 }
 // Scenarios that need a particular seed: on seed 12 a membrane forms by tick 8,000.
 const SEEDS = { protocell: 12 }
-const LANGUAGES = { "intro-it": "it", "complete-it": "it", "start-it": "it" }
+const LANGUAGES = {
+  "intro-it": "it",
+  "complete-it": "it",
+  "start-it": "it",
+  "by-hand-it": "it",
+}
+const TANKS = { "by-hand": "by-hand", "by-hand-it": "by-hand" }
 
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
@@ -69,6 +75,23 @@ const SCENARIOS = {
   },
 
   // The same cards in Italian, whose texts are longer.
+  // The "by-hand" level's title card, then its closing card.
+  async "by-hand"({ page, shoot }) {
+    await shoot("by-hand-intro")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await page.evaluate(() => window.engine._store.notify("levelComplete"))
+    await page.waitForTimeout(500)
+    await shoot("by-hand-complete")
+  },
+
+  async "by-hand-it"(context) {
+    await SCENARIOS["by-hand"]({
+      ...context,
+      shoot: (label) => context.shoot(`${label}-it`),
+    })
+  },
+
   async "intro-it"({ shoot }) {
     await shoot("intro-it")
   },
@@ -307,7 +330,8 @@ try {
     })
 
     const seed = SEEDS[name] ? `&seed=${SEEDS[name]}` : ""
-    await open(page, `${url}?lang=${LANGUAGES[name] ?? "en"}${seed}`)
+    const tank = TANKS[name] ? `&tank=${TANKS[name]}` : ""
+    await open(page, `${url}?lang=${LANGUAGES[name] ?? "en"}${seed}${tank}`)
     const box = await page.locator("canvas").boundingBox()
     const scale = Math.min(box.width / TANK.width, box.height / TANK.depth)
     const at = (x, z) => [box.x + x * scale, box.y + (TANK.depth - z) * scale]
@@ -319,7 +343,7 @@ try {
 
     console.log(name)
     // every scenario but the title card's starts past it
-    if (!name.startsWith("intro")) {
+    if (!name.startsWith("intro") && !name.startsWith("by-hand")) {
       await page.keyboard.press("Space")
       await page.waitForTimeout(300)
     }

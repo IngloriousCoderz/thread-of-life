@@ -3,7 +3,7 @@ import { createRng } from "@inglorious/utils/math/rng.js"
 
 import { strokesAlong } from "../../../sim/brush.js"
 import { isFading } from "../../../sim/environment.js"
-import { PLAYER_CLAN } from "./replicators.js"
+import { isStocked, PLAYER_CLAN } from "./replicators.js"
 
 /**
  * Simulated players, to measure whether the currents matter. Each one draws brush
@@ -11,7 +11,8 @@ import { PLAYER_CLAN } from "./replicators.js"
  * pause. "random" and "guided" share the same timing and the same amount of
  * dragging, so the only difference between them is where they drag; "colonizer"
  * drags only when it has a reason to, "wary" is a colonizer that keeps away from
- * rival colonies, and "strategist" one that attacks them only once it outnumbers them. Players only look after their own replicators, not the rivals.
+ * rival colonies, and "strategist" one that attacks them only once it outnumbers them;
+ * "cycler" runs the hot-cold cycle by hand, for tanks without convection rings. Players only look after their own replicators, not the rivals.
  *
  * A player has its own random generator, seeded from the soup's seed but apart from
  * it: the soup draws the same numbers whatever the player does, and the same seed
@@ -39,12 +40,13 @@ export const PLAYERS = [
   "colonizer",
   "wary",
   "strategist",
+  "cycler",
 ]
 
 const PLAYER_SALT = 0x5eed
 
 /**
- * @param {"none" | "random" | "guided" | "colonizer" | "wary" | "strategist"} kind
+ * @param {"none" | "random" | "guided" | "colonizer" | "wary" | "strategist" | "cycler"} kind
  * @param {number} seed - The soup's seed.
  * @param {Object} [options] - Overrides for `PLAYER_DEFAULTS`.
  */
@@ -246,6 +248,64 @@ function startColonizer(player, soup, options) {
   }
 }
 
+/**
+ * The hot-cold cycle by hand, where no convection ring runs it. A replicator that is
+ * warmed and full of bricks but still in water too warm to copy in needs carrying
+ * out; one that is not warmed and not copying, in water too cool to warm it, needs
+ * carrying in. It helps whichever group is larger: it drags from just behind one of
+ * them, outwards from its nearest source, or towards that source, ending on it.
+ */
+function startCycler(player, soup, options, rng) {
+  const { agents, environment, fields, grid, params } = soup
+  const { gestureTicks, gestureSpeed, behind } = options
+  if (!environment.sources.length) return null
+
+  const out = []
+  const inwards = []
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] !== PLAYER_CLAN || agents.copying[agent] > 0)
+      continue
+    const heat = sample(
+      fields.temperature,
+      grid,
+      agents.x[agent],
+      agents.z[agent],
+    )
+    if (agents.melted[agent]) {
+      if (heat > params.coldThreshold && isStocked(agents, agent))
+        out.push(agent)
+    } else if (heat < params.hotThreshold) inwards.push(agent)
+  }
+  const outwards = out.length >= inwards.length
+  const group = outwards ? out : inwards
+  if (!group.length) return null
+
+  const agent = group[Math.floor(rng.random() * group.length)]
+  const x = agents.x[agent]
+  const z = agents.z[agent]
+  let source = environment.sources[0]
+  let distance = Infinity
+  for (const candidate of environment.sources) {
+    const away = Math.hypot(x - candidate.x, z - candidate.z)
+    if (away < distance) [source, distance] = [candidate, away]
+  }
+  const length = Math.max(distance, 1)
+  const sign = outwards ? 1 : -1
+  const dx = (sign * (x - source.x)) / length
+  const dz = (sign * (z - source.z)) / length
+  const reach = gestureTicks * gestureSpeed
+  const back = outwards ? behind : Math.max(behind, reach - distance)
+  const margin = params.brushRadius
+  return {
+    path: "line",
+    ticksLeft: gestureTicks,
+    x: clamp(x - dx * back, margin, params.width - margin),
+    z: clamp(z - dz * back, margin, params.depth - margin),
+    dx,
+    dz,
+  }
+}
+
 function lifeLeft({ born, lifespan }, tick) {
   return lifespan - (tick - born)
 }
@@ -256,6 +316,7 @@ const START = {
   colonizer: startColonizer,
   wary: startColonizer,
   strategist: startColonizer,
+  cycler: startCycler,
 }
 
 /**

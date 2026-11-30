@@ -59,6 +59,21 @@ export const TANKS = {
     minerals: [],
   },
 
+  // Chapter 1 as proposed in the game design document: one source for ever and no
+  // convection ring, so the hot-cold cycle has to be run by hand.
+  "by-hand": {
+    ...forEver,
+    convectionSpeed: 0,
+    // replicators last twice as long: at a person's pace (a drag every 4-8
+    // seconds) the line otherwise levels off below 100
+    baseDecay: 0.0002,
+    sources: [{ ...evenSource, x: 400, z: 300 }],
+    lipidZones: [],
+    minerals: [{ x: 400, z: 120, radius: 60 }],
+    initialAgents: 10,
+    initialSpread: 40,
+  },
+
   // A test of numbers: one permanent source held by a full rival colony, and the
   // player's replicators arriving on it all at once (`--set initialAgents=n`).
   invasion: {

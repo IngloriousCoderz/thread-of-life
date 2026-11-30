@@ -32,5 +32,17 @@
   },
   "places": {
     "rivalColony": "{{place}}, colonia rivale"
+  },
+  "by-hand": {
+    "intro": {
+      "title": "Caldo e freddo",
+      "text": "Quattro miliardi di anni fa, nell'acqua calda attorno a una bocca vulcanica, alcune molecole cominciarono a copiare se stesse. Tu non sei una di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della sorgente lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: lì si rompono prima. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nLa tua linea comincia con 10 replicatori. Portala a 100.",
+      "button": "Comincia"
+    },
+    "complete": {
+      "title": "100 replicatori",
+      "text": "La tua linea ha messo radici attorno alla sorgente. Ogni copia porta qualche errore, così non ci sono due filamenti del tutto uguali: guarda i loro colori. Quelli che si copiano più in fretta o durano di più lasciano più copie, e nessuno li ha scelti: l'hanno fatto il caldo e l'acqua.",
+      "button": "Continua a giocare"
+    }
   }
 }

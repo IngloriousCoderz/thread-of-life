@@ -67,6 +67,7 @@ export default {
       backgroundColor: "#08162a",
       timeScale: 1,
       state: "intro",
+      level: startTank(chapter1.soup.tanks), // the tank whose cards are shown
     },
 
     soup: {

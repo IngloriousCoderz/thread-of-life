@@ -3,7 +3,10 @@ import { sample } from "@inglorious/utils/data-structures/field.js"
 import { v } from "@inglorious/utils/v.js"
 import { beforeEach, describe, test } from "vitest"
 
+import { levelOf } from "@/chapters/chapter-1/chapter.ijs"
 import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
+import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
 import gameConfig from "@/game.ijs"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
@@ -220,5 +223,38 @@ describe("game", () => {
     fresh.notify("touchEnd", { index: 0 })
     fresh.advance(0.5)
     fresh.check(fresh.entity("game").state === "playing", "on the button")
+  })
+
+  test("the 'by-hand' level has its own cards and is won at 100 replicators", () => {
+    const { entities } = gameConfig
+    const fresh = createGame({
+      ...gameConfig,
+      entities: {
+        ...entities,
+        game: { ...entities.game, level: "by-hand" },
+        soup: { ...entities.soup, tank: "by-hand" },
+      },
+    })
+    fresh.advance(0.1)
+    fresh.check(
+      fresh.entity("intro").title === "chapter-1.by-hand.intro.title",
+      "its title card",
+    )
+
+    fresh.press("Space").advance(0.1)
+    fresh.notify("levelComplete")
+    fresh.advance(0.5)
+    fresh.check(
+      fresh.entity("complete").title === "chapter-1.by-hand.complete.title",
+      "its closing card",
+    )
+
+    const { isComplete } = levelOf("by-hand")
+    const few = createSoup({ seed: 1, parameters: TANKS["by-hand"] })
+    const many = createSoup({
+      seed: 1,
+      parameters: { ...TANKS["by-hand"], initialAgents: 100 },
+    })
+    fresh.check(!isComplete(few) && isComplete(many), "at 100 replicators")
   })
 })

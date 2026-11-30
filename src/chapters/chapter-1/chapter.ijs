@@ -4,6 +4,7 @@ import { scenes } from "@inglorious/store/scenes"
 import { WORLD_PARAMETERS } from "../../sim/parameters.js"
 import { cardButton, veilOver } from "../../view/card-view.js"
 import { outcome } from "./sim/metrics.js"
+import { countClan } from "./sim/replicators.js"
 import { createSoup, stepSoup } from "./sim/soup.js"
 import { TANKS } from "./sim/tanks.js"
 import { renderSoup } from "./view/soup-view.js"
@@ -17,51 +18,68 @@ const CARD = {
   layer: 2,
   collisions: veilOver(TANK),
 }
-export const INTRO_CARD = {
-  ...CARD,
-  id: "intro",
-  title: "chapter-1.intro.title",
-  text: "chapter-1.intro.text",
-  height: 460,
-}
-export const COMPLETE_CARD = {
-  ...CARD,
-  id: "complete",
-  title: "chapter-1.complete.title",
-  text: "chapter-1.complete.text",
-  height: 235,
-}
-const BEGIN = cardButton(INTRO_CARD, {
-  id: "begin",
-  label: "chapter-1.intro.button",
-  action: "begin",
-})
-const KEEP_PLAYING = cardButton(COMPLETE_CARD, {
-  id: "keep-playing",
-  label: "chapter-1.complete.button",
-  action: "keepPlaying",
-})
 
-/** The goal: the player's line lives in a protocell born of a division. */
-function isComplete(soup) {
-  return outcome(soup) === "protocells"
+/**
+ * A level is a tank with cards and a goal of its own: its texts sit under `key` in
+ * the chapter's catalogue. Tanks without one play the chapter's own level.
+ */
+const GOAL_POPULATION = 100
+export const LEVELS = {
+  base: {
+    key: "chapter-1",
+    heights: [460, 235],
+    // the player's line lives in a protocell born of a division
+    isComplete: (soup) => outcome(soup) === "protocells",
+  },
+  // the hot-cold cycle by hand, as proposed for chapter 1 in the game design document
+  "by-hand": {
+    key: "chapter-1.by-hand",
+    heights: [460, 255],
+    isComplete: (soup) => countClan(soup.agents) >= GOAL_POPULATION,
+  },
+}
+
+/** The level a tank plays. */
+export function levelOf(tank) {
+  return LEVELS[tank] ?? LEVELS.base
+}
+
+/** A level's title card and its button, or its closing card and its button. */
+export function cardsOf(tank, which) {
+  const { key, heights } = levelOf(tank)
+  const intro = which === "intro"
+  const card = {
+    ...CARD,
+    id: which,
+    title: `${key}.${which}.title`,
+    text: `${key}.${which}.text`,
+    height: heights[intro ? 0 : 1],
+  }
+  const button = cardButton(card, {
+    id: intro ? "begin" : "keep-playing",
+    label: `${key}.${which}.button`,
+    action: intro ? "begin" : "keepPlaying",
+  })
+  return [card, button]
 }
 
 /**
  * Chapter 1, "There's a replicator in my soup": replicators in the world, until the
- * first stable protocell.
+ * goal of the level being played (see `LEVELS`).
  *
  * `soup` is what the `Soup` type plays: chapter 1's soup, its tanks and its drawing.
  * `game` are behaviours of the `Game` entity: a state machine with "intro" (title card and its button, soup waiting), "playing", "complete"
- * (the first stable protocell, soup paused) and "sandbox" (playing on after the
- * chapter). Each state's card and its button come from `scenes`. The game starts in "intro".
+ * (the level's goal reached, soup paused) and "sandbox" (playing on after the
+ * level). Each state's card and its button come from `scenes`, for the entity's
+ * `level`, the tank it was started in; reaching a goal takes the tank playing at
+ * that moment. The game starts in "intro".
  */
 export const chapter1 = {
   soup: { createSoup, stepSoup, tanks: TANKS, render: renderSoup },
   game: [
     scenes({
-      intro: () => [INTRO_CARD, BEGIN],
-      complete: () => [COMPLETE_CARD, KEEP_PLAYING],
+      intro: (game) => cardsOf(game.level, "intro"),
+      complete: (game) => cardsOf(game.level, "complete"),
     }),
     fsm({
       intro: {
@@ -70,11 +88,12 @@ export const chapter1 = {
       },
       playing: {
         tick(entity, _, api) {
-          const { soup } = api.getEntity("soup")
-          if (isComplete(soup)) api.notify("levelComplete")
+          const { soup, tank } = api.getEntity("soup")
+          if (levelOf(tank).isComplete(soup)) api.notify("levelComplete")
         },
 
         levelComplete(entity, _, api) {
+          entity.level = api.getEntity("soup").tank
           entity.state = "complete"
           api.notify("pause")
         },

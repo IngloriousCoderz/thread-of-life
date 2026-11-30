@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import { runExperiment } from "@/chapters/chapter-1/sim/experiment.js"
 import { createPlayer, playerInput } from "@/chapters/chapter-1/sim/players.js"
 import { createSoup, stepSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
 
 function play(kind, ticks, seed = 3) {
   const soup = createSoup({ seed })
@@ -161,6 +162,18 @@ describe("experiments", () => {
     })
 
     expect(random.samples.at(-1)).not.toEqual(none.samples.at(-1))
+  })
+
+  test("'cycler' runs the hot-cold cycle where no convection ring does", () => {
+    const parameters = { ...TANKS["by-hand"], initialAgents: 10 }
+    const run = (player) =>
+      runExperiment({ seed: 1, player, parameters, ticks: 3000, every: 3000 })
+    const none = run("none").samples.at(-1).population
+    const cycler = run("cycler").samples.at(-1).population
+
+    // from 10 replicators: dwindling alone, tripled by hand
+    expect(none).toBeLessThan(10)
+    expect(cycler).toBeGreaterThan(30)
   })
 
   test("an extinct soup stops early", () => {

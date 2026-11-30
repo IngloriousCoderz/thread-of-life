@@ -6,7 +6,7 @@
 //   --ticks 100000        ticks per game
 //   --every 1000          ticks between samples
 //   --players none,random,guided
-//   --envs base           tanks from scripts/environments.js, comma separated
+//   --envs base           tanks from src/sim/tanks.js, comma separated
 //   --set baseError=0.03  overrides a parameter for every game (repeatable)
 //   --workers n           parallel games (default: cores - 1)
 //   --name label          output file name (default: a timestamp)
@@ -18,8 +18,8 @@ import { isMainThread, parentPort, Worker } from "node:worker_threads"
 
 import { runExperiment } from "../src/sim/experiment.js"
 import { PLAYERS } from "../src/sim/players.js"
+import { TANKS } from "../src/sim/tanks.js"
 import { printReport } from "./batch-report.js"
-import { ENVIRONMENTS } from "./environments.js"
 
 const OUTPUT = "batches"
 
@@ -28,7 +28,7 @@ if (isMainThread) {
 } else {
   parentPort.on("message", (job) => {
     const { environment, overrides, ...rest } = job
-    const parameters = { ...ENVIRONMENTS[environment], ...overrides }
+    const parameters = { ...TANKS[environment], ...overrides }
     const started = performance.now()
     const result = runExperiment({ ...rest, parameters })
     parentPort.postMessage({
@@ -57,8 +57,7 @@ async function main() {
   const players = values.players.split(",")
   const environments = values.envs.split(",")
   for (const environment of environments) {
-    if (!ENVIRONMENTS[environment])
-      throw new Error(`Unknown tank "${environment}"`)
+    if (!TANKS[environment]) throw new Error(`Unknown tank "${environment}"`)
   }
   const overrides = Object.fromEntries(
     values.set.map((pair) => {

@@ -2,7 +2,7 @@
 
 A game made with the [Inglorious Engine](https://inglorious-engine.vercel.app/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
 
-An educational game about evolution: you start as the environment of a primordial soup, stirring currents so replicating molecules meet what they need, and selection takes it from there. The design and the plan are in [`docs/`](docs/), in Italian: start from [`docs/piano-d-azione.md`](docs/piano-d-azione.md).
+An educational game about evolution: you start as the environment of a primordial soup, stirring currents so replicating molecules meet what they need, and selection takes it from there. The design and the plan are in [`docs/`](docs/): start from [`docs/action-plan.md`](docs/action-plan.md).
 
 Space pauses, the right and left arrows speed the soup up and down (1×, 4×, 16×).
 

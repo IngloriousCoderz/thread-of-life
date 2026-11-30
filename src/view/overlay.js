@@ -1,5 +1,7 @@
 import { isFading } from "../sim/environment.js"
-import { agentState, describeAgent } from "./agents-view.js"
+import { countClan, PLAYER_CLAN } from "../sim/replicators.js"
+import { agentState, describeAgent, RIVAL } from "./agents-view.js"
+import { cellUnder, describeCell } from "./cells-view.js"
 
 /**
  * What is drawn over the soup to make it readable: a small graph of the population,
@@ -16,19 +18,30 @@ const HOVER_REACH = 10
 const FONT = "12px sans-serif"
 
 export function createHistory() {
-  return { counts: [], stirred: [], nextTick: 0, stirring: false }
+  return {
+    counts: [],
+    rivals: [],
+    cells: 0,
+    stirred: [],
+    nextTick: 0,
+    stirring: false,
+  }
 }
 
 /** Takes a population sample every second of soup time, noting if anyone stirred. */
 export function recordHistory(history, soup, stirring) {
   history.stirring ||= stirring
   if (soup.tick < history.nextTick) return
-  history.counts.push(soup.agents.count)
+  const own = countClan(soup.agents)
+  history.counts.push(own)
+  history.rivals.push(soup.agents.count - own)
+  history.cells = soup.cells.count
   history.stirred.push(history.stirring)
   history.stirring = false
   history.nextTick = soup.tick + SAMPLE_EVERY
   if (history.counts.length > HISTORY) {
     history.counts.shift()
+    history.rivals.shift()
     history.stirred.shift()
   }
 }
@@ -37,8 +50,8 @@ export function drawGraph(ctx, { params }, history) {
   const { width, height, margin } = GRAPH
   const left = params.width - width - margin
   const top = -params.depth + margin
-  const { counts, stirred } = history
-  const peak = Math.max(10, ...counts) * 1.15
+  const { counts, rivals, stirred } = history
+  const peak = Math.max(10, ...counts, ...rivals) * 1.15
   const step = width / (HISTORY - 1)
   const plotTop = top + LABEL_HEIGHT
   const plotHeight = height - LABEL_HEIGHT
@@ -54,26 +67,39 @@ export function drawGraph(ctx, { params }, history) {
     }
   })
 
-  ctx.strokeStyle = "#d8ffe0"
-  ctx.lineWidth = 1.5
-  ctx.beginPath()
-  counts.forEach((count, index) => {
-    const x = left + index * step
-    const y = plotTop + plotHeight - (count / peak) * plotHeight
-    if (index) ctx.lineTo(x, y)
-    else ctx.moveTo(x, y)
-  })
-  ctx.stroke()
+  const plot = (values, color) => {
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    values.forEach((count, index) => {
+      const x = left + index * step
+      const y = plotTop + plotHeight - (count / peak) * plotHeight
+      if (index) ctx.lineTo(x, y)
+      else ctx.moveTo(x, y)
+    })
+    ctx.stroke()
+  }
+  if (rivals.some(Boolean)) plot(rivals, RIVAL)
+  plot(counts, "#d8ffe0")
 
   ctx.font = FONT
   ctx.fillStyle = "rgba(255, 255, 255, 0.85)"
   ctx.textBaseline = "top"
-  ctx.fillText(`replicators ${counts.at(-1) ?? 0}`, left + 6, top + 4)
+  const label =
+    `yours ${counts.at(-1) ?? 0}` +
+    (history.cells ? `   protocells ${history.cells}` : "")
+  ctx.fillText(label, left + 6, top + 4)
+  if (rivals.some(Boolean)) {
+    ctx.fillStyle = RIVAL
+    ctx.textAlign = "right"
+    ctx.fillText(`rivals ${rivals.at(-1) ?? 0}`, left + width - 6, top + 4)
+  }
   ctx.restore()
 }
 
 /**
- * Names of the places, and a description of the replicator under the pointer.
+ * Names of the places, and a description of the replicator or protocell under the
+ * pointer.
  * @returns {number} The replicator under the pointer, or -1.
  */
 export function drawLabels(ctx, soup, pointer) {
@@ -82,7 +108,10 @@ export function drawLabels(ctx, soup, pointer) {
   const places = [
     ...environment.sources.map((place) => {
       const news = sourceNews(place, tick)
-      return { ...place, name: news ?? "hot source", always: Boolean(news) }
+      const name =
+        (news ?? "hot source") +
+        (rivalsAround(soup, place) >= RIVAL_COLONY ? ", rival colony" : "")
+      return { ...place, name, always: Boolean(news) }
     }),
     ...environment.minerals.map((place) => ({
       ...place,
@@ -97,9 +126,11 @@ export function drawLabels(ctx, soup, pointer) {
   ctx.textBaseline = "bottom"
 
   const agent = pointer ? agentUnder(soup, pointer) : -1
+  const cell = pointer && agent < 0 ? cellUnder(soup, pointer) : -1
   for (const { x, z, radius, name, always } of places) {
     const over =
       agent < 0 &&
+      cell < 0 &&
       pointer &&
       Math.hypot(pointer[0] - x, pointer[2] - z) <= radius + HOVER_REACH
     const alpha = over ? 0.95 : always ? 0.85 : 0.85 * intro
@@ -107,8 +138,20 @@ export function drawLabels(ctx, soup, pointer) {
     tag(ctx, name, x, labelY(soup, z + radius + 4), alpha)
   }
 
+  if (cell >= 0) {
+    tag(
+      ctx,
+      describeCell(soup, cell),
+      soup.cells.x[cell],
+      labelY(soup, soup.cells.z[cell] + 22),
+      0.95,
+    )
+  }
+
   if (agent >= 0) {
-    const text = describeAgent(agentState(soup, agent))
+    const text =
+      describeAgent(agentState(soup, agent)) +
+      (soup.agents.host[agent] >= 0 ? ", inside a protocell" : "")
     tag(
       ctx,
       text,
@@ -169,6 +212,21 @@ export function agentUnder({ agents }, [x, , z]) {
     }
   }
   return nearest
+}
+
+const RIVAL_COLONY = 5 // rivals around a source for it to count as theirs
+const RIVAL_REACH = 100
+
+/** How many rivals live near a source. */
+export function rivalsAround({ agents }, { x, z }) {
+  let count = 0
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] === PLAYER_CLAN) continue
+    const dx = agents.x[agent] - x
+    const dz = agents.z[agent] - z
+    if (dx * dx + dz * dz <= RIVAL_REACH * RIVAL_REACH) count++
+  }
+  return count
 }
 
 /** Where a label above `z` goes, kept inside the tank. */

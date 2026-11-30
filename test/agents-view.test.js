@@ -48,6 +48,7 @@ describe("replicator states", () => {
       full: false,
       warmed: false,
       copying: 0,
+      rival: false,
     })
     expect(describeAgent(state)).toBe("gathering bricks, 0 of 32")
   })

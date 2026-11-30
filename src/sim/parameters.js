@@ -4,7 +4,7 @@
  *
  * Distances are in tank units, speeds in tank units per tick, rates per tick. They are
  * points to tune with the batch runs, not decisions: see
- * docs/brodo-primordiale-documento-tecnico.md.
+ * docs/primordial-soup-technical-design.md.
  */
 export const DEFAULT_PARAMETERS = {
   // Tank and time
@@ -59,6 +59,9 @@ export const DEFAULT_PARAMETERS = {
   sourceMargin: 80, // new sources keep this far from the walls
   sourceSpacing: 350, // and this far from each other, so nobody drifts to the next one unaided
   sourceRadius: 40,
+  rivalChance: 0, // the chance that a new source is home to a rival colony: none in the game, see the "rivals" tank
+  rivalAgents: 20,
+  rivalSpread: 40, // around their source
   sourceHeat: 0.06,
   sourceBrickRate: 2,
   lipidZones: [{ x: 400, z: 520, radius: 80, rate: 0.5 }],
@@ -88,4 +91,17 @@ export const DEFAULT_PARAMETERS = {
   birthRadius: 6,
   crowdRadius: 10,
   maxCrowd: 4, // replicators within the crowd radius, the parent included
+
+  // Protocells
+  cellCapacity: 512,
+  lipidThreshold: 1, // lipids per cell above which a replicator may end up in a membrane
+  encapsulationRate: 0.01, // chance per tick, times affinity, times lipids above the threshold
+  membraneLipids: 3, // what a membrane is made of; a protocell needs twice as much to divide
+  lipidUptake: 0.02, // lipids a membrane takes up from the water per tick, to grow
+  cellDecay: 0.5, // replicators inside break down at this share of the rate outside
+  permeability: 0.5, // bricks come in at this share of what the replicators inside would gather outside
+  cellStore: 8, // bricks of each type a protocell keeps in store
+  cellSplit: 8, // a protocell divides once it holds more replicators than this
+  cellRadius: 8, // how far from the centre its replicators stay, with two inside; it grows with them
+  cellWander: 0.3, // protocells are bigger, so they wander less
 }

@@ -1,5 +1,6 @@
 import { BRICK_TYPES } from "../sim/environment.js"
 import { copyTicks, GENOME_LENGTH } from "../sim/genome.js"
+import { PLAYER_CLAN } from "../sim/replicators.js"
 
 /**
  * How replicators look: what each one is waiting for, at a glance.
@@ -9,6 +10,7 @@ import { copyTicks, GENOME_LENGTH } from "../sim/genome.js"
  *   water around a hot source. An orange full disc is ready: it copies itself as
  *   soon as it reaches cool water.
  * - A white arc around it: a copy under way, growing until the child appears.
+ * - A violet rim instead of a dark one: a rival, not one of the player's.
  *
  * Births and deaths are not in the state, so the view notices them by comparing the
  * replicators it sees with the ones it saw before: a new one flashes a ring, one
@@ -19,6 +21,7 @@ export const COOL = "#a8dcff"
 export const WARM = "#ff9f43"
 const RADIUS = 3.5
 const OUTLINE = "rgba(4, 10, 20, 0.85)"
+export const RIVAL = "#c792ea"
 const READY_GLOW = "rgba(255, 159, 67, 0.25)"
 const COPY_ARC = "rgba(255, 255, 255, 0.9)"
 const MAX_EFFECTS = 400
@@ -52,11 +55,17 @@ export function agentState({ agents, params }, index) {
     full: gathered >= needed - 1e-9,
     warmed: agents.melted[index] === 1,
     copying: left > 0 ? Math.min(1, Math.max(0, 1 - left / total)) : 0,
+    rival: agents.clan[index] !== PLAYER_CLAN,
   }
 }
 
 /** A replicator's state in a few words, for the tooltip. */
 export function describeAgent(state) {
+  const doing = describeDoing(state)
+  return state.rival ? `rival: ${doing}` : doing
+}
+
+function describeDoing(state) {
   if (state.copying)
     return `copying itself, ${Math.round(state.copying * 100)}%`
   if (!state.full) {
@@ -84,8 +93,9 @@ export function drawAgents(ctx, soup, highlighted = -1) {
       disc(ctx, x, y, RADIUS * 2.4)
     }
 
-    ctx.fillStyle = OUTLINE
-    disc(ctx, x, y, RADIUS + 1.2)
+    const rival = agents.clan[index] !== PLAYER_CLAN
+    ctx.fillStyle = rival ? RIVAL : OUTLINE
+    disc(ctx, x, y, RADIUS + (rival ? 1.8 : 1.2))
 
     ctx.fillStyle = color
     if (state.full) {

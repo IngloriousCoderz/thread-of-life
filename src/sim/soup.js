@@ -14,11 +14,13 @@ import {
 } from "./environment.js"
 import { pushCurrent, stepCurrent } from "./fluid.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
+import { createCells, liveCells, moveCells } from "./protocells.js"
 import {
   createAgents,
   liveAgents,
   moveAgents,
   seedAgents,
+  settleRivals,
 } from "./replicators.js"
 import { measureFlow, transport } from "./transport.js"
 
@@ -54,8 +56,10 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
     environment,
     fields,
     agents: createAgents(params.agentCapacity),
+    cells: createCells(params.cellCapacity),
   }
   seedAgents(soup, rng)
+  settleRivals(soup, rng)
   soup.rng = rng.getState()
   return soup
 }
@@ -77,13 +81,16 @@ export function stepSoup(soup, input = NO_INPUT) {
   const rng = createRng({ state: soup.rng })
 
   updateSources(soup, rng)
+  settleRivals(soup, rng)
   brush(soup, input.strokes)
   stepCurrent(soup)
   feed(soup)
   carry(soup)
   wear(soup)
+  moveCells(soup, rng)
   moveAgents(soup, rng)
   liveAgents(soup, rng)
+  liveCells(soup, rng)
 
   soup.rng = rng.getState()
   soup.tick += 1

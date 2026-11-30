@@ -1,5 +1,5 @@
-// Prints what a batch says about the success criteria: selection (2), drift (3) and
-// agency (4), plus the error threshold.
+// Prints what a batch says about the success criteria: emergence of protocells (1),
+// selection (2), drift (3) and agency (4), plus the error threshold.
 //
 // Usage: pnpm batch:report batches/<name>.json
 import { readFile } from "node:fs/promises"
@@ -31,6 +31,7 @@ export function printReport({ runs, ticks }) {
       "mean pop",
       "births",
       "lines",
+      "rivals",
       "H",
       "top genome",
       "dragged",
@@ -44,16 +45,75 @@ export function printReport({ runs, ticks }) {
       spread(group.map((run) => meanPopulation(run, length))),
       spread(group.map((run) => last(run).births)),
       spread(group.map((run) => last(run).lines)),
+      spread(group.map((run) => last(run).rivals ?? 0)),
       fixed(mean(group.map((run) => last(run).shannon)), 2),
       fixed(mean(group.map((run) => last(run).dominantGenome ?? 0)), 2),
       fixed(mean(group.map((run) => run.dragged)), 0),
     ]),
   )
 
+  emergence(groups)
   agency(runs, length)
+  rivals(runs, length)
+  rivalsByFit(runs)
+  conquest(groups)
   selection(runs)
   drift(runs, length)
   errors(groups)
+}
+
+/**
+ * Criterion 1: do protocells form, and divide, on their own? A protocell that has
+ * divided at least once is a stable one, and closes the level.
+ */
+function emergence(groups) {
+  section(
+    "Emergence: protocells formed and divided (runs, median first tick), how games end",
+  )
+  table(
+    [
+      "tank",
+      "player",
+      "formed",
+      "first formed",
+      "divided",
+      "first division",
+      "end: cells/free/extinct",
+      "final cells",
+      "inside",
+      "generation",
+    ],
+    [...groups].map(([, group]) => {
+      const formed = group.filter((run) => run.firstProtocellAt != null)
+      const divided = group.filter((run) => run.firstDivisionAt != null)
+      const ends = ["protocells", "free", "extinct"].map(
+        (end) => group.filter((run) => run.outcome === end).length,
+      )
+      const cells = group.map((run) => last(run).protocells ?? {})
+      return [
+        group[0].environment,
+        group[0].player,
+        `${formed.length}/${group.length}`,
+        fixed(median(formed.map((run) => run.firstProtocellAt)), 0),
+        `${divided.length}/${group.length}`,
+        fixed(median(divided.map((run) => run.firstDivisionAt)), 0),
+        ends.join("/"),
+        spread(cells.map((cell) => cell.count ?? 0)),
+        fixed(
+          mean(
+            group.map((run) => {
+              const population = last(run).population
+              return population
+                ? (last(run).protocells?.inside ?? 0) / population
+                : NaN
+            }),
+          ),
+          2,
+        ),
+        spread(cells.map((cell) => cell.generation ?? 0)),
+      ]
+    }),
+  )
 }
 
 /** Criterion 4: paired by seed, does a player change the outcome compared to nobody? */
@@ -69,7 +129,7 @@ function agency(runs, length) {
         .map((run) => [run.seed, run]),
     )
     if (!nobody.size) continue
-    for (const player of ["random", "guided", "colonizer"]) {
+    for (const player of ["random", "guided", "colonizer", "wary"]) {
       const pairs = group
         .filter((run) => run.player === player && nobody.has(run.seed))
         .map((run) => [run, nobody.get(run.seed)])
@@ -101,6 +161,168 @@ function agency(runs, length) {
       "emptier source",
       "stability",
       "fidelity",
+    ],
+    rows,
+  )
+}
+
+/**
+ * Step 5d: does keeping away from rival colonies pay? "wary" against "colonizer" on
+ * the same seed: they differ only in avoiding occupied sources.
+ */
+function rivals(runs, length) {
+  const rows = []
+  for (const [environment, group] of groupBy(runs, (run) => run.environment)) {
+    const bold = new Map(
+      group
+        .filter((run) => run.player === "colonizer")
+        .map((run) => [run.seed, run]),
+    )
+    const pairs = group
+      .filter((run) => run.player === "wary" && bold.has(run.seed))
+      .map((run) => [run, bold.get(run.seed)])
+    if (!pairs.length) continue
+    const measures = [
+      (run) => meanPopulation(run, length),
+      (run) => last(run).population,
+      (run) => (run.extinctAt === null ? 0 : 1),
+      (run) => last(run).rivals ?? 0,
+    ]
+    rows.push([
+      environment,
+      pairs.length,
+      ...measures.map((measure) =>
+        difference(pairs.map(([run, base]) => measure(run) - measure(base))),
+      ),
+    ])
+  }
+  if (!rows.length) return
+  section(
+    "Rivals: 'wary' minus 'colonizer' on the same seed (mean ± sd, seeds where higher)",
+  )
+  table(["tank", "seeds", "mean pop", "final pop", "extinct", "rivals"], rows)
+}
+
+/**
+ * Did the player's line wipe out the rivals, and did it live to tell? For tanks with
+ * rivals, mainly "rival-fortress", where taking the rival's source is the way to win.
+ */
+function conquest(groups) {
+  const rows = []
+  for (const [, group] of groups) {
+    if (!group.some((run) => run.samples[0].rivals)) continue
+    const wiped = (run) => run.samples.find((sample) => sample.rivals === 0)
+    const won = group.filter(
+      (run) => run.extinctAt === null && last(run).rivals === 0,
+    )
+    rows.push([
+      group[0].environment,
+      group[0].player,
+      group.length,
+      group.filter((run) => run.extinctAt === null).length,
+      group.filter((run) => last(run).rivals === 0).length,
+      won.length,
+      fixed(median(won.map((run) => wiped(run).tick)), 0),
+      spread(group.map((run) => last(run).rivals ?? 0)),
+    ])
+  }
+  if (!rows.length) return
+  section(
+    "Conquest: survived, rivals wiped out, both (runs), median tick of the win",
+  )
+  table(
+    [
+      "tank",
+      "player",
+      "runs",
+      "survived",
+      "rivals gone",
+      "won",
+      "won at",
+      "final rivals",
+    ],
+    rows,
+  )
+}
+
+const FIT_BINS = [
+  ["no rivals", (fit) => fit === null],
+  ["fit < 0.33", (fit) => fit !== null && fit < 1 / 3],
+  ["fit 0.33-0.67", (fit) => fit !== null && fit >= 1 / 3 && fit < 2 / 3],
+  ["fit >= 0.67", (fit) => fit !== null && fit >= 2 / 3],
+]
+const REACHED = 5 // the player's replicators around a source for it to count as reached
+
+/**
+ * Step 5d: how the player's replicators fare on a source, depending on the rival
+ * colony it hosts and how well that colony suits it. Each source of each run is
+ * followed through the samples it appears in: whether the player got there, how
+ * many they became at most, and who was ahead at the source's last sample.
+ */
+function rivalsByFit(runs) {
+  const visits = []
+  for (const run of runs) {
+    const bySource = new Map()
+    for (const sample of run.samples) {
+      for (const group of sample.bySource ?? []) {
+        if (group.fit === undefined) continue
+        const visit = bySource.get(group.source) ?? {
+          player: run.player,
+          fit: group.fit,
+          ownPeak: 0,
+          rivalPeak: 0,
+          shares: [],
+          last: null,
+        }
+        visit.ownPeak = Math.max(visit.ownPeak, group.population)
+        visit.rivalPeak = Math.max(visit.rivalPeak, group.rivals)
+        if (group.population >= REACHED) {
+          visit.shares.push(
+            group.population / (group.population + group.rivals),
+          )
+        }
+        visit.last = group
+        bySource.set(group.source, visit)
+      }
+    }
+    visits.push(...bySource.values())
+  }
+  if (!visits.some((visit) => visit.fit !== null)) return
+
+  section(
+    `Rivals by fit: sources the player reached (${REACHED}+ around it), peaks, share, ahead at the end`,
+  )
+  const rows = []
+  for (const [player, group] of groupBy(visits, (visit) => visit.player)) {
+    for (const [bin, inBin] of FIT_BINS) {
+      const sources = group.filter((visit) => inBin(visit.fit))
+      if (!sources.length) continue
+      const reached = sources.filter((visit) => visit.ownPeak >= REACHED)
+      const ahead = reached.filter(
+        (visit) => visit.last.population > visit.last.rivals,
+      )
+      rows.push([
+        player,
+        bin,
+        sources.length,
+        `${reached.length} (${fixed(reached.length / sources.length, 2)})`,
+        fixed(median(reached.map((visit) => visit.ownPeak)), 0),
+        fixed(median(sources.map((visit) => visit.rivalPeak)), 0),
+        fixed(mean(reached.map((visit) => mean(visit.shares))), 2),
+        reached.length ? fixed(ahead.length / reached.length, 2) : "-",
+      ])
+    }
+  }
+  table(
+    [
+      "player",
+      "rivals",
+      "sources",
+      "reached",
+      "own peak",
+      "rival peak",
+      "own share",
+      "ahead at end",
     ],
     rows,
   )

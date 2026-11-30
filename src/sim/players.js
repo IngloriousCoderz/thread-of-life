@@ -3,13 +3,15 @@ import { createRng } from "@inglorious/utils/math/rng.js"
 
 import { strokesAlong } from "./brush.js"
 import { isFading } from "./environment.js"
+import { PLAYER_CLAN } from "./replicators.js"
 
 /**
  * Simulated players, to measure whether the currents matter. Each one draws brush
  * strokes as a person would, as gestures: a drag of a fixed length and speed, then a
  * pause. "random" and "guided" share the same timing and the same amount of
  * dragging, so the only difference between them is where they drag; "colonizer"
- * drags only when it has a reason to.
+ * drags only when it has a reason to, "wary" is a colonizer that keeps away from
+ * rival colonies, and "strategist" one that attacks them only once it outnumbers them. Players only look after their own replicators, not the rivals.
  *
  * A player has its own random generator, seeded from the soup's seed but apart from
  * it: the soup draws the same numbers whatever the player does, and the same seed
@@ -26,14 +28,23 @@ export const PLAYER_DEFAULTS = {
   richEnough: 0.5, // the strength a source needs to be worth going to
   settled: 60, // agents this close to the source being colonized have arrived
   behind: 20, // "colonizer" starts dragging this far behind the agent it carries
+  occupied: 5, // "wary" avoids a source with at least this many rivals around it
+  attackShare: 0.5, // "strategist" attacks once home holds this share of the rivals it attacks
 }
 
-export const PLAYERS = ["none", "random", "guided", "colonizer"]
+export const PLAYERS = [
+  "none",
+  "random",
+  "guided",
+  "colonizer",
+  "wary",
+  "strategist",
+]
 
 const PLAYER_SALT = 0x5eed
 
 /**
- * @param {"none" | "random" | "guided" | "colonizer"} kind
+ * @param {"none" | "random" | "guided" | "colonizer" | "wary" | "strategist"} kind
  * @param {number} seed - The soup's seed.
  * @param {Object} [options] - Overrides for `PLAYER_DEFAULTS`.
  */
@@ -152,6 +163,12 @@ function startGuided(
  * carries it, and those around it, where the convection rings would rarely take
  * them. With nowhere worth going it leaves the water alone, so it drags less than
  * the others: pushing where it is not needed only scatters replicators.
+ *
+ * It does not look at rivals. "wary" does: it leaves out the sources with a rival
+ * colony around them, unless it has to leave home and every source is occupied, and
+ * then it picks the one with the fewest rivals. "strategist" is wary too, until its
+ * home is strong, holding at least `attackShare` as many of its replicators as a
+ * rival source holds rivals: then it keeps streaming replicators there from home.
  */
 function startColonizer(player, soup, options) {
   const { agents, params, environment, tick } = soup
@@ -163,13 +180,28 @@ function startColonizer(player, soup, options) {
     richEnough,
     settled,
     behind,
+    occupied,
   } = options
   const { sources } = environment
   const counts = sourceCounts(soup, guideReach)
+  const rivals = sourceCounts(soup, guideReach, (clan) => clan !== PLAYER_CLAN)
+  const wary = player.kind === "wary" || player.kind === "strategist"
+  const strong = (index) =>
+    player.kind === "strategist" &&
+    counts[home] >= options.attackShare * rivals[index]
   if (sources.length < 2) return null
   const home = counts.indexOf(Math.max(...counts))
   const leaving = isFading(sources[home], tick)
 
+  const better = (index, than) => {
+    if (than < 0) return true
+    if (wary && rivals[index] !== rivals[than]) {
+      const free = rivals[index] < occupied
+      if (free !== rivals[than] < occupied) return free
+      if (!free) return rivals[index] < rivals[than]
+    }
+    return lifeLeft(sources[index], tick) > lifeLeft(sources[than], tick)
+  }
   let target = -1
   for (let index = 0; index < sources.length; index++) {
     const source = sources[index]
@@ -177,13 +209,9 @@ function startColonizer(player, soup, options) {
       index !== home &&
       source.strength >= richEnough &&
       !isFading(source, tick) &&
-      (leaving || counts[index] < colonizeShare * counts[home])
-    if (
-      worth &&
-      (target < 0 || lifeLeft(source, tick) > lifeLeft(sources[target], tick))
-    ) {
-      target = index
-    }
+      (leaving || counts[index] < colonizeShare * counts[home]) &&
+      (!wary || leaving || rivals[index] < occupied || strong(index))
+    if (worth && better(index, target)) target = index
   }
   if (target < 0) return null
 
@@ -191,6 +219,7 @@ function startColonizer(player, soup, options) {
   let front = -1
   let nearest = Infinity
   for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] !== PLAYER_CLAN) continue
     const distance = Math.hypot(
       agents.x[agent] - targetX,
       agents.z[agent] - targetZ,
@@ -225,12 +254,22 @@ const START = {
   random: startRandom,
   guided: startGuided,
   colonizer: startColonizer,
+  wary: startColonizer,
+  strategist: startColonizer,
 }
 
-/** How many replicators are within `reach` of each live hot source. */
-function sourceCounts({ agents, environment }, reach) {
+/**
+ * How many replicators are within `reach` of each live hot source: the player's own,
+ * unless `counted(clan)` says which.
+ */
+function sourceCounts(
+  { agents, environment },
+  reach,
+  counted = (clan) => clan === PLAYER_CLAN,
+) {
   const counts = environment.sources.map(() => 0)
   for (let agent = 0; agent < agents.count; agent++) {
+    if (!counted(agents.clan[agent])) continue
     environment.sources.forEach(({ x, z }, index) => {
       const dx = agents.x[agent] - x
       const dz = agents.z[agent] - z

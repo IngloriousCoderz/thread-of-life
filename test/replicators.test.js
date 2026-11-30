@@ -5,10 +5,12 @@ import { describe, expect, test } from "vitest"
 import { BRICK_TYPES } from "@/sim/environment.js"
 import { A, B, C, copyTicks, D, GENOME_LENGTH } from "@/sim/genome.js"
 import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
+import { bricksStored } from "@/sim/protocells.js"
 import {
   addAgent,
   bricksHeld,
   cellAt,
+  countClan,
   isStocked,
   liveAgents,
 } from "@/sim/replicators.js"
@@ -56,7 +58,11 @@ function stock(soup, agent) {
 }
 
 function everyBrick(soup, type) {
-  return total(soup.fields.bricks[type]) + bricksHeld(soup.agents, type)
+  return (
+    total(soup.fields.bricks[type]) +
+    bricksHeld(soup.agents, type) +
+    bricksStored(soup.cells, type)
+  )
 }
 
 describe("replicators", () => {
@@ -263,7 +269,7 @@ describe("replicators", () => {
   test("grow from the first few around the hot sources", () => {
     const soup = runSoup(createSoup({ seed: 2 }), 6000)
 
-    expect(soup.agents.count).toBeGreaterThan(soup.params.initialAgents)
+    expect(countClan(soup.agents)).toBeGreaterThan(soup.params.initialAgents)
     expect(soup.agents.tally.births).toBeGreaterThan(50)
   })
 })

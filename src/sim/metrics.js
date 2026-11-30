@@ -1,13 +1,16 @@
 import { BRICK_TYPES } from "./environment.js"
 import { errorRate, GENOME_LENGTH, REGIONS, SYMBOLS } from "./genome.js"
+import { NO_HOST } from "./protocells.js"
+import { PLAYER_CLAN } from "./replicators.js"
 
 const TRAITS = ["speed", "fidelity", "stability", "affinity"]
 const NEUTRAL = REGIONS.neutral
 
 /**
  * Follows a soup through a run and takes a sample of it now and then: population,
- * mean traits, genome diversity, the neutral region, the lines that die out. It only
- * reads the soup, so measuring never changes what happens.
+ * mean traits, genome diversity, the neutral region, the lines that die out, the
+ * protocells. It only reads the soup, so measuring never changes what happens.
+ * Everything is about the player's replicators; rival colonies are only counted.
  *
  * @param {Object} [options]
  * @param {number} [options.fixation=0.95] - Share at which a symbol counts as fixed in a neutral position.
@@ -29,21 +32,24 @@ export function createTracker({ fixation = 0.95, minPopulation = 10 } = {}) {
 /** Takes a sample of the soup as it is now. */
 export function record(tracker, soup) {
   const { agents, params, tick } = soup
-  const population = agents.count
-  const genomes = countGenomes(agents)
+  const own = ownAgents(agents)
+  const population = own.length
+  const genomes = countGenomes(agents, own)
   const sample = {
     tick,
     population,
+    rivals: agents.count - population,
     ...agents.tally,
-    traits: meanTraits(agents, everyAgent(population)),
-    composition: composition(agents, everyAgent(population)),
-    errorsPerCopy: meanErrorsPerCopy(agents, params, everyAgent(population)),
+    traits: meanTraits(agents, own),
+    composition: composition(agents, own),
+    errorsPerCopy: meanErrorsPerCopy(agents, params, own),
     shannon: shannon(genomes, population),
     distinctGenomes: genomes.size,
     dominantGenome: dominantShare(genomes, population),
-    neutral: neutralRegion(tracker, agents, tick),
-    lines: followLines(tracker, soup),
+    neutral: neutralRegion(tracker, agents, tick, own),
+    lines: followLines(tracker, soup, own),
     bySource: bySource(soup),
+    protocells: protocells(soup),
   }
   if (population === 0 && tracker.extinctAt === null) tracker.extinctAt = tick
   tracker.samples.push(sample)
@@ -61,9 +67,9 @@ export function shannon(counts, population) {
 }
 
 /** How many agents carry each distinct genome, keyed by the genome as a string. */
-export function countGenomes(agents) {
+export function countGenomes(agents, members = everyAgent(agents.count)) {
   const counts = new Map()
-  for (let agent = 0; agent < agents.count; agent++) {
+  for (const agent of members) {
     const offset = agent * GENOME_LENGTH
     const key = agents.genomes.subarray(offset, offset + GENOME_LENGTH).join("")
     counts.set(key, (counts.get(key) ?? 0) + 1)
@@ -104,15 +110,20 @@ export function composition(agents, members) {
  * the fixation share and it is not the one already fixed there, so a symbol hovering
  * around the threshold is counted once.
  */
-export function neutralRegion(tracker, agents, tick) {
-  const population = agents.count
+export function neutralRegion(
+  tracker,
+  agents,
+  tick,
+  members = everyAgent(agents.count),
+) {
+  const population = members.length
   const dominant = []
   const shares = new Array(SYMBOLS).fill(0)
   let fixedNow = 0
 
   for (let position = 0; position < NEUTRAL.length; position++) {
     const counts = new Array(SYMBOLS).fill(0)
-    for (let agent = 0; agent < population; agent++) {
+    for (const agent of members) {
       counts[agents.genomes[agent * GENOME_LENGTH + NEUTRAL.start + position]]++
     }
     let symbol = 0
@@ -146,9 +157,9 @@ export function neutralRegion(tracker, agents, tick) {
  * that has disappeared since the last sample is noted with the errors per copy it
  * had then, to see whether the lines that die out are the ones that copy worst.
  */
-function followLines(tracker, { agents, params, tick }) {
+function followLines(tracker, { agents, params, tick }, members) {
   const alive = new Map()
-  for (let agent = 0; agent < agents.count; agent++) {
+  for (const agent of members) {
     const line = agents.line[agent]
     const entry = alive.get(line) ?? { errors: 0, population: 0 }
     entry.errors += errorsPerCopy(agents, params, agent)
@@ -165,12 +176,14 @@ function followLines(tracker, { agents, params, tick }) {
 }
 
 /**
- * Agents grouped by the live hot source nearest to them, with their traits and makeup.
- * Sources come and go, so each group carries the id of its source.
+ * The player's agents grouped by the live hot source nearest to them, with their
+ * traits and makeup, and how many rivals share the source. Sources come and go, so
+ * each group carries the id of its source.
  */
 function bySource({ agents, environment }) {
   const { sources } = environment
   const groups = sources.map(() => [])
+  const rivals = sources.map(() => 0)
   for (let agent = 0; agent < agents.count; agent++) {
     let nearest = 0
     let best = Infinity
@@ -182,15 +195,54 @@ function bySource({ agents, environment }) {
         nearest = index
       }
     })
-    groups[nearest]?.push(agent)
+    if (agents.clan[agent] === PLAYER_CLAN) groups[nearest]?.push(agent)
+    else if (sources.length) rivals[nearest]++
   }
   return groups.map((members, index) => ({
     source: sources[index].id,
     strength: sources[index].strength,
     population: members.length,
+    rivals: rivals[index],
+    // how well its rival colony suits it, `null` if it never had one
+    fit: sources[index].rivals ? sources[index].fit : null,
     traits: meanTraits(agents, members),
     composition: composition(agents, members),
   }))
+}
+
+/**
+ * The protocells: how many there are, how many replicators they hold, and how many
+ * have formed, divided and burst so far.
+ */
+export function protocells({ agents, cells }) {
+  let inside = 0
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.host[agent] !== NO_HOST) inside++
+  }
+  let generation = 0
+  for (let cell = 0; cell < cells.count; cell++) {
+    generation = Math.max(generation, cells.generation[cell])
+  }
+  return { count: cells.count, inside, generation, ...cells.tally }
+}
+
+/**
+ * How a game ended for the player's line: it died out, only free replicators are
+ * left, or some of them live in a protocell born of a division, which closes the
+ * level.
+ * @returns {"extinct" | "free" | "protocells"}
+ */
+export function outcome({ agents, cells }) {
+  let alive = false
+  let stable = false
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] !== PLAYER_CLAN) continue
+    alive = true
+    const host = agents.host[agent]
+    if (host !== NO_HOST && cells.generation[host] > 0) stable = true
+  }
+  if (!alive) return "extinct"
+  return stable ? "protocells" : "free"
 }
 
 /** Expected wrong symbols in one copy of this agent's genome. */
@@ -217,6 +269,14 @@ function dominantShare(counts, population) {
   let most = 0
   for (const count of counts.values()) most = Math.max(most, count)
   return population ? most / population : null
+}
+
+function ownAgents(agents) {
+  const own = []
+  for (let agent = 0; agent < agents.count; agent++) {
+    if (agents.clan[agent] === PLAYER_CLAN) own.push(agent)
+  }
+  return own
 }
 
 function everyAgent(count) {

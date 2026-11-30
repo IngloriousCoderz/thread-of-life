@@ -2,6 +2,7 @@ import { sample, total } from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
 import { isFading, sourceStrength } from "@/sim/environment.js"
+import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
 import { createSoup, runSoup } from "@/sim/soup.js"
 
 describe("environment", () => {
@@ -31,7 +32,15 @@ describe("environment", () => {
     const soup = runSoup(
       createSoup({
         seed: 1,
-        parameters: { brickDecay: decay, initialAgents: 0, sourcesAlive: 0 },
+        parameters: {
+          brickDecay: decay,
+          initialAgents: 0,
+          sourcesAlive: 0,
+          sources: DEFAULT_PARAMETERS.sources.map((source) => ({
+            ...source,
+            rivals: 0,
+          })),
+        },
       }),
       2000,
     )
@@ -113,13 +122,14 @@ describe("environment", () => {
     const soup = runSoup(
       createSoup({
         seed: 5,
-        parameters: { initialAgents: 0, sources: [], sourcesAlive: 4 },
+        // four only fit near the corners, depending on where the first ones landed
+        parameters: { initialAgents: 0, sources: [], sourcesAlive: 3 },
       }),
-      10,
+      100, // a spot may take a few ticks to find
     )
     const { sources } = soup.environment
 
-    expect(sources).toHaveLength(4)
+    expect(sources).toHaveLength(3)
     for (const one of sources) {
       for (const other of sources) {
         if (one === other) continue

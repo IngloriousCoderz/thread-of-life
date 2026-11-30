@@ -1,13 +1,14 @@
-import { createTracker, record } from "./metrics.js"
+import { createTracker, outcome, record } from "./metrics.js"
 import { createPlayer, playerInput } from "./players.js"
+import { countClan } from "./replicators.js"
 import { createSoup, stepSoup } from "./soup.js"
 
 /**
  * One automatic game: a soup, a simulated player and a tracker taking a sample every
- * `every` ticks. It stops early if the replicators die out, since nothing can bring
- * them back. Same arguments, same result.
+ * `every` ticks. It stops early if the player's replicators die out, since nothing
+ * can bring them back. Same arguments, same result.
  *
- * @returns {{ seed, player, ticks, extinctAt, dragged, samples, fixations, extinctLines, lineCount }}
+ * @returns {{ seed, player, ticks, extinctAt, firstProtocellAt, firstDivisionAt, outcome, dragged, samples, fixations, extinctLines, lineCount }}
  */
 export function runExperiment({
   seed = 0,
@@ -21,12 +22,12 @@ export function runExperiment({
   const soup = createSoup({ seed, parameters })
   const simulated = createPlayer(player, seed, playerOptions)
   const tracker = createTracker(tracking)
-  const lineCount = soup.agents.count
+  const lineCount = countClan(soup.agents)
   record(tracker, soup)
 
   while (soup.tick < ticks) {
     stepSoup(soup, playerInput(simulated, soup))
-    const extinct = soup.agents.count === 0
+    const extinct = countClan(soup.agents) === 0
     if (soup.tick % every === 0 || extinct || soup.tick === ticks) {
       record(tracker, soup)
     }
@@ -38,6 +39,9 @@ export function runExperiment({
     player,
     ticks: soup.tick,
     extinctAt: tracker.extinctAt,
+    firstProtocellAt: soup.cells.firstFormedAt,
+    firstDivisionAt: soup.cells.firstDividedAt,
+    outcome: outcome(soup),
     dragged: simulated.dragged,
     lineCount,
     samples: tracker.samples,

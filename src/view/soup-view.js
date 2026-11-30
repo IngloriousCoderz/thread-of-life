@@ -8,6 +8,13 @@ import {
   noticeEvents,
 } from "./agents-view.js"
 import {
+  cellUnder,
+  createCellEvents,
+  drawCellFlashes,
+  drawCells,
+  noticeCells,
+} from "./cells-view.js"
+import {
   agentUnder,
   createHistory,
   drawGraph,
@@ -15,6 +22,7 @@ import {
   drawSourceTimers,
   recordHistory,
 } from "./overlay.js"
+import { onButton } from "./story-view.js"
 
 /**
  * How the soup looks. It reads the soup and never changes it.
@@ -39,9 +47,10 @@ let view
 /** Time the last frame took to draw, for the HUD. */
 export const drawStats = { ms: 0 }
 
-export function renderSoup(entity, ctx) {
+export function renderSoup(entity, ctx, api) {
   const { soup, pointer, dragging } = entity
   if (!soup) return
+  pointAtButtons(ctx, pointer, api)
   const started = performance.now()
 
   view = prepare(view, soup)
@@ -49,6 +58,7 @@ export function renderSoup(entity, ctx) {
   view.tick = soup.tick
 
   if (ticks > 0) noticeEvents(view.events, soup)
+  if (ticks > 0) noticeCells(view.cells, soup)
   recordHistory(view.history, soup, dragging)
 
   drawFields(ctx, soup, view)
@@ -56,7 +66,10 @@ export function renderSoup(entity, ctx) {
   if (ticks > 0) updateMotes(view.motes, soup, ticks, Math.random)
   drawMotes(ctx, view.motes)
   drawEffects(ctx, view.events, BRICK_COLORS)
-  drawAgents(ctx, soup, pointer ? agentUnder(soup, pointer) : -1)
+  const agent = pointer ? agentUnder(soup, pointer) : -1
+  drawCells(ctx, soup, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
+  drawCellFlashes(ctx, view.cells)
+  drawAgents(ctx, soup, agent)
   drawSourceTimers(ctx, soup)
   drawLabels(ctx, soup, pointer)
   drawGraph(ctx, soup, view.history)
@@ -179,6 +192,7 @@ function prepare(current, soup) {
     scale: { lipids: 0, bricks: 0 },
     motes: createMotes(),
     events: createEvents(),
+    cells: createCellEvents(),
     history: createHistory(),
   }
 }
@@ -262,4 +276,15 @@ function peakOf(field) {
 
 function clamp01(value) {
   return value < 0 ? 0 : value > 1 ? 1 : value
+}
+
+/** A hand cursor over a card's button, the usual arrow everywhere else. */
+function pointAtButtons(ctx, pointer, api) {
+  const style = ctx.canvas?.style
+  if (!style || !api) return
+  const card = api.getEntity("intro") ?? api.getEntity("complete")
+  const over =
+    card && pointer && onButton(card, api.getEntity("game").size, pointer)
+  const cursor = over ? "pointer" : ""
+  if (style.cursor !== cursor) style.cursor = cursor
 }

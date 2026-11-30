@@ -5,6 +5,7 @@ import { beforeEach, describe, test } from "vitest"
 
 import gameConfig from "@/game.ijs"
 import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
+import { cardLayout } from "@/view/story-view.js"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
 
@@ -13,6 +14,7 @@ describe("game", () => {
 
   beforeEach(() => {
     game = createGame(gameConfig)
+    game.press("Space") // past the title card
   })
 
   test("the soup turns at a fixed rate", () => {
@@ -27,9 +29,10 @@ describe("game", () => {
 
   test("speeding up runs more ticks in the same time", () => {
     game.press("ArrowRight")
+    const before = game.entity("soup").soup.tick
     game.advance(1)
 
-    const { tick } = game.entity("soup").soup
+    const tick = game.entity("soup").soup.tick - before
     game.check(
       Math.abs(tick - 4 * ticksPerSecond) <= 4,
       `about four times as many ticks, got ${tick}`,
@@ -113,6 +116,84 @@ describe("game", () => {
     game.check(
       Math.abs(sample(soup.fields.u, soup.grid, 400, 300)) < 1,
       "resuming does not release the strokes",
+    )
+  })
+
+  test("N starts again with the next seed, T with the next tank", () => {
+    game.advance(1)
+    game.press("KeyN")
+
+    let soup = game.entity("soup")
+    game.check(soup.seed === 2, `seed 2, got ${soup.seed}`)
+    game.check(soup.soup.seed === 2 && soup.soup.tick < 5, "a fresh soup")
+
+    game.press("KeyT")
+    soup = game.entity("soup")
+    game.check(soup.tank !== "base", `another tank, got ${soup.tank}`)
+    game.check(soup.soup.tick < 5, "a fresh soup again")
+  })
+
+  test("the chapter opens on a title card, with the soup waiting", () => {
+    const fresh = createGame(gameConfig)
+    fresh.advance(1)
+
+    fresh.check(
+      fresh.entity("game").state === "intro",
+      "it starts on the intro",
+    )
+    fresh.check(Boolean(fresh.entity("intro")), "with its title card")
+    fresh.check(fresh.entity("soup").soup.tick === 0, "and the soup still")
+
+    fresh.press("Space").advance(1)
+    fresh.check(fresh.entity("game").state === "playing", "Space starts it")
+    fresh.check(!fresh.entity("intro"), "the card goes")
+    fresh.check(fresh.entity("soup").soup.tick > 20, "the soup turns")
+  })
+
+  test("the first stable protocell completes the chapter, then play goes on", () => {
+    game.notify("levelComplete")
+    game.advance(0.5)
+    const tick = game.entity("soup").soup.tick
+
+    game.check(
+      game.entity("game").state === "complete",
+      "the chapter is complete",
+    )
+    game.check(Boolean(game.entity("complete")), "with its card")
+    game.advance(1)
+    game.check(game.entity("soup").soup.tick === tick, "and the soup waits")
+
+    game.press("Space").advance(1)
+    game.check(game.entity("game").state === "sandbox", "Space plays on")
+    game.check(game.entity("soup").soup.tick > tick, "the soup turns again")
+  })
+
+  test("while a card is up, only its button goes on", () => {
+    const fresh = createGame(gameConfig)
+    fresh.advance(0.1)
+    const { size } = fresh.entity("game")
+    const { button } = cardLayout(fresh.entity("intro"), size)
+    const onIt = v(
+      button.x + button.width / 2,
+      0,
+      -(button.y + button.height / 2),
+    )
+
+    fresh.notify("mouseDown", v(50, 0, 50))
+    fresh.notify("mouseUp", v(50, 0, 50))
+    fresh.advance(0.5)
+    fresh.check(
+      fresh.entity("game").state === "intro",
+      "a click elsewhere does nothing",
+    )
+    fresh.check(!fresh.entity("soup").dragging, "and does not grab the water")
+
+    fresh.notify("mouseDown", onIt)
+    fresh.notify("mouseUp", onIt)
+    fresh.advance(0.5)
+    fresh.check(
+      fresh.entity("game").state === "playing",
+      "the button starts the chapter",
     )
   })
 })

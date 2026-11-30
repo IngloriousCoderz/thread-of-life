@@ -1,151 +1,153 @@
-# Game Design Document – Gioco educativo sull'evoluzione
+# Game Design Document – An educational game about evolution
 
 Nov 28, 2026 · @Matteo Antony Mistretta
 
-## Visione
+## Vision
 
-Un gioco in cui si impara l'evoluzione vivendola: parti da una molecola che si replica e, generazione dopo generazione, la tua linea diventa creature simili ad animali realmente esistiti, oppure si estingue.
+A game where you learn evolution by living it: you start as a molecule that copies itself and, generation after generation, your line becomes creatures like animals that really existed, or dies out.
 
-- **Obiettivo educativo:** far capire con il gioco, non con le spiegazioni, che le mutazioni sono casuali, che l'ambiente seleziona e che l'evoluzione non ha una meta.
-- **Formula:** il sistema di SimCity, il ritmo di Civilization ("ancora una generazione"), l'azione in prima persona di E.V.O. e il ruolo di Dungeon Keeper, in cui sei tu a preparare le prove.
-- **Pubblico:** da definire. Ragazzi dagli 11 anni in su e adulti curiosi; utilizzabile anche a scuola e nei musei.
-- **Titolo provvisorio:** da decidere. Nome in codice del progetto: _Four Fs_ (le quattro F del comportamento animale: _feeding, fighting, fleeing_ e, nella versione scherzosa, la quarta). Come titolo definitivo è poco adatto a un pubblico dagli 11 anni e alle scuole, perché online la quarta F rimanda subito al senso volgare. Direzioni candidate, di cui verificare la disponibilità: _Offshoot_, _Twig_, _Cespuglio_ (l'albero della vita come cespuglio), _Drift_, _Deriva_ (il ruolo del caso), _Lineage_, _Discendenza_.
+- **Educational goal:** to make players understand through play, not explanations, that mutations are random, that the environment selects, and that evolution has no goal.
+- **Formula:** the system of SimCity, the pace of Civilization ("one more generation"), the first-person action of E.V.O. and the role of Dungeon Keeper, where you are the one who sets the trials.
+- **Audience:** to be defined. Kids from 11 up and curious adults; also usable in schools and museums.
+- **Working title:** to be decided. Project code name: _Four Fs_ (the four Fs of animal behaviour: _feeding, fighting, fleeing_ and, in the joke version, the fourth). It is a poor final title for an audience from 11 up and for schools, because online the fourth F immediately points to its vulgar meaning. Candidate directions, to check for availability: _Offshoot_, _Twig_, _Cespuglio_ (the tree of life as a bush), _Drift_, _Deriva_ (the role of chance), _Lineage_, _Discendenza_.
 
-## Principi scientifici
+## Scientific principles
 
-Ogni meccanica deve rispettare queste quattro regole: se una scelta di design le viola, il gioco insegna l'errore opposto.
+Every mechanic must respect these four rules: if a design choice breaks them, the game teaches the opposite mistake.
 
-1. **Le mutazioni sono casuali.** Il giocatore non sceglie come mutare: a ogni riproduzione nascono discendenti con piccole variazioni casuali.
-2. **L'ambiente seleziona.** Gli eventi non fanno mutare la creatura, eliminano le varianti meno adatte tra quelle che esistono già.
-3. **Niente ereditarietà dei caratteri acquisiti** (l'errore di Lamarck). Ciò che l'individuo fa in vita non cambia i suoi geni. Il giocatore influisce su _chi_ si riproduce, mai su _cosa_ eredita.
-4. **Nessuna scala del progresso.** Non esistono specie "più avanzate", solo più o meno adatte a un ambiente in un dato momento. L'albero evolutivo è un cespuglio, non un percorso a tappe.
+1. **Mutations are random.** The player does not choose how to mutate: at every reproduction, offspring are born with small random variations.
+2. **The environment selects.** Events do not make the creature mutate; they remove the less fit variants among those that already exist.
+3. **No inheritance of acquired traits** (Lamarck's mistake). What an individual does in its life does not change its genes. The player influences _who_ reproduces, never _what_ is inherited.
+4. **No ladder of progress.** There are no "more advanced" species, only species more or less fit for an environment at a given time. The evolutionary tree is a bush, not a path with stages.
 
-**Il caso ha un ruolo reale: la deriva genetica.** Nelle popolazioni piccole alcuni tratti si diffondono o spariscono per pura fortuna, indipendentemente dal loro valore. Il gioco lo simula e lo mostra: un po' di casualità c'è, ma come lezione, non come punizione.
+**Chance plays a real role: genetic drift.** In small populations some traits spread or vanish by pure luck, whatever their value. The game simulates it and shows it: there is some randomness, but as a lesson, not as a punishment.
 
-## Struttura di gioco
+## Game structure
 
-Il gioco alterna due livelli, collegati dal passaggio da una generazione all'altra.
+The game alternates two levels, joined by the passage from one generation to the next.
 
-|             | Livello azione                                       | Livello strategico                                               |
-| ----------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| Chi sei     | Un singolo individuo                                 | Il tempo e l'ambiente (alla Dungeon Keeper)                      |
-| Cosa fai    | Cacci, fuggi, assimili, trovi un partner             | Leggi la variazione della popolazione e attivi eventi ambientali |
-| Cosa impari | Perché certi tratti funzionano: li senti nei comandi | Come la pressione ambientale seleziona i tratti                  |
-| Rischio     | L'individuo muore senza riprodursi                   | La specie si estingue                                            |
+|                | Action level                                        | Strategic level                                                  |
+| -------------- | --------------------------------------------------- | ---------------------------------------------------------------- |
+| Who you are    | A single individual                                 | Time and the environment (like Dungeon Keeper)                   |
+| What you do    | Hunt, flee, assimilate, find a mate                 | Read the population's variation and trigger environmental events |
+| What you learn | Why some traits work: you feel them in the controls | How environmental pressure selects traits                        |
+| Risk           | The individual dies without reproducing             | The species dies out                                             |
 
-**Tratti sentiti nei comandi.** Pinne più grandi fanno girare più stretto, la corazza rende lenti ma resistenti, occhi migliori allargano la visuale. Un tratto è un'esperienza, non un numero.
+**Traits felt in the controls.** Bigger fins turn tighter, armour makes you slow but tough, better eyes widen the view. A trait is an experience, not a number.
 
-**Il ponte generazionale.** La popolazione evolve per conto suo, con variazione, ereditarietà, competizione per le risorse e successo riproduttivo simulati per tutti gli individui. Il protagonista è solo uno di loro: i suoi figli contano quanto quelli degli altri. Quando muore o si riproduce, il giocatore sceglie un discendente con cui continuare; la scelta decide _chi_ controlla, non quali geni si diffondono. Così si evita la selezione artificiale.
+**The generational bridge.** The population evolves on its own, with variation, inheritance, competition for resources and reproductive success simulated for every individual. The protagonist is just one of them: its children count as much as anyone else's. When it dies or reproduces, the player picks a descendant to carry on with; the choice decides _whom_ they control, not which genes spread. This avoids artificial selection.
 
-**Il protagonista come linea di osservazione.** Se muore senza discendenti, la popolazione continua a vivere e il giocatore prosegue con un altro individuo. Non rappresenta una dinastia, ma un punto di vista dentro la popolazione.
+**The protagonist as a line of sight.** If it dies without descendants, the population lives on and the player carries on with another individual. It is not a dynasty, but a point of view inside the population.
 
-**Il tempo.** Mentre il giocatore controlla l'individuo, il tempo della popolazione si ferma: l'evoluzione è il cambiamento di una popolazione nel corso delle generazioni, non avviene nella vita di un singolo. Quando il protagonista muore o si riproduce, il gioco calcola il passaggio generazionale dell'intera popolazione, contando il protagonista come un individuo qualsiasi. Gli eventi ambientali si attivano solo nel livello strategico. Nella fase molecolare non c'è un individuo da controllare e il tempo scorre in modo continuo (vedi [documento tecnico del brodo primordiale](brodo-primordiale-documento-tecnico.md)).
+**Time.** While the player controls the individual, the population's time stands still: evolution is the change of a population over generations, it does not happen within one life. When the protagonist dies or reproduces, the game computes the generational step for the whole population, counting the protagonist as any other individual. Environmental events are triggered only at the strategic level. In the molecular phase there is no individual to control, and time runs continuously (see the [primordial soup technical design](primordial-soup-technical-design.md)).
 
-### Fase iniziale: il brodo primordiale
+### First phase: the primordial soup
 
-I replicatori non si muovono da soli, quindi il giocatore comincia come ambiente: un tocco divino che crea correnti nel brodo primordiale.
+Replicators do not move by themselves, so the player starts as the environment: a divine touch that makes currents in the primordial soup.
 
-- **Correnti:** con il dito o il mouse si creano flussi che avvicinano i replicatori ai mattoni di cui hanno bisogno (nucleotidi, lipidi).
-- **Caldo e freddo:** cicli di temperatura vicino a una sorgente calda aiutano a separare i filamenti copiati.
-- **Superfici minerali:** alcune argille favoriscono l'assemblaggio delle molecole e diventano zone speciali della mappa.
-- **Errori di copia = mutazioni:** i replicatori più veloci o più stabili consumano le risorse e soppiantano gli altri. La selezione si vede già qui, senza che il giocatore scelga chi vince.
-- **La membrana come traguardo:** quando un replicatore finisce dentro una bolla di lipidi nasce la prima protocellula.
+- **Currents:** with a finger or the mouse you make flows that bring replicators to the building blocks they need (nucleotides, lipids).
+- **Hot and cold:** temperature cycles near a hot source help separate the copied strands.
+- **Mineral surfaces:** some clays help molecules assemble and become special areas of the map.
+- **Copying errors = mutations:** faster or more stable replicators use up the resources and displace the others. Selection shows already here, without the player choosing who wins.
+- **The membrane as the goal:** when a replicator ends up inside a bubble of lipids, the first protocell is born.
 
-**L'obiettivo della fase: migrare tra sorgenti effimere (deciso il 29/11/2026).** Le sorgenti calde non durano per sempre: nascono, rilasciano mattoni per un po' e si esauriscono. Il giocatore deve portare con le correnti una parte della sua linea verso sorgenti ancora ricche, prima che quella su cui vive si spenga; altrimenti la linea si estingue. Accanto a ogni sorgente gira il suo anello d'acqua, che fa il ciclo caldo-freddo da solo e si spegne con lei: il compito del giocatore non è far girare l'acqua, ma decidere chi portare e dove.
+**The phase's goal: migrating between short-lived sources (decided on 29/11/2026).** Hot sources do not last for ever: they are born, release building blocks for a while and run dry. With the currents, the player must carry part of their line to sources that are still rich before the one it lives on dies down; otherwise the line dies out. Beside each source turns its own ring of water, which runs the hot-cold cycle by itself and dies down with it: the player's job is not to stir the water, but to decide whom to carry and where.
 
-- **Perché funziona come gioco:** dà un obiettivo chiaro, e rende visibili mutazione, selezione e deriva. Un piccolo gruppo portato su una sorgente nuova non rappresenta la popolazione di partenza (effetto del fondatore, cioè deriva); ogni sorgente ha la sua miscela di mattoni, quindi le colonie si adattano a sorgenti diverse e divergono (selezione). Il viaggio costa, perché lontano dal caldo i replicatori decadono: la stabilità conta per chi migra, la velocità di copia per chi sfrutta una sorgente giovane che durerà poco.
-- **Linee rivali:** alcune sorgenti ospitano già altri replicatori, più o meno adatti a quella sorgente. Le sorgenti si vedono tutte a schermo, quindi i rivali ci sono fin dall'inizio, senza spiegare da dove vengano. Arrivare su una sorgente occupata vuol dire competere per i mattoni: bisogna scegliere con attenzione dove andare.
-- **Parassiti, più avanti:** la minaccia più studiata per i primi replicatori sono i parassiti molecolari, sequenze che non si copiano da sole ma si fanno copiare dagli altri, più in fretta perché più corte (il "mostro di Spiegelman", esperimenti con l'RNA del fago Qβ). La difesa proposta in letteratura sono i compartimenti (modello del "correttore stocastico" di Szathmáry): le protocellule diventano così il modo di proteggersi dai parassiti, e il traguardo della fase ha un motivo nel gioco.
-- **Base scientifica:** le sorgenti idrotermali sono effimere (un camino resta attivo per anni o decenni; alla dorsale del Pacifico orientale, a 9° nord, le eruzioni hanno spento e riaperto interi campi), e gli organismi che ci vivono passano da una sorgente all'altra disperdendosi: in ecologia è una metapopolazione (Levins, 1969). Il ciclo caldo-freddo nei pori di una roccia scaldata che fa replicare le molecole è stato mostrato in laboratorio (Mast e Braun, 2010). Lo strappo è di scala: nella realtà le sorgenti distano chilometri. Riferimenti a memoria, da verificare con il consulente scientifico.
-- **Fine del livello:** la fase molecolare finisce quando nasce una protocellula stabile; da lì comincia il livello successivo.
+- **Why it works as a game:** it gives a clear goal and makes mutation, selection and drift visible. A small group carried to a new source does not represent the population it came from (founder effect, i.e. drift); each source has its own mix of building blocks, so colonies adapt to different sources and diverge (selection). The journey has a cost, because away from the heat replicators break down: stability matters for those who migrate, copying speed for those who exploit a young source that will not last.
+- **Rival lines:** some sources are already home to other replicators, more or less fit for that source. All sources are visible on screen, so the rivals are there from the start, with no need to explain where they came from. Arriving at an occupied source means competing for building blocks: where to go must be chosen with care.
+- **Parasites, later:** the most studied threat to the first replicators is molecular parasites, sequences that do not copy themselves but get copied by others, faster because they are shorter ("Spiegelman's monster", experiments with the RNA of phage Qβ). The defence proposed in the literature is compartments (Szathmáry's "stochastic corrector" model): protocells thus become the way to protect oneself from parasites, and the phase's goal gets a reason within the game.
+- **Scientific basis:** hydrothermal vents are short-lived (a chimney stays active for years or decades; on the East Pacific Rise, at 9° north, eruptions have shut down and reopened whole fields), and the organisms living there move from one vent to the next by dispersal: in ecology this is a metapopulation (Levins, 1969). The hot-cold cycle in the pores of a heated rock driving molecules to replicate has been shown in the lab (Mast and Braun, 2010). The stretch is one of scale: in reality vents are kilometres apart. References from memory, to check with the scientific advisor.
+- **End of the level:** the molecular phase ends when a stable protocell is born; from there the next level begins.
 
-**Dopo la protocellula (proposta da discutere).** Tra la protocellula e la cellula eucariote ci sono almeno due grandi passaggi, separati da più di un miliardo di anni: prima la cellula vera, con codice genetico, proteine e metabolismo propri (fino all'antenato comune di tutti i viventi e ai procarioti, batteri e archei), e solo molto dopo l'eucariote, nato da una cellula che ne ha inglobata un'altra diventata il mitocondrio (endosimbiosi). Una sequenza possibile: livello 2, da protocellula a procariote, con il primo movimento autonomo (il flagello) e quindi il primo controllo diretto di un individuo; livello 3, l'endosimbiosi, che risponde anche alla domanda aperta su cosa significhi "assimilare".
+**After the protocell (proposal to discuss).** Between the protocell and the eukaryotic cell there are at least two big steps, more than a billion years apart: first the true cell, with its own genetic code, proteins and metabolism (up to the last common ancestor of all living things and to the prokaryotes, bacteria and archaea), and only much later the eukaryote, born from a cell that engulfed another which became the mitochondrion (endosymbiosis). A possible sequence: level 2, from protocell to prokaryote, with the first autonomous movement (the flagellum) and therefore the first direct control of an individual; level 3, endosymbiosis, which also answers the open question of what "assimilate" means.
 
-**Dal tocco divino al controllo diretto.** Quando nella linea compare la prima forma di movimento autonomo (per esempio un flagello), il giocatore ottiene per la prima volta il controllo di un individuo. Il passaggio è una ricompensa e insegna che anche muoversi è un prodotto dell'evoluzione.
+**From divine touch to direct control.** When the first form of autonomous movement (for example a flagellum) appears in the line, the player gets control of an individual for the first time. The step is a reward, and teaches that moving, too, is a product of evolution.
 
-**Onestà scientifica.** L'origine della vita è una questione aperta (mondo a RNA, sorgenti idrotermali, pozze che si asciugano e si riempiono). Il gioco presenta questa fase come "una delle ipotesi", mostrando che la scienza ha ancora domande senza risposta.
+**Scientific honesty.** The origin of life is an open question (RNA world, hydrothermal vents, pools that dry out and fill up). The game presents this phase as "one of the hypotheses", showing that science still has unanswered questions.
 
 ## Core loop
 
-Una partita è una catena di generazioni: ognuna alterna un tratto d'azione e una scelta strategica.
+A game is a chain of generations: each alternates a stretch of action and a strategic choice.
 
-&#91;embedded content: ciclo di una generazione · 2 livelli, 2 decisioni\]
+[embedded content: cycle of one generation · 2 levels, 2 decisions]
 
-Se l'individuo muore senza riprodursi si passa a un altro membro della popolazione; se la popolazione si esaurisce, è estinzione. Attivare un evento è l'unico modo per far cambiare davvero la specie, ma è anche l'unico modo di perderla.
+If the individual dies without reproducing, the player moves to another member of the population; if the population runs out, it is extinction. Triggering an event is the only way to really change the species, but it is also the only way to lose it.
 
-## Eventi ambientali
+## Environmental events
 
-Gli eventi li attiva il giocatore, così l'estinzione è il prezzo di una scelta e non un colpo di sfortuna.
+The player triggers the events, so extinction is the price of a choice and not a stroke of bad luck.
 
-- **Eventi attivabili:** glaciazione, riscaldamento, variazione del livello del mare, calo dell'ossigeno, eruzioni, arrivo di un competitore o di un predatore. Ognuno favorisce alcuni tratti e ne penalizza altri.
-- **Rischio leggibile:** prima di attivare un evento il giocatore vede la variazione della popolazione (per esempio "30% con pelliccia folta") e una stima del pericolo. Chi legge bene la popolazione vince: è abilità, non azzardo.
-- **Noia e curiosità come motore:** in un mondo stabile l'evoluzione continua, ma lentamente (piccole mutazioni, deriva, adattamenti graduali). Quando il giocatore vuole vedere qualcosa di nuovo, cambia il mondo. È coerente con la storia della vita: le grandi diversificazioni arrivano spesso dopo uno sconvolgimento ambientale.
-- **Grandi estinzioni storiche:** fine dell'Ordoviciano, del Devoniano, del Permiano, del Triassico, del Cretaceo. Arrivano in momenti fissi, non si controllano, ma ci si può preparare. Insegnano che sopravvivere è anche questione di fortuna.
+- **Events to trigger:** ice age, warming, sea level change, oxygen drop, eruptions, arrival of a competitor or a predator. Each favours some traits and penalises others.
+- **Readable risk:** before triggering an event the player sees the population's variation (for example "30% with thick fur") and an estimate of the danger. Whoever reads the population well wins: it is skill, not gambling.
+- **Boredom and curiosity as the engine:** in a stable world evolution goes on, but slowly (small mutations, drift, gradual adaptations). When the player wants to see something new, they change the world. This fits the history of life: the great diversifications often come after an environmental upheaval.
+- **Great historical extinctions:** end of the Ordovician, Devonian, Permian, Triassic, Cretaceous. They come at fixed times and cannot be controlled, but one can prepare for them. They teach that surviving is also a matter of luck.
 
-**Il rischio sta nell'evento, non nell'attesa.** Non c'è penalità per chi aspetta: la tensione nasce dal fatto che ogni evento può estinguere la specie. Al posto di un costo in risorse basta un tempo di ricarica tra un evento e l'altro, per evitare che vengano attivati in serie.
+**The risk lies in the event, not in waiting.** There is no penalty for waiting: the tension comes from every event being able to wipe out the species. Instead of a cost in resources, a cooldown between events is enough to keep them from being triggered in a row.
 
-**Estinzione.** Se la specie si estingue, la partita finisce e il gioco mostra perché (quale tratto mancava, quale evento l'ha colpita). Si ricomincia dalla molecola, con più conoscenze.
+**Extinction.** If the species dies out, the game ends and shows why (which trait was missing, which event struck it). You start again from the molecule, knowing more.
 
-## Progressione
+## Progression
 
-Si progredisce in conoscenza, non in potenza: ogni partita aggiunge pezzi all'albero della vita.
+You progress in knowledge, not in power: every game adds pieces to the tree of life.
 
-- **Albero evolutivo come mappa:** ogni partita esplora un ramo diverso. Le specie reali (trilobiti, _Anomalocaris_, _Tiktaalik_, tirannosauridi…) sono tappe da scoprire, non traguardi.
-- **Enciclopedia:** ogni specie reale incontrata o raggiunta sblocca una scheda con dati, epoca e curiosità.
-- **Fossili:** a fine partita la creatura può diventare un fossile, ma non sempre, perché fossilizzarsi è raro. La scheda la confronta con le specie reali a cui somiglia.
-- **Diario della specie:** un racconto generato dalla partita ("Durante la Grande Glaciazione sopravvissero solo i più piccoli…"). Resta una storia, non solo un punteggio.
-- **Morte e ripartenza:** struttura da roguelite. Si riparte sempre dalla molecola; si conserva ciò che si è imparato (enciclopedia, fossili, diario).
+- **Evolutionary tree as a map:** every game explores a different branch. Real species (trilobites, _Anomalocaris_, _Tiktaalik_, tyrannosaurids…) are stops to discover, not goals.
+- **Encyclopedia:** every real species met or reached unlocks a card with facts, era and curiosities.
+- **Fossils:** at the end of a game the creature may become a fossil, but not always, because fossilisation is rare. The card compares it with the real species it resembles.
+- **Species diary:** a story generated from the game ("During the Great Ice Age only the smallest survived…"). It remains a story, not just a score.
+- **Death and restart:** a roguelite structure. You always start again from the molecule; you keep what you learned (encyclopedia, fossils, diary).
 
-**Registro fossile incompleto.** Solo una piccola parte degli individui lascia fossili. A fine partita il giocatore ricostruisce la storia della propria specie da reperti parziali, come fa un paleontologo: l'enciclopedia diventa un'indagine, non solo una collezione.
+**Incomplete fossil record.** Only a small share of individuals leave fossils. At the end of a game the player reconstructs the history of their species from partial finds, as a palaeontologist does: the encyclopedia becomes an investigation, not just a collection.
 
-**Specie simulate e specie reali.** Le creature del gioco non sono presentate come antenate dirette di specie esistite. Il gioco distingue sempre tre livelli:
+**Simulated species and real species.** The game's creatures are not presented as direct ancestors of species that existed. The game always keeps three levels apart:
 
-1. l'organismo simulato, generato dalla partita;
-2. il gruppo evolutivo a cui somiglia (per esempio "pesci con pinne lobate");
-3. la specie fossile reale usata come riferimento (per esempio _Tiktaalik_).
+1. the simulated organism, generated by the game;
+2. the evolutionary group it resembles (for example "lobe-finned fish");
+3. the real fossil species used as a reference (for example _Tiktaalik_).
 
-## Riferimenti e ispirazioni
+## References and inspirations
 
-Nessun gioco esistente unisce simulazione evolutiva rigorosa, azione in prima persona e partenza molecolare.
+No existing game combines rigorous evolutionary simulation, first-person action and a molecular start.
 
-| Gioco                                                                                      | Anno        | Cosa prendere                                        | Cosa evitare                              |
-| ------------------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------- | ----------------------------------------- |
-| E.V.O.: Search for Eden                                                                    | 1992        | Azione, mangiare per evolversi, ere geologiche       | Mutazioni scelte dal giocatore            |
-| SimEarth / SimLife (Maxis)                                                                 | 1990 / 1992 | Il giocatore crea le condizioni, il sistema reagisce | Interfaccia astratta                      |
-| Dungeon Keeper                                                                             | 1997        | Il giocatore prepara le prove                        | —                                         |
-| Civilization                                                                               | 1991        | "Ancora un turno", storia emergente                  | Albero tecnologico come progresso lineare |
-| Ancestors: The Humankind Odyssey                                                           | 2019        | Gioco di generazione in generazione                  | Ritmo lento e punitivo                    |
-| Thrive (open source)                                                                       | in sviluppo | Fase cellulare scientificamente curata               | —                                         |
-| [Evolution Merge](https://apps.apple.com/al/app/id1645052152?l=en-gb), Cell to Singularity | mobile      | Accessibilità                                        | Scala lineare batterio → pesce → rana     |
+| Game                                                                                       | Year           | What to take                                      | What to avoid                         |
+| ------------------------------------------------------------------------------------------ | -------------- | ------------------------------------------------- | ------------------------------------- |
+| E.V.O.: Search for Eden                                                                    | 1992           | Action, eating to evolve, geological eras         | Mutations chosen by the player        |
+| SimEarth / SimLife (Maxis)                                                                 | 1990 / 1992    | The player sets the conditions, the system reacts | Abstract interface                    |
+| Dungeon Keeper                                                                             | 1997           | The player sets the trials                        | —                                     |
+| Civilization                                                                               | 1991           | "One more turn", emergent story                   | Tech tree as linear progress          |
+| Ancestors: The Humankind Odyssey                                                           | 2019           | Playing from generation to generation             | Slow, punishing pace                  |
+| Thrive (open source)                                                                       | in development | Scientifically careful cell stage                 | —                                     |
+| [Evolution Merge](https://apps.apple.com/al/app/id1645052152?l=en-gb), Cell to Singularity | mobile         | Accessibility                                     | Linear ladder bacterium → fish → frog |
 
-Anni e dettagli dei titoli storici sono a memoria, da verificare.
+Years and details of the older titles are from memory, to check.
 
-## Questioni aperte e prossimi passi
+## Open questions and next steps
 
-- [ ] Scegliere il titolo
-- [ ] Definire piattaforma (PC, mobile, entrambi) e stile grafico (2D o 3D)
-- [ ] Decidere quanto è lunga una partita e quante ere copre
-- [ ] Stabilire quali tratti simulare e come si traducono nei comandi
-- [ ] Scegliere la lista delle specie reali da includere nell'albero
-- [ ] Cercare un consulente scientifico (paleontologo o biologo evolutivo, eventualmente tramite un museo)
-- [ ] Costruire un prototipo del solo ciclo generazionale per testare se è divertente
-- [ ] Monetizzazione: rimandata
+- [ ] Choose the title
+- [ ] Define the platform (PC, mobile, both) and the art style (2D or 3D)
+- [ ] Decide how long a game is and how many eras it covers
+- [ ] Settle which traits to simulate and how they map to the controls
+- [ ] Choose the list of real species to include in the tree
+- [ ] Find a scientific advisor (palaeontologist or evolutionary biologist, possibly through a museum)
+- [ ] Build a prototype of the generational loop alone, to test whether it is fun
+- [ ] Monetisation: postponed
 
-**Primo prototipo: il brodo primordiale.** È la parte più originale, è in 2D, non richiede controlli d'azione e mostra già mutazione e selezione con le sole correnti: adatto a mettere alla prova l'Inglorious Engine. Gli step di sviluppo sono nel [piano d'azione](piano-d-azione.md).
+**First prototype: the primordial soup.** It is the most original part, it is 2D, it needs no action controls, and it already shows mutation and selection with currents alone: a good test for the Inglorious Engine. The development steps are in the [action plan](action-plan.md).
 
-**Test di riuscita:** il giocatore capisce perché la popolazione cambia senza che il gioco glielo spieghi?
+**Success test:** does the player understand why the population changes without the game explaining it?
 
-**Rimandati a dopo** (per contenere lo scope):
+**Postponed** (to keep the scope in check):
 
-- Speciazione: sottopopolazioni separate geograficamente che evolvono in modo indipendente
-- Ecosistema interdipendente, in cui l'evoluzione di una specie cambia le condizioni delle altre
-- Renderer 3D con Three.js, per le fasi animali
+- Speciation: geographically separated subpopulations that evolve independently
+- An interdependent ecosystem, where one species' evolution changes the conditions of the others
+- 3D renderer with Three.js, for the animal phases
 
-**Architettura.** Tre componenti separate, che possono evolvere in modo indipendente: simulazione biologica (genotipo, mutazioni, ereditarietà, riproduzione, mortalità, selezione, deriva), simulazione ambientale (temperatura, risorse, correnti, chimica, competizione) e presentazione (grafica, interfaccia, feedback). Si adatta a un motore senza renderer per scelta, come l'Inglorious Engine.
+**Architecture.** Three separate components that can evolve independently: biological simulation (genotype, mutations, inheritance, reproduction, mortality, selection, drift), environmental simulation (temperature, resources, currents, chemistry, competition) and presentation (graphics, interface, feedback). It suits an engine that is renderer-agnostic by design, like the Inglorious Engine.
 
-**Altre decisioni aperte:**
+**Simplicity (decided on 29/11/2026).** Every model stays as small as it can while still showing its effect: few rules, few parameters. Scientific accuracy matters, but the game spans many phases, from molecules to lions and zebras, and each must remain small enough to tune and understand. A new parameter has to earn its place; scenarios are built as tank configurations, not as new rules.
 
-- [x] Definire il modello formale del brodo primordiale: entità, proprietà, interazioni, regole di replicazione (vedi [documento tecnico](brodo-primordiale-documento-tecnico.md))
-- [ ] Chiarire cosa significa "assimilare": nutrirsi di risorse, predare altri organismi o incorporare materiale genetico (come nell'origine dei mitocondri). Una proposta in "Dopo la protocellula".
-- [ ] Confermare la sequenza dei livelli dopo la protocellula (procariote, poi endosimbiosi)
-- [ ] Stabilire la durata del tempo di ricarica tra un evento e l'altro
+**Other open decisions:**
+
+- [x] Define the formal model of the primordial soup: entities, properties, interactions, replication rules (see the [technical design](primordial-soup-technical-design.md))
+- [ ] Clarify what "assimilate" means: feeding on resources, preying on other organisms or incorporating genetic material (as in the origin of mitochondria). A proposal in "After the protocell".
+- [ ] Confirm the sequence of levels after the protocell (prokaryote, then endosymbiosis)
+- [ ] Settle the length of the cooldown between events

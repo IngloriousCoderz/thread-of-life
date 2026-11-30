@@ -9,6 +9,8 @@ import { join } from "node:path"
 import { chromium } from "playwright-core"
 import { createServer } from "vite"
 
+import { cardLayout } from "../src/view/story-view.js"
+
 const OUTPUT = "screenshots"
 const TANK = { width: 800, depth: 600 }
 const VIEWPORT = { width: 900, height: 700 }
@@ -16,6 +18,42 @@ const LOAD_SETTLE_MS = 3000
 
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
+  // The chapter's title card, before playing, with the pointer on its button,
+  // which must show a hand cursor.
+  async intro({ page, at, shoot }) {
+    const card = await page.evaluate(() =>
+      window.engine._store.getEntity("intro"),
+    )
+    const { button } = cardLayout(card, [TANK.width, TANK.depth])
+    const onButton = at(
+      button.x + button.width / 2,
+      -(button.y + button.height / 2),
+    )
+    await page.mouse.move(...onButton)
+    await page.waitForTimeout(300)
+    const cursor = await page.evaluate(
+      () => document.querySelector("canvas").style.cursor,
+    )
+    if (cursor !== "pointer") throw new Error(`No hand cursor: "${cursor}"`)
+    await page.mouse.move(...at(100, 100))
+    const elsewhere = await page.evaluate(
+      () => getComputedStyle(document.querySelector("canvas")).cursor,
+    )
+    if (elsewhere === "none") throw new Error("The cursor is hidden")
+    await page.mouse.move(...onButton)
+    await shoot("intro")
+  },
+
+  // The card that closes the chapter, called up directly.
+  async complete({ page, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(4000)
+    await page.evaluate(() => window.engine._store.notify("levelComplete"))
+    await page.waitForTimeout(500)
+    await shoot("complete")
+  },
+
   async start({ shoot }) {
     await shoot("start")
   },
@@ -79,6 +117,58 @@ const SCENARIOS = {
     await shoot("fading")
   },
 
+  // The "rivals" tank (second with T): a rival colony on the right source, and the
+  // pointer over one of them.
+  async rivals({ page, at, shoot }) {
+    await page.keyboard.press("KeyT")
+    await page.waitForTimeout(4000)
+    await page.mouse.move(...at(600, 300))
+    await page.waitForTimeout(300)
+    await shoot("rivals-source")
+    await page.keyboard.press("Space")
+    const [x, z] = await page.evaluate(() => {
+      const { agents } = window.engine._store.getEntity("soup").soup
+      const rival = agents.clan.findIndex(
+        (clan, index) => clan && index < agents.count,
+      )
+      return [agents.x[rival], agents.z[rival]]
+    })
+    await page.mouse.move(...at(x, z))
+    await page.waitForTimeout(300)
+    await shoot("rivals-hover")
+  },
+
+  // The rival-fortress tank (third with T), at the start and after a while at 16×.
+  async fortress({ page, shoot }) {
+    await page.keyboard.press("KeyT")
+    await page.keyboard.press("KeyT")
+    await page.waitForTimeout(1500)
+    await shoot("fortress-start")
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(12000)
+    await shoot("fortress-later")
+  },
+
+  // At 16× until a membrane forms in the lipids, hovering over it.
+  async protocell({ page, at, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForFunction(
+      () => window.engine._store.getEntity("soup").soup.cells.count > 0,
+      null,
+      { timeout: 120000, polling: 250 },
+    )
+    await page.keyboard.press("Space")
+    const [x, z] = await page.evaluate(() => {
+      const { cells } = window.engine._store.getEntity("soup").soup
+      return [cells.x[0], cells.z[0] + 9]
+    })
+    await page.mouse.move(...at(x, z))
+    await page.waitForTimeout(300)
+    await shoot("protocell")
+  },
+
   async fast({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
@@ -129,6 +219,11 @@ try {
     }
 
     console.log(name)
+    // every scenario but the title card's starts past it
+    if (name !== "intro") {
+      await page.keyboard.press("Space")
+      await page.waitForTimeout(300)
+    }
     await SCENARIOS[name]({ page, at, shoot })
     await page.close()
   }

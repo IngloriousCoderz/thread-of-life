@@ -201,8 +201,11 @@ function addSource(environment, grid, params, rng, source) {
     proportions: new Array(BRICK_TYPES).fill(1 / BRICK_TYPES),
     lifespan: Infinity,
     ramp: params.sourceRamp,
+    rivals: 0, // replicators of a rival colony living around it
     ...source,
   }
+  // how well the rivals suit it, from 0 to 1
+  if (full.rivals && full.fit === undefined) full.fit = rng.random()
   full.fade = Number.isFinite(full.lifespan)
     ? full.lifespan * params.sourceFade
     : 0
@@ -219,8 +222,8 @@ const SPAWN_TRIES = 30
 
 /**
  * A new source in a free spot, away from the walls and from the other sources, with
- * a random mix of bricks and a random lifespan. If no spot is free it tries again on
- * the next tick.
+ * a random mix of bricks and a random lifespan; with a chance of `rivalChance` it
+ * hosts a rival colony. If no spot is free it tries again on the next tick.
  */
 function spawnSource({ environment, grid, params, tick }, rng) {
   const { width, depth, sourceMargin, sourceSpacing, sourceLife } = params
@@ -238,14 +241,16 @@ function spawnSource({ environment, grid, params, tick }, rng) {
       () => -Math.log(1 - rng.random()),
     )
     const sum = weights.reduce((total, weight) => total + weight, 0)
+    const lifespan =
+      Math.round(rng.random() * (sourceLife[1] - sourceLife[0])) + sourceLife[0]
+    const occupied = rng.random() < params.rivalChance
     addSource(environment, grid, params, rng, {
       x,
       z,
       born: tick,
-      lifespan:
-        Math.round(rng.random() * (sourceLife[1] - sourceLife[0])) +
-        sourceLife[0],
+      lifespan,
       proportions: weights.map((weight) => weight / sum),
+      rivals: occupied ? params.rivalAgents : 0,
     })
     return
   }

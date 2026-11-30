@@ -1,6 +1,10 @@
-// Tanks to run the batches in, as overrides of DEFAULT_PARAMETERS. "base" is the
-// game: hot sources that come and go. The others keep their sources for ever, to
-// study selection and drift in a steady tank; each changes one thing from "steady".
+import { DEFAULT_PARAMETERS } from "./parameters.js"
+
+// Tanks, as overrides of DEFAULT_PARAMETERS: the game picks one with `?tank=` and
+// the batches run in them. "base" is the
+// game: hot sources that come and go. The
+// others keep their sources for ever, without rivals, to study selection and drift
+// in a steady tank; each changes one thing from "steady".
 
 const evenSource = {
   radius: 40,
@@ -12,9 +16,68 @@ const evenSource = {
 // For ever: no lifespan, and no new sources.
 const forEver = { sourcesAlive: 0 }
 
-export const ENVIRONMENTS = {
+export const TANKS = {
   // The game: hot sources that are born, die down and are replaced.
   base: {},
+
+  // The game with rival colonies (step 5d): the second source and half the new ones
+  // are home to one. Rivals are no longer part of the game, but stay for experiments.
+  rivals: {
+    rivalChance: 0.5,
+    sources: DEFAULT_PARAMETERS.sources.map((source, index) => ({
+      ...source,
+      rivals: index === 1 ? 20 : 0,
+    })),
+  },
+
+  // A puzzle: our source dies first; an empty source and a rival colony share a mix
+  // rich in A; the rival colony is fit for it, already large, and its source lasts
+  // for ever. The empty source lasts long, but not for ever: to survive, the line
+  // must sooner or later take the rival's source. Rushing it should lose; growing
+  // on the empty source first, then attacking, should win.
+  "rival-fortress": {
+    sourcesAlive: 0,
+    sources: [
+      { ...evenSource, x: 150, z: 150, lifespan: 9000 },
+      {
+        ...evenSource,
+        x: 400,
+        z: 450,
+        lifespan: 40000,
+        proportions: [0.55, 0.15, 0.15, 0.15],
+      },
+      {
+        ...evenSource,
+        x: 650,
+        z: 150,
+        proportions: [0.55, 0.15, 0.15, 0.15],
+        rivals: 60,
+        fit: 0.6,
+      },
+    ],
+    lipidZones: [],
+    minerals: [],
+  },
+
+  // A test of numbers: one permanent source held by a full rival colony, and the
+  // player's replicators arriving on it all at once (`--set initialAgents=n`).
+  invasion: {
+    sourcesAlive: 0,
+    sources: [
+      {
+        ...evenSource,
+        x: 400,
+        z: 300,
+        proportions: [0.55, 0.15, 0.15, 0.15],
+        rivals: 300,
+        fit: 0.6,
+      },
+    ],
+    rivalSpread: 60,
+    initialSpread: 60,
+    lipidZones: [],
+    minerals: [],
+  },
 
   // The tank before step 5c: two sources with opposite brick mixes, for ever.
   steady: {

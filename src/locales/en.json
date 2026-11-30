@@ -1,0 +1,14 @@
+{
+  "hud": {
+    "tick": "Tick {{tick}}",
+    "paused": "Paused",
+    "keys": "drag: stir  ← →: speed  space: pause  T: tank  N: seed  L: language"
+  },
+  "places": {
+    "hotSource": "hot source",
+    "newHotSource": "new hot source",
+    "dyingSource": "hot source, dying down",
+    "mineralSurface": "mineral surface",
+    "lipids": "lipids"
+  }
+}

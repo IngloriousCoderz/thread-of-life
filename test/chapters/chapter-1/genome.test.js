@@ -13,7 +13,7 @@ import {
   GENOME_LENGTH,
   REGIONS,
   trait,
-} from "@/sim/genome.js"
+} from "@/chapters/chapter-1/sim/genome.js"
 
 function genomeOf(fill, overrides = {}) {
   const genome = new Uint8Array(GENOME_LENGTH).fill(fill)

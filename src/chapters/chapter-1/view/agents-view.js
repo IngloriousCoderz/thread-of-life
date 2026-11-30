@@ -1,4 +1,5 @@
-import { BRICK_TYPES } from "../sim/environment.js"
+import { t } from "../../../i18n.js"
+import { BRICK_TYPES } from "../../../sim/environment.js"
 import { copyTicks, GENOME_LENGTH } from "../sim/genome.js"
 import { PLAYER_CLAN } from "../sim/replicators.js"
 
@@ -62,21 +63,32 @@ export function agentState({ agents, params }, index) {
 /** A replicator's state in a few words, for the tooltip. */
 export function describeAgent(state) {
   const doing = describeDoing(state)
-  return state.rival ? `rival: ${doing}` : doing
+  return state.rival ? t("chapter-1.replicator.rival", { doing }) : doing
 }
 
 function describeDoing(state) {
-  if (state.copying)
-    return `copying itself, ${Math.round(state.copying * 100)}%`
+  if (state.copying) {
+    return t("chapter-1.replicator.copying", {
+      percent: Math.round(state.copying * 100),
+    })
+  }
   if (!state.full) {
-    return (
-      `gathering bricks, ${state.gathered} of ${state.needed}` +
-      (state.warmed ? ", already warmed" : "")
+    const { gathered, needed } = state
+    return t(
+      state.warmed
+        ? "chapter-1.replicator.gatheringWarmed"
+        : "chapter-1.replicator.gathering",
+      {
+        gathered,
+        needed,
+      },
     )
   }
-  return state.warmed
-    ? "warmed and full: copies itself in cool water"
-    : "full of bricks, not warmed yet"
+  return t(
+    state.warmed
+      ? "chapter-1.replicator.ready"
+      : "chapter-1.replicator.notWarmed",
+  )
 }
 
 export function drawAgents(ctx, soup, highlighted = -1) {

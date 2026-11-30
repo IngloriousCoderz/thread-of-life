@@ -1,3 +1,4 @@
+import { t } from "../../../i18n.js"
 import { cellRadius } from "../sim/protocells.js"
 
 /**
@@ -84,14 +85,17 @@ export function drawCellFlashes(ctx, events) {
 /** A protocell in a few words, for the tooltip. */
 export function describeCell({ cells, params }, cell) {
   const members = cells.members[cell]
-  const inside = `protocell, ${members} replicator${members === 1 ? "" : "s"} inside`
+  const inside = t("chapter-1.protocell.inside", { count: members })
   if (cells.membrane[cell] < 2 * params.membraneLipids) {
-    return `${inside}, needs lipids to divide`
+    return t("chapter-1.protocell.needsLipids", { inside })
   }
   if (members <= params.cellSplit) {
-    return `${inside}, divides at ${params.cellSplit + 1}`
+    return t("chapter-1.protocell.dividesAt", {
+      inside,
+      members: params.cellSplit + 1,
+    })
   }
-  return `${inside}, dividing`
+  return t("chapter-1.protocell.dividing", { inside })
 }
 
 /** The protocell under a point, if any. */

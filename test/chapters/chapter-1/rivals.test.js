@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest"
 
-import { runExperiment } from "@/sim/experiment.js"
-import { GENOME_LENGTH } from "@/sim/genome.js"
-import { createTracker, record } from "@/sim/metrics.js"
-import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
-import { createPlayer, playerInput } from "@/sim/players.js"
-import { countClan, PLAYER_CLAN } from "@/sim/replicators.js"
-import { createSoup, runSoup } from "@/sim/soup.js"
+import { runExperiment } from "@/chapters/chapter-1/sim/experiment.js"
+import { GENOME_LENGTH } from "@/chapters/chapter-1/sim/genome.js"
+import { createTracker, record } from "@/chapters/chapter-1/sim/metrics.js"
+import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
+import { createPlayer, playerInput } from "@/chapters/chapter-1/sim/players.js"
+import { countClan, PLAYER_CLAN } from "@/chapters/chapter-1/sim/replicators.js"
+import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
 
 const [HOME, OCCUPIED] = DEFAULT_PARAMETERS.sources
 

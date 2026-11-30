@@ -1,8 +1,8 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 
-import { strokesAlong } from "./brush.js"
-import { isFading } from "./environment.js"
+import { strokesAlong } from "../../../sim/brush.js"
+import { isFading } from "../../../sim/environment.js"
 import { PLAYER_CLAN } from "./replicators.js"
 
 /**

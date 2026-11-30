@@ -1,9 +1,9 @@
 import { sample, total } from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
+import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
+import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { isFading, sourceStrength } from "@/sim/environment.js"
-import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
-import { createSoup, runSoup } from "@/sim/soup.js"
 
 describe("environment", () => {
   test("the water is warm around the hot sources and cool far from them", () => {

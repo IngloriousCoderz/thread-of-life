@@ -1,9 +1,14 @@
 import { describe, expect, test } from "vitest"
 
-import { A, B, C, D, GENOME_LENGTH } from "@/sim/genome.js"
-import { countGenomes, createTracker, record, shannon } from "@/sim/metrics.js"
-import { addAgent } from "@/sim/replicators.js"
-import { createSoup } from "@/sim/soup.js"
+import { A, B, C, D, GENOME_LENGTH } from "@/chapters/chapter-1/sim/genome.js"
+import {
+  countGenomes,
+  createTracker,
+  record,
+  shannon,
+} from "@/chapters/chapter-1/sim/metrics.js"
+import { addAgent } from "@/chapters/chapter-1/sim/replicators.js"
+import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 
 const QUIET = {
   initialAgents: 0,

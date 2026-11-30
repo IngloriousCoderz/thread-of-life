@@ -1,9 +1,11 @@
+import { t } from "../i18n.js"
+
 /**
- * The story around the soup: a title card before a chapter starts and a card when
- * it is complete, drawn over the middle of the tank. Each card is an entity with a
- * `title`, a `text`, a `height` and a `button`; the game's state machine adds and
- * removes them. While a card is up, only its button (or Space) goes on: other clicks
- * do nothing.
+ * The cards of a chapter's story: a title card before it starts and a card when it
+ * is complete, drawn over the middle of the tank. Each card is an entity with the
+ * catalogue keys of its `title`, `text` and `button`, and a `height`; the game's
+ * state machine adds and removes them, and a state's card has the state's id.
+ * While a card is up, only its button (or Space) goes on: other clicks do nothing.
  */
 
 const VEIL = "rgba(4, 10, 20, 0.72)"
@@ -19,11 +21,15 @@ const BUTTON_HEIGHT = 38
 const PADDING = 28
 const WIDTH = 520
 const LINE = 22
+const TITLE_SIZE = 22
+const MIN_TITLE_SIZE = 16
 
 export function renderCard(entity, ctx, api) {
   const size = api.getEntity("game").size
   const [width, depth] = size
-  const { title, text = "", button: label } = entity
+  const title = t(entity.title)
+  const text = entity.text ? t(entity.text) : ""
+  const label = entity.button && t(entity.button)
   const { left, top, height, button } = cardLayout(entity, size)
 
   ctx.save()
@@ -39,7 +45,11 @@ export function renderCard(entity, ctx, api) {
   ctx.textAlign = "center"
   ctx.textBaseline = "top"
   ctx.fillStyle = TITLE
-  ctx.font = "bold 22px sans-serif"
+  // a title too long in some language shrinks to fit the card
+  for (let points = TITLE_SIZE; points >= MIN_TITLE_SIZE; points--) {
+    ctx.font = `bold ${points}px sans-serif`
+    if (ctx.measureText(title).width <= WIDTH - 2 * PADDING) break
+  }
   ctx.fillText(title, width / 2, top + PADDING)
 
   ctx.textAlign = "left"
@@ -63,6 +73,12 @@ export function renderCard(entity, ctx, api) {
     ctx.fillText(label, width / 2, button.y + button.height / 2)
   }
   ctx.restore()
+}
+
+/** The card shown in the game's current state, if any. */
+export function shownCard(api) {
+  const card = api.getEntity(api.getEntity("game").state)
+  return card?.type === "Card" ? card : null
 }
 
 /**

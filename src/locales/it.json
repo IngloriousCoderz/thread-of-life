@@ -1,0 +1,14 @@
+{
+  "hud": {
+    "tick": "Tick {{tick}}",
+    "paused": "In pausa",
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa\nT: vasca  N: seme  L: lingua"
+  },
+  "places": {
+    "hotSource": "sorgente calda",
+    "newHotSource": "nuova sorgente calda",
+    "dyingSource": "sorgente calda, si sta spegnendo",
+    "mineralSurface": "superficie minerale",
+    "lipids": "lipidi"
+  }
+}

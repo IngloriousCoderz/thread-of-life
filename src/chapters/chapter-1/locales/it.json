@@ -1,0 +1,36 @@
+{
+  "intro": {
+    "title": "CAPITOLO 1: C'è un replicatore nella mia zuppa",
+    "text": "Quattro miliardi di anni fa, nell'acqua calda attorno alle bocche vulcaniche, alcune molecole cominciarono a copiare se stesse. Tu non sei una di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia dopo essere stato scaldato da una sorgente calda e poi raffreddato lontano da essa, ma le sorgenti calde non durano per sempre: porta i tuoi replicatori a quelle nuove prima che la loro si spenga. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nPortali ai lipidi, e uno potrebbe finire dentro una membrana. Quando una protocellula cresce e si divide, la vita ha fatto il passo successivo.",
+    "button": "Comincia"
+  },
+  "complete": {
+    "title": "La prima protocellula stabile",
+    "text": "Una delle tue protocellule è cresciuta e si è divisa in due: i suoi replicatori ora vivono, si copiano e muoiono insieme, e i loro gruppi vengono selezionati come un tutt'uno. Il capitolo 1 è completo.",
+    "button": "Continua a giocare"
+  },
+  "graph": {
+    "replicators": "replicatori {{count}}",
+    "protocells": "protocellule {{count}}",
+    "rivals": "rivali {{count}}"
+  },
+  "replicator": {
+    "rival": "rivale: {{doing}}",
+    "copying": "si sta copiando, {{percent}}%",
+    "gathering": "raccoglie mattoni, {{gathered}} di {{needed}}",
+    "gatheringWarmed": "raccoglie mattoni, {{gathered}} di {{needed}}, già scaldato",
+    "ready": "scaldato e pieno: si copia in acqua fresca",
+    "notWarmed": "pieno di mattoni, non ancora scaldato",
+    "inCell": "{{replicator}}, dentro una protocellula"
+  },
+  "protocell": {
+    "inside_one": "protocellula, {{count}} replicatore dentro",
+    "inside_other": "protocellula, {{count}} replicatori dentro",
+    "needsLipids": "{{inside}}, le servono lipidi per dividersi",
+    "dividesAt": "{{inside}}, si divide a {{members}}",
+    "dividing": "{{inside}}, si sta dividendo"
+  },
+  "places": {
+    "rivalColony": "{{place}}, colonia rivale"
+  }
+}

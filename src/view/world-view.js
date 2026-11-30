@@ -1,31 +1,12 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
-import {
-  createEvents,
-  drawAgents,
-  drawEffects,
-  noticeEvents,
-} from "./agents-view.js"
-import {
-  cellUnder,
-  createCellEvents,
-  drawCellFlashes,
-  drawCells,
-  noticeCells,
-} from "./cells-view.js"
-import {
-  agentUnder,
-  createHistory,
-  drawGraph,
-  drawLabels,
-  drawSourceTimers,
-  recordHistory,
-} from "./overlay.js"
-import { onButton } from "./story-view.js"
+import { onButton, shownCard } from "./card-view.js"
 
 /**
- * How the soup looks. It reads the soup and never changes it.
+ * How the world looks: liquid, bricks, places and the brush. A chapter's soup view
+ * draws its life on top (see `src/chapters/chapter-1/view/soup-view.js`). It reads
+ * the soup and never changes it.
  *
  * Plain JavaScript like the simulation, because it loops over every cell and every
  * mote on every frame. What it keeps between frames (the motes, the image the fields
@@ -42,40 +23,49 @@ const MOTE_LIFE = [60, 180] // ticks
 const RESPAWN_TRIES = 8
 const FADE = 0.995 // how slowly the brightest cell is forgotten
 
-let view
-
 /** Time the last frame took to draw, for the HUD. */
 export const drawStats = { ms: 0 }
 
-export function renderSoup(entity, ctx, api) {
-  const { soup, pointer, dragging } = entity
-  if (!soup) return
-  pointAtButtons(ctx, pointer, api)
-  const started = performance.now()
+/**
+ * The view of the soup: what is kept between frames. A fresh one when the soup is
+ * new (another seed, or rewound); `createExtra` adds what the chapter keeps.
+ */
+export function prepareView(current, soup, createExtra = () => ({})) {
+  const { columns, rows } = soup.grid
+  const fresh =
+    !current ||
+    current.seed !== soup.seed ||
+    soup.tick < current.tick ||
+    current.columns !== columns ||
+    current.rows !== rows
 
-  view = prepare(view, soup)
-  const ticks = Math.min(soup.tick - view.tick, 64)
-  view.tick = soup.tick
+  if (!fresh) return current
 
-  if (ticks > 0) noticeEvents(view.events, soup)
-  if (ticks > 0) noticeCells(view.cells, soup)
-  recordHistory(view.history, soup, dragging)
+  const canvas = document.createElement("canvas")
+  canvas.width = columns
+  canvas.height = rows
+  const context = canvas.getContext("2d")
 
+  return {
+    seed: soup.seed,
+    tick: soup.tick,
+    columns,
+    rows,
+    canvas,
+    context,
+    image: context.createImageData(columns, rows),
+    scale: { lipids: 0, bricks: 0 },
+    motes: createMotes(),
+    ...createExtra(),
+  }
+}
+
+/** The water, its heat and lipids, the places, and the bricks as motes moved on by `ticks`. */
+export function drawWorld(ctx, soup, view, ticks) {
   drawFields(ctx, soup, view)
   drawPlaces(ctx, soup)
   if (ticks > 0) updateMotes(view.motes, soup, ticks, Math.random)
   drawMotes(ctx, view.motes)
-  drawEffects(ctx, view.events, BRICK_COLORS)
-  const agent = pointer ? agentUnder(soup, pointer) : -1
-  drawCells(ctx, soup, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
-  drawCellFlashes(ctx, view.cells)
-  drawAgents(ctx, soup, agent)
-  drawSourceTimers(ctx, soup)
-  drawLabels(ctx, soup, pointer)
-  drawGraph(ctx, soup, view.history)
-  if (pointer) drawBrush(ctx, soup, pointer, dragging)
-
-  drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
 }
 
 /**
@@ -165,38 +155,6 @@ export function updateMotes(motes, soup, ticks, random) {
   }
 }
 
-function prepare(current, soup) {
-  const { columns, rows } = soup.grid
-  const fresh =
-    !current ||
-    current.seed !== soup.seed ||
-    soup.tick < current.tick ||
-    current.columns !== columns ||
-    current.rows !== rows
-
-  if (!fresh) return current
-
-  const canvas = document.createElement("canvas")
-  canvas.width = columns
-  canvas.height = rows
-  const context = canvas.getContext("2d")
-
-  return {
-    seed: soup.seed,
-    tick: soup.tick,
-    columns,
-    rows,
-    canvas,
-    context,
-    image: context.createImageData(columns, rows),
-    scale: { lipids: 0, bricks: 0 },
-    motes: createMotes(),
-    events: createEvents(),
-    cells: createCellEvents(),
-    history: createHistory(),
-  }
-}
-
 function drawFields(ctx, soup, current) {
   const { width, depth } = soup.params
   const peaks = paintFields(soup, current.image.data, current.scale)
@@ -254,7 +212,7 @@ function drawMotes(ctx, motes) {
   ctx.restore()
 }
 
-function drawBrush(ctx, { params }, [x, , z], dragging) {
+export function drawBrush(ctx, { params }, [x, , z], dragging) {
   ctx.save()
   ctx.strokeStyle = dragging
     ? "rgba(255, 255, 255, 0.7)"
@@ -279,10 +237,10 @@ function clamp01(value) {
 }
 
 /** A hand cursor over a card's button, the usual arrow everywhere else. */
-function pointAtButtons(ctx, pointer, api) {
+export function pointAtButtons(ctx, pointer, api) {
   const style = ctx.canvas?.style
   if (!style || !api) return
-  const card = api.getEntity("intro") ?? api.getEntity("complete")
+  const card = shownCard(api)
   const over =
     card && pointer && onButton(card, api.getEntity("game").size, pointer)
   const cursor = over ? "pointer" : ""

@@ -3,9 +3,9 @@ import { sample } from "@inglorious/utils/data-structures/field.js"
 import { v } from "@inglorious/utils/v.js"
 import { beforeEach, describe, test } from "vitest"
 
+import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
 import gameConfig from "@/game.ijs"
-import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
-import { cardLayout } from "@/view/story-view.js"
+import { cardLayout } from "@/view/card-view.js"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
 

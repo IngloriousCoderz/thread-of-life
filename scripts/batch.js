@@ -16,9 +16,9 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { isMainThread, parentPort, Worker } from "node:worker_threads"
 
-import { runExperiment } from "../src/sim/experiment.js"
-import { PLAYERS } from "../src/sim/players.js"
-import { TANKS } from "../src/sim/tanks.js"
+import { runExperiment } from "../src/chapters/chapter-1/sim/experiment.js"
+import { PLAYERS } from "../src/chapters/chapter-1/sim/players.js"
+import { TANKS } from "../src/chapters/chapter-1/sim/tanks.js"
 import { printReport } from "./batch-report.js"
 
 const OUTPUT = "batches"

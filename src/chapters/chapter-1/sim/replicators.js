@@ -1,6 +1,9 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
 
-import { BRICK_TYPES } from "./environment.js"
+import { BRICK_TYPES } from "../../../sim/environment.js"
+import { countNear, indexNeighbours } from "../../../sim/neighbours.js"
+import { scratch } from "../../../sim/scratch.js"
+import { cellAt, reflect } from "../../../sim/space.js"
 import {
   copyGenome,
   copyTicks,
@@ -11,10 +14,7 @@ import {
   SYMBOLS,
   trait,
 } from "./genome.js"
-import { countNear, indexNeighbours } from "./neighbours.js"
 import { cellRadius, encapsulate, NO_HOST } from "./protocells.js"
-import { scratch } from "./scratch.js"
-import { cellAt, reflect } from "./space.js"
 
 export { cellAt }
 

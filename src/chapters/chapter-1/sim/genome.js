@@ -1,4 +1,4 @@
-import { BRICK_TYPES } from "./environment.js"
+import { BRICK_TYPES } from "../../../sim/environment.js"
 
 /**
  * A genome is 32 symbols over an alphabet of four (A, B, C, D, stored as 0-3), in

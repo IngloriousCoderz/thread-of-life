@@ -2,10 +2,16 @@ import { total } from "@inglorious/utils/data-structures/field.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 import { describe, expect, test } from "vitest"
 
-import { BRICK_TYPES } from "@/sim/environment.js"
-import { A, B, C, copyTicks, D, GENOME_LENGTH } from "@/sim/genome.js"
-import { DEFAULT_PARAMETERS } from "@/sim/parameters.js"
-import { bricksStored } from "@/sim/protocells.js"
+import {
+  A,
+  B,
+  C,
+  copyTicks,
+  D,
+  GENOME_LENGTH,
+} from "@/chapters/chapter-1/sim/genome.js"
+import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
+import { bricksStored } from "@/chapters/chapter-1/sim/protocells.js"
 import {
   addAgent,
   bricksHeld,
@@ -13,8 +19,9 @@ import {
   countClan,
   isStocked,
   liveAgents,
-} from "@/sim/replicators.js"
-import { createSoup, runSoup } from "@/sim/soup.js"
+} from "@/chapters/chapter-1/sim/replicators.js"
+import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { BRICK_TYPES } from "@/sim/environment.js"
 
 const DEFAULT_SOURCES = DEFAULT_PARAMETERS.sources
 

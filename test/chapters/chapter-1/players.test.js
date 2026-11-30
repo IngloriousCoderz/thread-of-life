@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest"
 
-import { runExperiment } from "@/sim/experiment.js"
-import { createPlayer, playerInput } from "@/sim/players.js"
-import { createSoup, stepSoup } from "@/sim/soup.js"
+import { runExperiment } from "@/chapters/chapter-1/sim/experiment.js"
+import { createPlayer, playerInput } from "@/chapters/chapter-1/sim/players.js"
+import { createSoup, stepSoup } from "@/chapters/chapter-1/sim/soup.js"
 
 function play(kind, ticks, seed = 3) {
   const soup = createSoup({ seed })

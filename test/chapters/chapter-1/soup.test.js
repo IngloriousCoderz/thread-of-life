@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest"
 
-import { agentPosition, createSoup, runSoup, tankSize } from "@/sim/soup.js"
+import {
+  agentPosition,
+  createSoup,
+  runSoup,
+} from "@/chapters/chapter-1/sim/soup.js"
+import { tankSize } from "@/sim/world.js"
 
 function snapshot({ tick, rng, agents, fields }) {
   return {

@@ -175,6 +175,9 @@ importers:
       '@inglorious/engine':
         specifier: ^24.4.0
         version: 24.4.0(@inglorious/store@12.9.5(@inglorious/utils@5.6.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+      '@inglorious/i18n':
+        specifier: ^2.1.2
+        version: 2.1.2(@typescript/typescript6@6.0.2)
       '@inglorious/renderer-2d':
         specifier: ^22.1.1
         version: 22.1.1(@inglorious/engine@24.4.0(@inglorious/store@12.9.5(@inglorious/utils@5.6.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.6.0)
@@ -1176,6 +1179,10 @@ packages:
         optional: true
       eslint-plugin-tailwindcss:
         optional: true
+
+  '@inglorious/i18n@2.1.2':
+    resolution: {integrity: sha512-7s1pEzpI+uN3fG0I7+XPV6uZ+H0wu0t7w0MaxYI0wguM1NdC/MR3860NTlItWAXWhjHKZU4FLvdrM6yiK5rkQA==}
+    engines: {node: '>= 26'}
 
   '@inglorious/renderer-2d@22.1.1':
     resolution: {integrity: sha512-dqJmxwWCSDNNKwSRPXEtA4uzIxnlK9s67ka+3pyGUkXgIS6DeQT8GdWwyILWyrqtUwjrFD0xl93c6yPLrCwGrQ==}
@@ -2310,6 +2317,15 @@ packages:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
     engines: {node: '>=18'}
     hasBin: true
+
+  i18next@27.2.10:
+    resolution: {integrity: sha512-v2hQPOZ4yvfhK5CNyXevVjneTX85rDxgTKSV96tftmp89yrF1MEFIDV0i6jYKEnzR3lnWDe62HktDFy6624/UQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   ico-endec@0.1.6:
     resolution: {integrity: sha512-ZdLU38ZoED3g1j3iEyzcQj+wAkY2xfWNkymszfJPoxucIUhK7NayQ+/C4Kv0nDFMIsbtbEHldv3V8PU494/ueQ==}
@@ -4662,6 +4678,12 @@ snapshots:
       eslint-plugin-simple-import-sort: 14.0.0(eslint@10.16.0(jiti@2.7.0))
       globals: 17.14.0
 
+  '@inglorious/i18n@2.1.2(@typescript/typescript6@6.0.2)':
+    dependencies:
+      i18next: 27.2.10(@typescript/typescript6@6.0.2)
+    transitivePeerDependencies:
+      - typescript
+
   '@inglorious/renderer-2d@22.1.1(@inglorious/engine@24.4.0(@inglorious/store@12.9.5(@inglorious/utils@5.6.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.6.0)':
     dependencies:
       '@inglorious/engine': 24.4.0(@inglorious/store@12.9.5(@inglorious/utils@5.6.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
@@ -5836,6 +5858,10 @@ snapshots:
   human-id@4.2.2: {}
 
   husky@9.1.7: {}
+
+  i18next@27.2.10(@typescript/typescript6@6.0.2):
+    optionalDependencies:
+      typescript: '@typescript/typescript6@6.0.2'
 
   ico-endec@0.1.6: {}
 

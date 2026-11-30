@@ -1,7 +1,7 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
 
-import { BRICK_TYPES } from "./environment.js"
-import { cellAt, reflect } from "./space.js"
+import { BRICK_TYPES } from "../../../sim/environment.js"
+import { cellAt, reflect } from "../../../sim/space.js"
 
 export const NO_HOST = -1
 

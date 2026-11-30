@@ -1,20 +1,20 @@
 import { describe, expect, test } from "vitest"
 
-import { A, B, C, D } from "@/sim/genome.js"
-import { addAgent, removeAgent } from "@/sim/replicators.js"
-import { createSoup } from "@/sim/soup.js"
+import { A, B, C, D } from "@/chapters/chapter-1/sim/genome.js"
+import { addAgent, removeAgent } from "@/chapters/chapter-1/sim/replicators.js"
+import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import {
   agentState,
   createEvents,
   describeAgent,
   noticeEvents,
-} from "@/view/agents-view.js"
+} from "@/chapters/chapter-1/view/agents-view.js"
 import {
-  agentUnder,
   createHistory,
   recordHistory,
-  sourceNews,
-} from "@/view/overlay.js"
+} from "@/chapters/chapter-1/view/graph.js"
+import { agentUnder } from "@/chapters/chapter-1/view/tooltips.js"
+import { sourceNews } from "@/view/labels.js"
 
 const MIXED = [A, B, C, D].flatMap((symbol) => Array(8).fill(symbol))
 

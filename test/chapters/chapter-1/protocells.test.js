@@ -2,8 +2,7 @@ import { total } from "@inglorious/utils/data-structures/field.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 import { describe, expect, test } from "vitest"
 
-import { BRICK_TYPES } from "@/sim/environment.js"
-import { A, B, C, D } from "@/sim/genome.js"
+import { A, B, C, D } from "@/chapters/chapter-1/sim/genome.js"
 import {
   addCell,
   bricksStored,
@@ -12,15 +11,16 @@ import {
   liveCells,
   moveCells,
   NO_HOST,
-} from "@/sim/protocells.js"
+} from "@/chapters/chapter-1/sim/protocells.js"
 import {
   addAgent,
   bricksHeld,
   cellAt,
   liveAgents,
   moveAgents,
-} from "@/sim/replicators.js"
-import { createSoup, runSoup } from "@/sim/soup.js"
+} from "@/chapters/chapter-1/sim/replicators.js"
+import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { BRICK_TYPES } from "@/sim/environment.js"
 
 // A quiet tank: no sources, no current, no agents, nobody breaking down, nothing decaying.
 const QUIET = {

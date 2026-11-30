@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 
-import { createSoup, runSoup } from "@/sim/soup.js"
-import { createMotes, paintFields, updateMotes } from "@/view/soup-view.js"
+import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { createMotes, paintFields, updateMotes } from "@/view/world-view.js"
 
 function pixelAt({ grid }, pixels, column, row) {
   const pixel = ((grid.rows - 1 - row) * grid.columns + column) * 4

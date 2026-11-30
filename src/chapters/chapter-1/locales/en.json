@@ -1,0 +1,36 @@
+{
+  "intro": {
+    "title": "CHAPTER 1: There's a replicator in my soup",
+    "text": "Four billion years ago, in the warm water around volcanic vents, some molecules began to copy themselves. You are not one of them: you are the water.\n\nDrag to stir currents. A replicator copies itself after it has been warmed by a hot source and then cooled away from it, but hot sources do not last for ever: carry your replicators to new ones before theirs dies down. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nBring them to the lipids, and one may end up inside a membrane. When a protocell grows and divides, life has taken its next step.",
+    "button": "Begin"
+  },
+  "complete": {
+    "title": "The first stable protocell",
+    "text": "One of your protocells has grown and divided in two: its replicators now live, copy and die together, and groups of them are selected as a whole. Chapter 1 is complete.",
+    "button": "Keep playing"
+  },
+  "graph": {
+    "replicators": "replicators {{count}}",
+    "protocells": "protocells {{count}}",
+    "rivals": "rivals {{count}}"
+  },
+  "replicator": {
+    "rival": "rival: {{doing}}",
+    "copying": "copying itself, {{percent}}%",
+    "gathering": "gathering bricks, {{gathered}} of {{needed}}",
+    "gatheringWarmed": "gathering bricks, {{gathered}} of {{needed}}, already warmed",
+    "ready": "warmed and full: copies itself in cool water",
+    "notWarmed": "full of bricks, not warmed yet",
+    "inCell": "{{replicator}}, inside a protocell"
+  },
+  "protocell": {
+    "inside_one": "protocell, {{count}} replicator inside",
+    "inside_other": "protocell, {{count}} replicators inside",
+    "needsLipids": "{{inside}}, needs lipids to divide",
+    "dividesAt": "{{inside}}, divides at {{members}}",
+    "dividing": "{{inside}}, dividing"
+  },
+  "places": {
+    "rivalColony": "{{place}}, rival colony"
+  }
+}

@@ -9,22 +9,24 @@ import { join } from "node:path"
 import { chromium } from "playwright-core"
 import { createServer } from "vite"
 
-import { cardLayout } from "../src/view/story-view.js"
-
 const OUTPUT = "screenshots"
 const TANK = { width: 800, depth: 600 }
 const VIEWPORT = { width: 900, height: 700 }
 const LOAD_SETTLE_MS = 3000
+// Scenarios in another language than English, which the others are forced to.
+const LANGUAGES = { "intro-it": "it", "complete-it": "it", "start-it": "it" }
 
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
   // The chapter's title card, before playing, with the pointer on its button,
   // which must show a hand cursor.
   async intro({ page, at, shoot }) {
-    const card = await page.evaluate(() =>
-      window.engine._store.getEntity("intro"),
-    )
-    const { button } = cardLayout(card, [TANK.width, TANK.depth])
+    // laid out in the page, where Vite serves the game's modules
+    const { button } = await page.evaluate(async () => {
+      const { cardLayout } = await import("/src/view/card-view.js")
+      const store = window.engine._store
+      return cardLayout(store.getEntity("intro"), store.getEntity("game").size)
+    })
     const onButton = at(
       button.x + button.width / 2,
       -(button.y + button.height / 2),
@@ -54,8 +56,24 @@ const SCENARIOS = {
     await shoot("complete")
   },
 
+  // The same cards in Italian, whose texts are longer.
+  async "intro-it"({ shoot }) {
+    await shoot("intro-it")
+  },
+
+  async "complete-it"({ page, shoot }) {
+    await page.evaluate(() => window.engine._store.notify("levelComplete"))
+    await page.waitForTimeout(500)
+    await shoot("complete-it")
+  },
+
   async start({ shoot }) {
     await shoot("start")
+  },
+
+  // The HUD and labels in Italian.
+  async "start-it"({ shoot }) {
+    await shoot("start-it")
   },
 
   async drag({ page, at, shoot }) {
@@ -208,7 +226,7 @@ try {
       errors.push(`${name}: ${text}`)
     })
 
-    await open(page, url)
+    await open(page, `${url}?lang=${LANGUAGES[name] ?? "en"}`)
     const box = await page.locator("canvas").boundingBox()
     const scale = Math.min(box.width / TANK.width, box.height / TANK.depth)
     const at = (x, z) => [box.x + x * scale, box.y + (TANK.depth - z) * scale]
@@ -220,7 +238,7 @@ try {
 
     console.log(name)
     // every scenario but the title card's starts past it
-    if (name !== "intro") {
+    if (!name.startsWith("intro")) {
       await page.keyboard.press("Space")
       await page.waitForTimeout(300)
     }

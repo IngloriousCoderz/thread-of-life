@@ -4,8 +4,8 @@ import {
 } from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
+import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { divergence, pushCurrent, stepCurrent } from "@/sim/fluid.js"
-import { createSoup } from "@/sim/soup.js"
 
 const STILL = {
   backgroundSpeed: 0,

@@ -1,4 +1,4 @@
-import { BRICK_TYPES } from "./environment.js"
+import { BRICK_TYPES } from "../../../sim/environment.js"
 import { errorRate, GENOME_LENGTH, REGIONS, SYMBOLS } from "./genome.js"
 import { NO_HOST } from "./protocells.js"
 import { PLAYER_CLAN } from "./replicators.js"

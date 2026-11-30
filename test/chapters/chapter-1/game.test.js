@@ -3,7 +3,7 @@ import { sample } from "@inglorious/utils/data-structures/field.js"
 import { v } from "@inglorious/utils/v.js"
 import { beforeEach, describe, test } from "vitest"
 
-import { levelOf } from "@/chapters/chapter-1/chapter.ijs"
+import { chapter1 } from "@/chapters/chapter-1/chapter.ijs"
 import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
 import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
@@ -133,7 +133,7 @@ describe("game", () => {
 
     game.press("KeyT")
     soup = game.entity("soup")
-    game.check(soup.tank !== "base", `another tank, got ${soup.tank}`)
+    game.check(soup.tank !== "by-hand", `another tank, got ${soup.tank}`)
     game.check(soup.soup.tick < 5, "a fresh soup again")
   })
 
@@ -154,8 +154,8 @@ describe("game", () => {
     fresh.check(fresh.entity("soup").soup.tick > 20, "the soup turns")
   })
 
-  test("the first stable protocell completes the chapter, then play goes on", () => {
-    game.notify("levelComplete")
+  test("reaching the goal completes the chapter, then play goes on", () => {
+    game.notify("chapterComplete")
     game.advance(0.5)
     const tick = game.entity("soup").soup.tick
 
@@ -225,36 +225,122 @@ describe("game", () => {
     fresh.check(fresh.entity("game").state === "playing", "on the button")
   })
 
-  test("the 'by-hand' level has its own cards and is won at 100 replicators", () => {
-    const { entities } = gameConfig
-    const fresh = createGame({
-      ...gameConfig,
-      entities: {
-        ...entities,
-        game: { ...entities.game, level: "by-hand" },
-        soup: { ...entities.soup, tank: "by-hand" },
-      },
-    })
-    fresh.advance(0.1)
-    fresh.check(
-      fresh.entity("intro").title === "chapter-1.by-hand.intro.title",
-      "its title card",
-    )
+  test("chapter 1 plays by hand, and is won at 100 replicators", () => {
+    game.check(game.entity("soup").tank === "by-hand", "in the by-hand tank")
+    game.check(game.entity("soup").goal === 100, "with its goal shown")
 
-    fresh.press("Space").advance(0.1)
-    fresh.notify("levelComplete")
-    fresh.advance(0.5)
-    fresh.check(
-      fresh.entity("complete").title === "chapter-1.by-hand.complete.title",
-      "its closing card",
-    )
-
-    const { isComplete } = levelOf("by-hand")
     const few = createSoup({ seed: 1, parameters: TANKS["by-hand"] })
     const many = createSoup({
       seed: 1,
       parameters: { ...TANKS["by-hand"], initialAgents: 100 },
     })
-    fresh.check(!isComplete(few) && isComplete(many), "at 100 replicators")
+    game.check(
+      !chapter1.isComplete(few) && chapter1.isComplete(many),
+      "at 100 replicators",
+    )
+  })
+
+  test("from the closing card, the next chapter starts on its title card", () => {
+    game.advance(1)
+    game.notify("chapterComplete").advance(0.1)
+    game.check(Boolean(game.entity("next-chapter")), "a button for it")
+
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 2, "chapter 2")
+    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(
+      game.entity("intro").title === "chapter-2.intro.title",
+      "its own card",
+    )
+    const { tank, goal, soup } = game.entity("soup")
+    game.check(tank === "base" && goal === null, "in its own tank")
+    game.check(soup.tick === 0, "with a fresh soup, waiting")
+
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    game.check(!game.entity("next-chapter"), "the last chapter has no next")
+  })
+
+  test("Esc pauses under a menu, and Esc again resumes", () => {
+    game.advance(1)
+    game.press("Escape").advance(0.5)
+    const tick = game.entity("soup").soup.tick
+    game.check(game.entity("game").state === "menu", "the menu")
+    game.check(Boolean(game.entity("resume")), "with a button to resume")
+    game.check(!game.entity("next-chapter"), "and no next chapter yet")
+    game.advance(1)
+    game.check(game.entity("soup").soup.tick === tick, "the soup waits")
+
+    game.press("Escape").advance(1)
+    game.check(game.entity("game").state === "playing", "back to playing")
+    game.check(game.entity("soup").soup.tick > tick, "the soup turns again")
+
+    game.press("Escape").advance(0.1)
+    pressButton(game, "resume")
+    game.check(game.entity("game").state === "playing", "Resume does too")
+  })
+
+  test("a soup paused before the menu stays paused after it", () => {
+    game.press("Space").press("Escape").press("Escape").advance(1)
+    game.check(game.entity("game").state === "playing", "back to playing")
+    game.check(game.entity("game").paused, "still paused")
+  })
+
+  test("playing on after the goal, the menu leads to the next chapter", () => {
+    game.notify("chapterComplete").advance(0.1)
+    game.press("Space").advance(0.5)
+    game.check(game.entity("game").state === "sandbox", "playing on")
+
+    game.press("Escape").advance(0.1)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 2, "chapter 2")
+    game.check(game.entity("game").state === "intro", "on its title card")
+  })
+
+  test("the menu restarts the chapter", () => {
+    game.advance(2)
+    game.press("Escape").advance(0.1)
+    pressButton(game, "restart")
+    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(game.entity("soup").soup.tick === 0, "with a fresh soup")
+    game.check(!game.entity("game").paused, "ready to begin")
+  })
+
+  test("the chapter selector starts any chapter, and Esc goes back", () => {
+    game.press("Escape").advance(0.1)
+    pressButton(game, "choose")
+    game.check(game.entity("game").state === "chapters", "the selector")
+    game.check(
+      Boolean(game.entity("play-chapter-1") && game.entity("play-chapter-2")),
+      "with every chapter",
+    )
+
+    game.press("Escape").advance(0.1)
+    game.check(game.entity("game").state === "menu", "Esc: back to the menu")
+
+    pressButton(game, "choose")
+    pressButton(game, "play-chapter-2")
+    game.check(game.entity("game").chapter === 2, "chapter 2")
+    game.check(game.entity("soup").tank === "base", "in its tank")
+    game.check(game.entity("game").state === "intro", "on its title card")
+  })
+
+  test("Esc on a title card opens the menu too", () => {
+    const fresh = createGame(gameConfig)
+    fresh.advance(0.1)
+    fresh.press("Escape").advance(0.1)
+    fresh.check(fresh.entity("game").state === "menu", "the menu")
+    fresh.press("Escape").advance(0.1)
+    fresh.check(fresh.entity("game").state === "intro", "back to the card")
+    fresh.check(!fresh.entity("game").paused, "not paused")
+    fresh.check(fresh.entity("soup").soup.tick === 0, "the soup still waits")
   })
 })
+
+/** Clicks a card's button, as the mouse would. */
+function pressButton(game, id) {
+  const at = v(...game.entity(id).position)
+  game.notify("mouseDown", at)
+  game.notify("mouseUp", at)
+  game.advance(0.1)
+}

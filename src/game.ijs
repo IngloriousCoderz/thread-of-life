@@ -15,15 +15,22 @@ import { ticks } from "@inglorious/engine/systems/ticks.js"
 import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
 
 import { chapter1 } from "./chapters/chapter-1/chapter.ijs"
+import { chapter2 } from "./chapters/chapter-2/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { gameControls } from "./types/game-controls.ijs"
 import { Hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
+import { startChapter, story } from "./types/story.ijs"
 import { CardButton, renderCard, shownCard } from "./view/card-view.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
+
+// The chapters, in order. Both play chapter 1's soup, in different tanks.
+const CHAPTERS = [chapter1, chapter2]
+const CHAPTER = startChapter(CHAPTERS)
+const { tank: TANK, goal: GOAL } = CHAPTERS[CHAPTER - 1]
 
 export default {
   updateStrategy: "copy-on-dispatch",
@@ -39,7 +46,7 @@ export default {
     Mouse: [{ render: renderCursor }, mouse(), hover()],
     Touch: touch(),
     I18n,
-    Game: [gameControls, ...chapter1.game],
+    Game: [gameControls, ...story(CHAPTERS)],
     Card: { render: renderCard },
     CardButton,
     Soup: soupType(chapter1.soup),
@@ -54,6 +61,7 @@ export default {
       KeyT: "nextTank",
       KeyN: "nextSeed",
       KeyL: "nextLanguage",
+      Escape: "openMenu",
     }),
 
     mouse: createMouseEntity(),
@@ -67,13 +75,14 @@ export default {
       backgroundColor: "#08162a",
       timeScale: 1,
       state: "intro",
-      level: startTank(chapter1.soup.tanks), // the tank whose cards are shown
+      chapter: CHAPTER, // the number of the chapter being played
     },
 
     soup: {
       type: "Soup",
       position: v(0, 0, 0),
-      tank: startTank(chapter1.soup.tanks),
+      tank: startTank(chapter1.soup.tanks, TANK),
+      goal: GOAL ?? null,
       seed: START_SEED,
       strokes: [],
       pointer: null,

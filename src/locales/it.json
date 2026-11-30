@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "In pausa",
-    "keys": "trascina: mescola  ← →: velocità  spazio: pausa\nT: vasca  N: seme  L: lingua"
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  L: lingua"
   },
   "places": {
     "hotSource": "sorgente calda",
@@ -10,5 +10,20 @@
     "dyingSource": "sorgente calda, si sta spegnendo",
     "mineralSurface": "superficie minerale",
     "lipids": "lipidi"
+  },
+  "story": {
+    "begin": "Comincia",
+    "keepPlaying": "Continua a giocare",
+    "nextChapter": "Capitolo successivo"
+  },
+  "menu": {
+    "title": "In pausa",
+    "resume": "Riprendi",
+    "restart": "Ricomincia il capitolo",
+    "chapters": "Capitoli",
+    "back": "Indietro"
+  },
+  "chapters": {
+    "title": "Capitoli"
   }
 }

@@ -34,11 +34,11 @@ describe("i18n", () => {
     const game = createGame(gameConfig)
     game.advance(0.1)
     expect(game.entity("i18n").locale).toBe("en")
-    expect(t("chapter-1.intro.button")).toBe("Begin")
+    expect(t("story.begin")).toBe("Begin")
 
     game.press("KeyL")
     expect(game.entity("i18n").locale).toBe("it")
-    expect(t("chapter-1.intro.button")).toBe("Comincia")
+    expect(t("story.begin")).toBe("Comincia")
     expect(t("chapter-1.protocell.inside", { count: 1 })).toBe(
       "protocellula, 1 replicatore dentro",
     )

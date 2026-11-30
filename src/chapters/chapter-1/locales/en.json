@@ -1,16 +1,16 @@
 {
+  "name": "Chapter 1: There's a replicator in my soup",
   "intro": {
     "title": "CHAPTER 1: There's a replicator in my soup",
-    "text": "Four billion years ago, in the warm water around volcanic vents, some molecules began to copy themselves. You are not one of them: you are the water.\n\nDrag to stir currents. A replicator copies itself after it has been warmed by a hot source and then cooled away from it, but hot sources do not last for ever: carry your replicators to new ones before theirs dies down. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nBring them to the lipids, and one may end up inside a membrane. When a protocell grows and divides, life has taken its next step.",
-    "button": "Begin"
+    "text": "Four billion years ago, in the warm water around a volcanic vent, a few molecules began to copy themselves. You are not one of them: you are the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: there they break down sooner. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nYour line starts with 10 replicators. Grow it to 100."
   },
   "complete": {
-    "title": "The first stable protocell",
-    "text": "One of your protocells has grown and divided in two: its replicators now live, copy and die together, and groups of them are selected as a whole. Chapter 1 is complete.",
-    "button": "Keep playing"
+    "title": "100 replicators",
+    "text": "Your line has taken hold around the source. Every copy carries a few errors, so no two strands are quite alike: look at their colours. Those that copy faster or last longer leave more copies, and nobody chose them: the heat and the water did. Chapter 1 is complete."
   },
   "graph": {
     "replicators": "replicators {{count}}",
+    "goal": "replicators {{count}} / {{goal}}",
     "protocells": "protocells {{count}}",
     "rivals": "rivals {{count}}"
   },
@@ -32,17 +32,5 @@
   },
   "places": {
     "rivalColony": "{{place}}, rival colony"
-  },
-  "by-hand": {
-    "intro": {
-      "title": "Hot and cold",
-      "text": "Four billion years ago, in the warm water around a volcanic vent, a few molecules began to copy themselves. You are not one of them: you are the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: there they break down sooner. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nYour line starts with 10 replicators. Grow it to 100.",
-      "button": "Begin"
-    },
-    "complete": {
-      "title": "100 replicators",
-      "text": "Your line has taken hold around the source. Every copy carries a few errors, so no two strands are quite alike: look at their colours. Those that copy faster or last longer leave more copies, and nobody chose them: the heat and the water did.",
-      "button": "Keep playing"
-    }
   }
 }

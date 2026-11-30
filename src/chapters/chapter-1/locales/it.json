@@ -1,16 +1,16 @@
 {
+  "name": "Capitolo 1: C'è un replicatore nella mia zuppa",
   "intro": {
     "title": "CAPITOLO 1: C'è un replicatore nella mia zuppa",
-    "text": "Quattro miliardi di anni fa, nell'acqua calda attorno alle bocche vulcaniche, alcune molecole cominciarono a copiare se stesse. Tu non sei una di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia dopo essere stato scaldato da una sorgente calda e poi raffreddato lontano da essa, ma le sorgenti calde non durano per sempre: porta i tuoi replicatori a quelle nuove prima che la loro si spenga. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nPortali ai lipidi, e uno potrebbe finire dentro una membrana. Quando una protocellula cresce e si divide, la vita ha fatto il passo successivo.",
-    "button": "Comincia"
+    "text": "Quattro miliardi di anni fa, nell'acqua calda attorno a una bocca vulcanica, alcune molecole cominciarono a copiare se stesse. Tu non sei una di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della sorgente lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: lì si rompono prima. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nLa tua linea comincia con 10 replicatori. Portala a 100."
   },
   "complete": {
-    "title": "La prima protocellula stabile",
-    "text": "Una delle tue protocellule è cresciuta e si è divisa in due: i suoi replicatori ora vivono, si copiano e muoiono insieme, e i loro gruppi vengono selezionati come un tutt'uno. Il capitolo 1 è completo.",
-    "button": "Continua a giocare"
+    "title": "100 replicatori",
+    "text": "La tua linea ha messo radici attorno alla sorgente. Ogni copia porta qualche errore, così non ci sono due filamenti del tutto uguali: guarda i loro colori. Quelli che si copiano più in fretta o durano di più lasciano più copie, e nessuno li ha scelti: l'hanno fatto il caldo e l'acqua. Il capitolo 1 è completo."
   },
   "graph": {
     "replicators": "replicatori {{count}}",
+    "goal": "replicatori {{count}} / {{goal}}",
     "protocells": "protocellule {{count}}",
     "rivals": "rivali {{count}}"
   },
@@ -32,17 +32,5 @@
   },
   "places": {
     "rivalColony": "{{place}}, colonia rivale"
-  },
-  "by-hand": {
-    "intro": {
-      "title": "Caldo e freddo",
-      "text": "Quattro miliardi di anni fa, nell'acqua calda attorno a una bocca vulcanica, alcune molecole cominciarono a copiare se stesse. Tu non sei una di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della sorgente lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: lì si rompono prima. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nLa tua linea comincia con 10 replicatori. Portala a 100.",
-      "button": "Comincia"
-    },
-    "complete": {
-      "title": "100 replicatori",
-      "text": "La tua linea ha messo radici attorno alla sorgente. Ogni copia porta qualche errore, così non ci sono due filamenti del tutto uguali: guarda i loro colori. Quelli che si copiano più in fretta o durano di più lasciano più copie, e nessuno li ha scelti: l'hanno fatto il caldo e l'acqua.",
-      "button": "Continua a giocare"
-    }
   }
 }

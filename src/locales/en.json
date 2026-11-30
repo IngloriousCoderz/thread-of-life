@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "Paused",
-    "keys": "drag: stir  ← →: speed  space: pause  T: tank  N: seed  L: language"
+    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  L: language"
   },
   "places": {
     "hotSource": "hot source",
@@ -10,5 +10,20 @@
     "dyingSource": "hot source, dying down",
     "mineralSurface": "mineral surface",
     "lipids": "lipids"
+  },
+  "story": {
+    "begin": "Begin",
+    "keepPlaying": "Keep playing",
+    "nextChapter": "Next chapter"
+  },
+  "menu": {
+    "title": "Paused",
+    "resume": "Resume",
+    "restart": "Restart the chapter",
+    "chapters": "Chapters",
+    "back": "Back"
+  },
+  "chapters": {
+    "title": "Chapters"
   }
 }

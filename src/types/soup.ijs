@@ -1,19 +1,19 @@
 import { strokesAlong } from "../sim/brush.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { shownCard } from "../view/card-view.js"
+import { noteInAddress, query } from "./address.js"
 
 const { brushRadius } = WORLD_PARAMETERS
 const SMOOTHING = 0.1
 const FIRST_FINGER = 0
 
-// The tank and seed come from the address, `?tank=rival-fortress&seed=3`, so a
-// scenario can be shared as a link; T and N switch them while playing.
-const query = new URLSearchParams(globalThis.location?.search ?? "")
+// The seed comes from the address, `?seed=3`, and so may the tank, in place of the
+// chapter's (`?tank=rival-fortress`); T and N switch them while playing.
 export const START_SEED = Number.parseInt(query.get("seed") ?? "1", 10) || 1
 
-/** The tank named in the address, if the chapter has it, else "base". */
-export function startTank(tanks) {
-  return tanks[query.get("tank")] ? query.get("tank") : "base"
+/** The tank named in the address, if there is one, else the chapter's. */
+export function startTank(tanks, chapterTank) {
+  return tanks[query.get("tank")] ? query.get("tank") : chapterTank
 }
 
 /**
@@ -22,7 +22,9 @@ export function startTank(tanks) {
  * While a card is up the soup holds still; the card's veil keeps the pointer off it.
  *
  * What the soup is comes from the chapter: how to create it, step it and draw it,
- * and the tanks it can be played in.
+ * and the tanks it can be played in. Starting a chapter (`chapterStart`) gives it a
+ * fresh soup in the chapter's tank, and the chapter's `goal`, which its drawing may
+ * show.
  */
 export function soupType({ createSoup, stepSoup, tanks, render }) {
   const tankNames = Object.keys(tanks)
@@ -34,15 +36,17 @@ export function soupType({ createSoup, stepSoup, tanks, render }) {
       parameters: tanks[entity.tank],
     })
     entity.strokes = []
-    if (!globalThis.history?.replaceState) return
-    const address = new URLSearchParams(globalThis.location.search)
-    address.set("tank", entity.tank)
-    address.set("seed", entity.seed)
-    globalThis.history.replaceState(null, "", `?${address}`)
+    noteInAddress({ tank: entity.tank, seed: entity.seed })
   }
 
   return {
     create(entity) {
+      restart(entity)
+    },
+
+    chapterStart(entity, { tank, goal }) {
+      entity.tank = tank
+      entity.goal = goal
       restart(entity)
     },
 

@@ -1,15 +1,16 @@
-import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
+import { button } from "@inglorious/engine/behaviors/ui/button.js"
 import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderText } from "@inglorious/renderer-2d/text.js"
 
 import { t } from "../i18n.js"
 
 /**
- * The cards of a chapter's story: a title card before it starts and a card when it
- * is complete, centred on its position, the middle of the tank. Each card is an entity with the
- * catalogue keys of its `title` and `text`, and a `height`; its button is an entity
- * of its own (`cardButton`): the engine's `button()` and `pressable()`, pressed
- * through its mouse and touch, notify the button's `action`. The game's state machine adds and removes both,
+ * The cards of the game's story: a chapter's title card and the card when it is
+ * complete, the menu and the chapter selector, centred on their position, the middle
+ * of the tank. Each card is an entity with the catalogue keys of its `title` and
+ * `text` (menus have none), and a `height`; its buttons are entities of their own
+ * (`cardButtons`): the engine's `button()`, pressed through its mouse and touch,
+ * notifies the button's `action`. The game's state machine adds and removes them,
  * and a state's card has the state's id. The card's veil has a hitbox over the whole
  * tank (`veilOver`), so while it is up only its button (or Space) goes on: other
  * clicks land on the veil and do nothing.
@@ -24,6 +25,8 @@ const TEXT = "rgba(255, 255, 255, 0.88)"
 const BUTTON_WIDTH = 220
 const BUTTON_HEIGHT = 38
 const PADDING = 28
+const GAP = 12
+const HEADER = 40 // the title, above the text or the buttons
 const WIDTH = 520
 const LINE = 22
 const TITLE_SIZE = 22
@@ -64,7 +67,7 @@ export function renderCard(entity, ctx, api) {
   )
   ctx.restore()
 
-  ctx.translate(left + PADDING, top + PADDING + 40)
+  ctx.translate(left + PADDING, top + PADDING + HEADER)
   renderText(
     {
       value: text,
@@ -90,29 +93,39 @@ export function veilOver([width, depth]) {
 }
 
 /**
- * A card's button, as an entity at the bottom of the card. Its `label` is a catalogue
- * key, and pressing it notifies `action`.
+ * A card's buttons, as entities at the bottom of the card: side by side, or stacked
+ * when the card is a menu (`stack`). Each has a catalogue key for its `label`, and
+ * pressing it notifies its `action`, with its `payload` if it has one.
  */
-export function cardButton(card, { id, label, action }) {
-  const { button } = cardLayout(card)
+export function cardButtons(card, buttons) {
+  const { buttons: places } = cardLayout({ ...card, buttons: buttons.length })
   const [x, , z] = card.position
-  return {
-    type: "CardButton",
-    id,
-    label,
-    action,
-    layer: card.layer + 1,
-    position: [
-      x + button.x + button.width / 2,
-      0,
-      z - (button.y + button.height / 2),
-    ],
-    size: [button.width, 0, button.height],
-    collisions: {
-      hitbox: { shape: "rectangle" },
-      touch: { shape: "rectangle" },
-    },
-  }
+  return buttons.map(({ id, label, action, payload }, index) => {
+    const place = places[index]
+    return {
+      type: "CardButton",
+      id,
+      label,
+      action,
+      payload,
+      layer: card.layer + 1,
+      position: [
+        x + place.x + place.width / 2,
+        0,
+        z - (place.y + place.height / 2),
+      ],
+      size: [place.width, 0, place.height],
+      collisions: {
+        hitbox: { shape: "rectangle" },
+        touch: { shape: "rectangle" },
+      },
+    }
+  })
+}
+
+/** How tall a menu card is: its title and its stacked buttons. */
+export function menuHeight(buttons) {
+  return HEADER + PADDING + buttons * (BUTTON_HEIGHT + GAP) - GAP + PADDING
 }
 
 /**
@@ -122,8 +135,14 @@ export function cardButton(card, { id, label, action }) {
  */
 export const CardButton = [
   button(),
-  pressable(),
   {
+    // the engine's `pressable()`, with the button's payload
+    stateChange(entity, { entityId, to }, api) {
+      if (entityId === entity.id && to === "pressed") {
+        api.notify(entity.action, entity.payload)
+      }
+    },
+
     render(entity, ctx) {
       renderButton(
         {
@@ -146,20 +165,34 @@ export function shownCard(api) {
 }
 
 /**
- * Where a card's panel and button go, from its centre, in canvas coordinates (y grows
- * downwards): the panel is as tall as the card's `height`, its button at the bottom.
+ * Where a card's panel and buttons go, from its centre, in canvas coordinates (y
+ * grows downwards): the panel is as tall as the card's `height`, its `buttons` (one
+ * if not said) at the bottom, side by side, or stacked as wide as the text if the
+ * card is a menu (`stack`).
  */
-export function cardLayout({ height }) {
+export function cardLayout({ height, buttons = 1, stack = false }) {
   const top = -height / 2
+  const bottom = top + height - PADDING
+  const width = stack ? WIDTH - 2 * PADDING : BUTTON_WIDTH
+  const row = buttons * (BUTTON_WIDTH + GAP) - GAP
   return {
     left: -WIDTH / 2,
     top,
     height,
-    button: {
-      x: -BUTTON_WIDTH / 2,
-      y: top + height - PADDING - BUTTON_HEIGHT,
-      width: BUTTON_WIDTH,
-      height: BUTTON_HEIGHT,
-    },
+    buttons: Array.from({ length: buttons }, (_, index) =>
+      stack
+        ? {
+            x: -width / 2,
+            y: bottom - (buttons - index) * (BUTTON_HEIGHT + GAP) + GAP,
+            width,
+            height: BUTTON_HEIGHT,
+          }
+        : {
+            x: -row / 2 + index * (BUTTON_WIDTH + GAP),
+            y: bottom - BUTTON_HEIGHT,
+            width,
+            height: BUTTON_HEIGHT,
+          },
+    ),
   }
 }

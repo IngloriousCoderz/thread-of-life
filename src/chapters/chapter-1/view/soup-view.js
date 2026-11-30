@@ -24,14 +24,14 @@ import { agentUnder, drawLabels } from "./tooltips.js"
 
 /**
  * How chapter 1's soup looks: the world, with replicators, their births and deaths,
- * protocells, the names of things and the population graph on top. It reads the
- * soup and never changes it.
+ * protocells, the names of things and the population graph, with the chapter's
+ * goal, on top. It reads the soup and never changes it.
  */
 
 let view
 
 export function renderSoup(entity, ctx) {
-  const { soup, pointer, dragging } = entity
+  const { soup, pointer, dragging, goal } = entity
   if (!soup) return
   const started = performance.now()
 
@@ -55,7 +55,7 @@ export function renderSoup(entity, ctx) {
   drawAgents(ctx, soup, agent)
   drawSourceTimers(ctx, soup)
   drawLabels(ctx, soup, pointer)
-  drawGraph(ctx, soup, view.history)
+  drawGraph(ctx, soup, view.history, goal)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1

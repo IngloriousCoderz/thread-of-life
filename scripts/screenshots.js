@@ -22,9 +22,22 @@ const LANGUAGES = {
   "intro-it": "it",
   "complete-it": "it",
   "start-it": "it",
-  "by-hand-it": "it",
+  "chapter-2-it": "it",
+  "menu-it": "it",
 }
-const TANKS = { "by-hand": "by-hand", "by-hand-it": "by-hand" }
+// The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
+// 2, the game with its sources that come and go, lipids and protocells.
+const CHAPTER_1 = [
+  "intro",
+  "intro-it",
+  "complete",
+  "complete-it",
+  "menu",
+  "menu-it",
+  "goal",
+]
+// Scenarios that start on a title card, instead of past it.
+const ON_CARD = ["intro", "intro-it", "chapter-2", "chapter-2-it"]
 
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
@@ -64,42 +77,88 @@ const SCENARIOS = {
       throw new Error(`A cursor while playing: "${playing}"`)
   },
 
-  // The card that closes the chapter, called up directly.
+  // The card that closes chapter 1, called up directly, with its two buttons.
   async complete({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
     await page.waitForTimeout(4000)
-    await page.evaluate(() => window.engine._store.notify("levelComplete"))
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
     await page.waitForTimeout(500)
     await shoot("complete")
   },
 
-  // The same cards in Italian, whose texts are longer.
-  // The "by-hand" level's title card, then its closing card.
-  async "by-hand"({ page, shoot }) {
-    await shoot("by-hand-intro")
-    await page.keyboard.press("Space")
-    await page.waitForTimeout(300)
-    await page.evaluate(() => window.engine._store.notify("levelComplete"))
-    await page.waitForTimeout(500)
-    await shoot("by-hand-complete")
-  },
-
-  async "by-hand-it"(context) {
-    await SCENARIOS["by-hand"]({
-      ...context,
-      shoot: (label) => context.shoot(`${label}-it`),
+  // The goal in the graph, "replicators 10 / 100", after a few seconds.
+  async goal({ page, at, shoot }) {
+    await page.waitForTimeout(3000)
+    const [left, top] = at(580, 600)
+    const [right, bottom] = at(800, 500)
+    await shoot("goal", {
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
     })
   },
 
+  // The menu on Esc, then the chapter selector; then, playing on after the goal,
+  // the menu with "Next chapter".
+  async menu({ page, at, shoot }) {
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(300)
+    await shoot("menu")
+    const [x, , z] = await page.evaluate(
+      () => window.engine._store.getEntity("choose").position,
+    )
+    await page.mouse.click(...at(x, z))
+    await page.waitForTimeout(300)
+    await shoot("menu-chapters")
+    // one key a frame at most: the engine reads the keyboard once a frame
+    for (const key of ["Escape", "Escape"]) {
+      await page.keyboard.press(key)
+      await page.waitForTimeout(100)
+    }
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(300)
+    for (const key of ["Space", "Escape"]) {
+      await page.keyboard.press(key)
+      await page.waitForTimeout(300)
+    }
+    await shoot("menu-done")
+  },
+
+  // The same cards in Italian, whose texts are longer.
   async "intro-it"({ shoot }) {
     await shoot("intro-it")
   },
 
   async "complete-it"({ page, shoot }) {
-    await page.evaluate(() => window.engine._store.notify("levelComplete"))
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
     await page.waitForTimeout(500)
     await shoot("complete-it")
+  },
+
+  async "menu-it"(context) {
+    await SCENARIOS.menu({
+      ...context,
+      shoot: (label) => context.shoot(label.replace("menu", "menu-it")),
+    })
+  },
+
+  // Chapter 2's title card, then its closing card.
+  async "chapter-2"({ page, shoot }) {
+    await shoot("chapter-2-intro")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(500)
+    await shoot("chapter-2-complete")
+  },
+
+  async "chapter-2-it"(context) {
+    await SCENARIOS["chapter-2"]({
+      ...context,
+      shoot: (label) => context.shoot(`${label}-it`),
+    })
   },
 
   async start({ shoot }) {
@@ -330,8 +389,11 @@ try {
     })
 
     const seed = SEEDS[name] ? `&seed=${SEEDS[name]}` : ""
-    const tank = TANKS[name] ? `&tank=${TANKS[name]}` : ""
-    await open(page, `${url}?lang=${LANGUAGES[name] ?? "en"}${seed}${tank}`)
+    const chapter = CHAPTER_1.includes(name) ? 1 : 2
+    await open(
+      page,
+      `${url}?lang=${LANGUAGES[name] ?? "en"}&chapter=${chapter}${seed}`,
+    )
     const box = await page.locator("canvas").boundingBox()
     const scale = Math.min(box.width / TANK.width, box.height / TANK.depth)
     const at = (x, z) => [box.x + x * scale, box.y + (TANK.depth - z) * scale]
@@ -342,8 +404,8 @@ try {
     }
 
     console.log(name)
-    // every scenario but the title card's starts past it
-    if (!name.startsWith("intro") && !name.startsWith("by-hand")) {
+    // every scenario but the title cards' starts past them
+    if (!ON_CARD.includes(name)) {
       await page.keyboard.press("Space")
       await page.waitForTimeout(300)
     }

@@ -14,6 +14,10 @@ const TANK = { width: 800, depth: 600 }
 const VIEWPORT = { width: 900, height: 700 }
 const LOAD_SETTLE_MS = 3000
 // Scenarios in another language than English, which the others are forced to.
+// Close-ups taken at a higher device scale, so the picture is big enough to read.
+const SCALES = { strands: 3, protocell: 2 }
+// Scenarios that need a particular seed: on seed 12 a membrane forms by tick 8,000.
+const SEEDS = { protocell: 12 }
 const LANGUAGES = { "intro-it": "it", "complete-it": "it", "start-it": "it" }
 
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
@@ -45,6 +49,13 @@ const SCENARIOS = {
     )
     if (state !== "playing")
       throw new Error(`The button did not start: ${state}`)
+    // while playing, the brush's ring is the pointer
+    await page.waitForTimeout(100)
+    const playing = await page.evaluate(
+      () => document.querySelector("canvas").style.cursor,
+    )
+    if (playing !== "none")
+      throw new Error(`A cursor while playing: "${playing}"`)
   },
 
   // The card that closes the chapter, called up directly.
@@ -181,11 +192,76 @@ const SCENARIOS = {
     await page.keyboard.press("Space")
     const [x, z] = await page.evaluate(() => {
       const { cells } = window.engine._store.getEntity("soup").soup
-      return [cells.x[0], cells.z[0] + 9]
+      return [cells.x[0], cells.z[0]]
     })
-    await page.mouse.move(...at(x, z))
+    await page.mouse.move(...at(x, z + 9))
     await page.waitForTimeout(300)
     await shoot("protocell")
+    const cx = Math.min(Math.max(x, 60), TANK.width - 60)
+    const cz = Math.min(Math.max(z, 60), TANK.depth - 60)
+    const [left, top] = at(cx - 60, cz + 60)
+    const [right, bottom] = at(cx + 60, cz - 60)
+    await page.mouse.move(...at(x + 200, z))
+    await page.waitForTimeout(300)
+    await shoot("protocell-close", {
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
+    })
+
+    // carried into a hot source, its replicators warm and its membrane turns orange
+    await page.keyboard.press("Space")
+    await page.keyboard.press("ArrowLeft")
+    await page.keyboard.press("ArrowLeft")
+    for (let drag = 0; drag < 12; drag++) {
+      const [from, to] = await page.evaluate(() => {
+        const { cells, environment } =
+          window.engine._store.getEntity("soup").soup
+        const source = environment.sources.find(
+          ({ strength }) => strength > 0.5,
+        )
+        return [
+          [cells.x[0], cells.z[0]],
+          [source.x, source.z],
+        ]
+      })
+      if (Math.hypot(from[0] - to[0], from[1] - to[1]) < 25) break
+      await page.mouse.move(...at(...from))
+      await page.mouse.down()
+      for (let step = 1; step <= 20; step++) {
+        const share = Math.min(
+          1,
+          (step / 20) * (60 / Math.hypot(to[0] - from[0], to[1] - from[1])),
+        )
+        await page.mouse.move(
+          ...at(
+            from[0] + (to[0] - from[0]) * share,
+            from[1] + (to[1] - from[1]) * share,
+          ),
+        )
+        await page.waitForTimeout(33)
+      }
+      await page.mouse.up()
+      await page.waitForTimeout(700)
+    }
+    await page.waitForTimeout(2000)
+    await page.mouse.move(...at(20, 20))
+    await shoot("protocell-warm")
+  },
+
+  // Replicators close up around the home source, after a while at 4x.
+  async strands({ page, at, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(6000)
+    const [left, top] = at(110, 400)
+    const [right, bottom] = at(330, 200)
+    await shoot("strands", {
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
+    })
   },
 
   async fast({ page, shoot }) {
@@ -213,7 +289,10 @@ const errors = []
 
 try {
   for (const name of wanted.length ? wanted : Object.keys(SCENARIOS)) {
-    const page = await browser.newPage({ viewport: VIEWPORT })
+    const page = await browser.newPage({
+      viewport: VIEWPORT,
+      deviceScaleFactor: SCALES[name] ?? 1,
+    })
     page.on("pageerror", (error) => errors.push(`${name}: ${error}`))
     page.on("console", (message) => {
       const text = message.text()
@@ -227,13 +306,14 @@ try {
       errors.push(`${name}: ${text}`)
     })
 
-    await open(page, `${url}?lang=${LANGUAGES[name] ?? "en"}`)
+    const seed = SEEDS[name] ? `&seed=${SEEDS[name]}` : ""
+    await open(page, `${url}?lang=${LANGUAGES[name] ?? "en"}${seed}`)
     const box = await page.locator("canvas").boundingBox()
     const scale = Math.min(box.width / TANK.width, box.height / TANK.depth)
     const at = (x, z) => [box.x + x * scale, box.y + (TANK.depth - z) * scale]
-    const shoot = async (label) => {
+    const shoot = async (label, clip) => {
       const path = join(OUTPUT, `${label}.png`)
-      await page.screenshot({ path })
+      await page.screenshot({ path, clip })
       console.log(`  ${path}`)
     }
 

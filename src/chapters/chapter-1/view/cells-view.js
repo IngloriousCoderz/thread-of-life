@@ -4,14 +4,21 @@ import { cellRadius } from "../sim/protocells.js"
 /**
  * How protocells look: a pale yellow membrane, the colour of the lipids it is made
  * of, around the replicators inside. The membrane thickens as it takes up lipids, so
- * a thick one with many replicators inside is about to divide. A protocell that has
+ * a thick one with many replicators inside is about to divide. It turns orange as its
+ * replicators are warmed, like a free replicator's halo: all orange, and they all
+ * copy in cool water. Two bars over it, like a replicator's, show how near it is to
+ * dividing: lipids for a second membrane, and replicators enough to share out. A protocell that has
  * just appeared, by forming or dividing, flashes.
  */
 
-const MEMBRANE = "rgba(255, 226, 140, 0.85)"
-const INSIDE = "rgba(255, 226, 140, 0.12)"
+const MEMBRANE = [255, 226, 140] // the lipids' pale yellow
+const WARMED = [255, 159, 67] // a warmed replicator's orange
 const PADDING = 4
 const FLASH_FRAMES = 40
+const BAR_WIDTH = 18
+const BAR_HEIGHT = 2
+const BAR_BACK = "rgba(4, 10, 20, 0.8)"
+const BAR_MEMBERS = "#7ee0a0" // the green of a replicator's bar
 
 export function createCellEvents() {
   return {
@@ -39,22 +46,26 @@ export function noticeCells(events, { cells }) {
   events.primed = true
 }
 
-export function drawCells(ctx, { cells, params }, highlighted = -1) {
+export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
+  const warmed = warmedShares(agents, cells)
   ctx.save()
   for (let cell = 0; cell < cells.count; cell++) {
+    const color = blend(MEMBRANE, WARMED, warmed[cell])
     const x = cells.x[cell]
     const y = -cells.z[cell]
     const radius = cellRadius(params, cells.members[cell]) + PADDING
     const thickness = 1 + cells.membrane[cell] / params.membraneLipids
 
-    ctx.fillStyle = INSIDE
+    ctx.fillStyle = `rgba(${color}, ${0.12 + 0.1 * warmed[cell]})`
     ctx.beginPath()
     ctx.arc(x, y, radius, 0, Math.PI * 2)
     ctx.fill()
 
-    ctx.strokeStyle = MEMBRANE
+    ctx.strokeStyle = `rgba(${color}, 0.85)`
     ctx.lineWidth = thickness
     ctx.stroke()
+
+    drawDivisionBars(ctx, cells, params, cell, x, y - radius - thickness - 4)
 
     if (cell === highlighted) {
       ctx.strokeStyle = "rgba(255, 255, 255, 0.9)"
@@ -67,9 +78,50 @@ export function drawCells(ctx, { cells, params }, highlighted = -1) {
   ctx.restore()
 }
 
+/**
+ * Two bars over a protocell, for the two things it needs to divide: lipids for a
+ * second membrane (yellow, on top) and more than `cellSplit` replicators (green).
+ * When both are full it divides. `bottom` is where the lower bar ends.
+ */
+function drawDivisionBars(ctx, cells, params, cell, x, bottom) {
+  const lipids = Math.min(1, cells.membrane[cell] / (2 * params.membraneLipids))
+  const members = Math.min(1, cells.members[cell] / (params.cellSplit + 1))
+  const left = x - BAR_WIDTH / 2
+  const top = bottom - 2 * BAR_HEIGHT - 1
+  ctx.fillStyle = BAR_BACK
+  ctx.fillRect(left - 0.5, top - 0.5, BAR_WIDTH + 1, 2 * BAR_HEIGHT + 2)
+  ctx.fillStyle = `rgb(${MEMBRANE})`
+  ctx.fillRect(left, top, BAR_WIDTH * lipids, BAR_HEIGHT)
+  ctx.fillStyle = BAR_MEMBERS
+  ctx.fillRect(left, top + BAR_HEIGHT + 1, BAR_WIDTH * members, BAR_HEIGHT)
+}
+
+/** The share of each protocell's replicators that have been warmed. */
+function warmedShares(agents, cells) {
+  const shares = new Float64Array(cells.count)
+  const members = new Float64Array(cells.count)
+  for (let agent = 0; agent < agents.count; agent++) {
+    const cell = agents.host[agent]
+    if (cell < 0 || cell >= cells.count) continue
+    members[cell]++
+    shares[cell] += agents.melted[agent]
+  }
+  for (let cell = 0; cell < cells.count; cell++) {
+    if (members[cell]) shares[cell] /= members[cell]
+  }
+  return shares
+}
+
+/** A colour between `from` and `to`, as "r, g, b". */
+function blend(from, to, share) {
+  return from
+    .map((value, i) => Math.round(value + (to[i] - value) * share))
+    .join(", ")
+}
+
 export function drawCellFlashes(ctx, events) {
   ctx.save()
-  ctx.strokeStyle = MEMBRANE
+  ctx.strokeStyle = `rgb(${MEMBRANE})`
   ctx.lineWidth = 2
   events.flashes = events.flashes.filter((flash) => ++flash.age <= FLASH_FRAMES)
   for (const flash of events.flashes) {

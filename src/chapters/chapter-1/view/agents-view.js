@@ -1,30 +1,50 @@
 import { t } from "../../../i18n.js"
 import { BRICK_TYPES } from "../../../sim/environment.js"
+import { BRICK_COLORS } from "../../../view/world-view.js"
 import { copyTicks, GENOME_LENGTH } from "../sim/genome.js"
 import { PLAYER_CLAN } from "../sim/replicators.js"
 
 /**
- * How replicators look: what each one is waiting for, at a glance.
+ * How replicators look: a short strand of RNA, its genome in the bricks' colours
+ * (so a line taking over shows as one pattern spreading, and a mutation as a changed
+ * band), slowly tumbling and wriggling. What it is waiting for, at a glance:
  *
- * - How full its disc is: how many of the bricks it needs it has gathered.
- * - Its colour: pale blue until warm water has opened it up, orange after, like the
- *   water around a hot source. An orange full disc is ready: it copies itself as
- *   soon as it reaches cool water.
- * - A white arc around it: a copy under way, growing until the child appears.
- * - A violet rim instead of a dark one: a rival, not one of the player's.
+ * - A bar over it, like a unit's in a strategy game: green as it gathers the bricks
+ *   it needs, then white as its copy gets under way.
+ * - An orange halo once warm water has opened it up, like the water around a hot
+ *   source; none before. The two strands stand further apart once warmed. An orange
+ *   one with its second strand complete glows: it copies itself as soon as it
+ *   reaches cool water.
+ * - A copy under way: a second strand assembles alongside, from one end to the
+ *   other, until the child appears.
+ * - A violet halo: a rival, not one of the player's.
  *
  * Births and deaths are not in the state, so the view notices them by comparing the
  * replicators it sees with the ones it saw before: a new one flashes a ring, one
  * that is gone crumbles into dots of its bricks' colours.
  */
 
-export const COOL = "#a8dcff"
 export const WARM = "#ff9f43"
-const RADIUS = 3.5
-const OUTLINE = "rgba(4, 10, 20, 0.85)"
 export const RIVAL = "#c792ea"
-const READY_GLOW = "rgba(255, 159, 67, 0.25)"
-const COPY_ARC = "rgba(255, 255, 255, 0.9)"
+const RADIUS = 3.5 // where births and deaths are drawn from
+const STRAND = 18 // a strand's length, free in the water
+const STRAND_INSIDE = 9 // and inside a protocell, where there is less room
+const WIGGLE = 1.1 // how far it bends either side
+const WAVES = 1.3 // bends along its length
+const GAP = 2 // between the strand and the one being gathered
+const GAP_WARMED = 3.5 // once warm water has opened it up
+const STRAND_WIDTH = 2.2
+const HALO_WIDTH = 4.5
+const HALO_ALPHA = 0.35
+const BAR_WIDTH = 14
+const BAR_HEIGHT = 2
+const BAR_ABOVE = 14 // from the replicator's middle to the bar's top edge, clear of the strand
+const BAR_BACK = "rgba(4, 10, 20, 0.8)"
+const BAR_GATHERED = "#7ee0a0" // bricks gathered
+const BAR_COPIED = "#ffffff" // the copy under way
+const READY_GLOW = "rgba(255, 159, 67, 0.22)"
+const TUMBLE = 0.004 // the fastest it turns, in radians per tick
+const WRIGGLE = 0.08 // how fast its bends travel, in radians per tick
 const MAX_EFFECTS = 400
 const BIRTH_FRAMES = 36
 const DEATH_FRAMES = 50
@@ -91,59 +111,236 @@ function describeDoing(state) {
   )
 }
 
+/**
+ * Draws every replicator as a strand. Strokes are batched by colour across all of
+ * them, a handful of strokes per frame rather than dozens per replicator.
+ */
 export function drawAgents(ctx, soup, highlighted = -1) {
   const { agents } = soup
-  ctx.save()
+  const points = strandPoints(soup)
+  const states = []
   for (let index = 0; index < agents.count; index++) {
-    const x = agents.x[index]
-    const y = -agents.z[index]
-    const state = agentState(soup, index)
-    const color = state.warmed ? WARM : COOL
+    states.push(agentState(soup, index))
+  }
 
-    if (state.warmed && state.full && !state.copying) {
-      ctx.fillStyle = READY_GLOW
-      disc(ctx, x, y, RADIUS * 2.4)
+  ctx.save()
+  ctx.lineCap = "round"
+  ctx.lineJoin = "round"
+
+  ctx.fillStyle = READY_GLOW
+  states.forEach((state, index) => {
+    if (!state.warmed || !state.full || state.copying) return
+    disc(
+      ctx,
+      agents.x[index],
+      -agents.z[index],
+      strandLength(agents, index) * 0.6,
+    )
+  })
+
+  ctx.globalAlpha = HALO_ALPHA
+  ctx.lineWidth = HALO_WIDTH
+  for (const color of [WARM, RIVAL]) {
+    ctx.strokeStyle = color
+    ctx.beginPath()
+    states.forEach((state, index) => {
+      if (haloOf(state) !== color) return
+      polyline(ctx, points, index, 0, GENOME_LENGTH, 0)
+    })
+    ctx.stroke()
+  }
+
+  ctx.lineWidth = STRAND_WIDTH
+  for (let type = 0; type < BRICK_TYPES; type++) {
+    ctx.strokeStyle = BRICK_COLORS[type]
+    ctx.globalAlpha = 1
+    ctx.beginPath()
+    for (let index = 0; index < agents.count; index++) {
+      segmentsOf(ctx, agents, points, index, type, GENOME_LENGTH, 0)
     }
+    ctx.stroke()
 
-    const rival = agents.clan[index] !== PLAYER_CLAN
-    ctx.fillStyle = rival ? RIVAL : OUTLINE
-    disc(ctx, x, y, RADIUS + (rival ? 1.8 : 1.2))
+    // the copy, assembling beside it
+    ctx.lineWidth = STRAND_WIDTH / 2
+    ctx.beginPath()
+    states.forEach((state, index) => {
+      if (!state.copying) return
+      const done = Math.round(state.copying * GENOME_LENGTH)
+      segmentsOf(ctx, agents, points, index, type, done, gapOf(state))
+    })
+    ctx.stroke()
+    ctx.lineWidth = STRAND_WIDTH
+  }
 
-    ctx.fillStyle = color
-    if (state.full) {
-      disc(ctx, x, y, RADIUS)
-    } else {
-      const share = state.needed ? state.gathered / state.needed : 0
-      ctx.globalAlpha = 0.25
-      disc(ctx, x, y, RADIUS)
-      ctx.globalAlpha = 1
-      if (share > 0) wedge(ctx, x, y, RADIUS, share)
-    }
+  drawBars(ctx, agents, states)
 
-    if (state.copying) {
-      ctx.strokeStyle = COPY_ARC
-      ctx.lineWidth = 1.5
-      ctx.beginPath()
-      ctx.arc(
-        x,
-        y,
-        RADIUS + 3,
-        -Math.PI / 2,
-        -Math.PI / 2 + state.copying * Math.PI * 2,
-      )
-      ctx.stroke()
-    }
-
-    if (index === highlighted) {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)"
-      ctx.lineWidth = 1
-      ctx.beginPath()
-      ctx.arc(x, y, RADIUS + 6, 0, Math.PI * 2)
-      ctx.stroke()
-    }
+  if (highlighted >= 0 && highlighted < agents.count) {
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)"
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.arc(
+      agents.x[highlighted],
+      -agents.z[highlighted],
+      strandLength(agents, highlighted) / 2 + 5,
+      0,
+      Math.PI * 2,
+    )
+    ctx.stroke()
   }
   ctx.restore()
 }
+
+/**
+ * Where each replicator's strand runs: `GENOME_LENGTH + 1` points per replicator
+ * along a gently bent line through it, turned by an angle that drifts slowly from
+ * one it was born with, with bends that travel along it. Also the strand's normal,
+ * for drawing the second strand beside it. Kept in a buffer reused between frames.
+ */
+function strandPoints({ agents, tick }) {
+  const stride = (GENOME_LENGTH + 1) * 2 + 2
+  if (buffer.length < agents.count * stride) {
+    buffer = new Float32Array(agents.count * stride * 2)
+  }
+  for (let index = 0; index < agents.count; index++) {
+    const id = agents.id[index]
+    const angle =
+      hash(id) * Math.PI * 2 + tick * TUMBLE * (hash(id + 7919) * 2 - 1)
+    const dx = Math.cos(angle)
+    const dy = Math.sin(angle)
+    const length = strandLength(agents, index)
+    const phase = hash(id + 104729) * Math.PI * 2 + tick * WRIGGLE
+    const x = agents.x[index]
+    const y = -agents.z[index]
+    const offset = index * stride
+    for (let point = 0; point <= GENOME_LENGTH; point++) {
+      const along = (point / GENOME_LENGTH - 0.5) * length
+      const bend =
+        Math.sin((point / GENOME_LENGTH) * WAVES * Math.PI * 2 + phase) * WIGGLE
+      buffer[offset + point * 2] = x + dx * along - dy * bend
+      buffer[offset + point * 2 + 1] = y + dy * along + dx * bend
+    }
+    buffer[offset + stride - 2] = -dy
+    buffer[offset + stride - 1] = dx
+  }
+  return { buffer, stride }
+}
+
+let buffer = new Float32Array(0)
+
+/** Adds the segments of one colour of a strand to the path, up to `until`, shifted by `gap`. */
+function segmentsOf(ctx, agents, points, index, type, until, gap, from = 0) {
+  const base = index * GENOME_LENGTH
+  for (let position = from; position < until; position++) {
+    if (agents.genomes[base + position] !== type) continue
+    polyline(ctx, points, index, position, position + 1, gap)
+  }
+}
+
+/** Adds a stretch of a strand to the path, from point `from` to point `to`. */
+function polyline(ctx, points, index, from, to, gap) {
+  const { buffer: values, stride } = points
+  const offset = index * stride
+  const nx = values[offset + stride - 2] * gap
+  const ny = values[offset + stride - 1] * gap
+  ctx.moveTo(values[offset + from * 2] + nx, values[offset + from * 2 + 1] + ny)
+  for (let point = from + 1; point <= to; point++) {
+    ctx.lineTo(
+      values[offset + point * 2] + nx,
+      values[offset + point * 2 + 1] + ny,
+    )
+  }
+}
+
+/**
+ * A bar over each free replicator, like a unit's in a strategy game: how many of the
+ * bricks it needs it has gathered, then, while it copies, how far the copy has got.
+ * Replicators inside a protocell have none: there is no room, and the membrane says
+ * what matters there.
+ */
+function drawBars(ctx, agents, states) {
+  const bars = []
+  states.forEach((state, index) => {
+    if (agents.host[index] >= 0) return
+    const left = agents.x[index] - BAR_WIDTH / 2
+    const top = -agents.z[index] - BAR_ABOVE
+    const share = state.copying
+      ? state.copying
+      : state.needed
+        ? state.gathered / state.needed
+        : 0
+    bars.push({ left, top, share, copying: state.copying > 0 })
+  })
+
+  ctx.fillStyle = BAR_BACK
+  ctx.beginPath()
+  for (const { left, top } of bars) {
+    ctx.rect(left - 0.5, top - 0.5, BAR_WIDTH + 1, BAR_HEIGHT + 1)
+  }
+  ctx.fill()
+
+  for (const [color, copying] of [
+    [BAR_GATHERED, false],
+    [BAR_COPIED, true],
+  ]) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    for (const bar of bars) {
+      if (bar.copying !== copying || bar.share <= 0) continue
+      ctx.rect(bar.left, bar.top, BAR_WIDTH * bar.share, BAR_HEIGHT)
+    }
+    ctx.fill()
+  }
+}
+
+function haloOf(state) {
+  if (state.rival) return RIVAL
+  return state.warmed ? WARM : null
+}
+
+function gapOf(state) {
+  return state.warmed ? GAP_WARMED : GAP
+}
+
+function strandLength(agents, index) {
+  return agents.host[index] >= 0 ? STRAND_INSIDE : STRAND
+}
+
+/** A number from 0 to 1 that always comes out the same for the same id. */
+function hash(id) {
+  let value = Math.imul(id ^ 0x9e3779b9, 0x85ebca6b)
+  value = Math.imul(value ^ (value >>> 13), 0xc2b2ae35)
+  return ((value ^ (value >>> 16)) >>> 0) / 4294967296
+}
+
+/**
+ * A replicator's whole genome, large, as a row of coloured cells centred on `x`
+ * with its middle at `y` (canvas coordinates): the tooltip's close-up.
+ */
+export function drawSequence(ctx, { agents }, index, x, y) {
+  const width = GENOME_LENGTH * SEQUENCE_CELL
+  const left = x - width / 2
+  ctx.save()
+  ctx.fillStyle = "rgba(4, 10, 20, 0.7)"
+  ctx.fillRect(
+    left - 3,
+    y - SEQUENCE_CELL / 2 - 3,
+    width + 6,
+    SEQUENCE_CELL + 6,
+  )
+  for (let position = 0; position < GENOME_LENGTH; position++) {
+    ctx.fillStyle =
+      BRICK_COLORS[agents.genomes[index * GENOME_LENGTH + position]]
+    ctx.fillRect(
+      left + position * SEQUENCE_CELL,
+      y - SEQUENCE_CELL / 2,
+      SEQUENCE_CELL - 0.5,
+      SEQUENCE_CELL,
+    )
+  }
+  ctx.restore()
+}
+
+const SEQUENCE_CELL = 4
 
 export function createEvents() {
   return { frame: 0, primed: false, known: new Map(), effects: [] }
@@ -239,13 +436,5 @@ function sampleTypes(genomes, index) {
 function disc(ctx, x, y, radius) {
   ctx.beginPath()
   ctx.arc(x, y, radius, 0, Math.PI * 2)
-  ctx.fill()
-}
-
-function wedge(ctx, x, y, radius, share) {
-  ctx.beginPath()
-  ctx.moveTo(x, y)
-  ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + share * Math.PI * 2)
-  ctx.closePath()
   ctx.fill()
 }

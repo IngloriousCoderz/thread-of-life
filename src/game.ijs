@@ -20,7 +20,7 @@ import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { gameControls } from "./types/game-controls.ijs"
 import { Hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
-import { CardButton, renderCard } from "./view/card-view.js"
+import { CardButton, renderCard, shownCard } from "./view/card-view.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
@@ -34,8 +34,9 @@ export default {
   types: {
     ...controlTypes(),
     // the engine finds what the pointer is over and presses it; the cursor is the
-    // system's own, a hand over anything to press
-    Mouse: [{ render: renderSystemCursor }, mouse(), hover()],
+    // system's own, a hand over anything to press, and hidden while playing, when
+    // the brush's ring is the pointer
+    Mouse: [{ render: renderCursor }, mouse(), hover()],
     Touch: touch(),
     I18n,
     Game: [gameControls, ...chapter1.game],
@@ -92,4 +93,14 @@ export default {
       fps: 60,
     },
   },
+}
+
+/** The system's cursor while a card is up; none while playing, the brush is the pointer. */
+function renderCursor(entity, ctx, api) {
+  if (shownCard(api)) {
+    renderSystemCursor(entity, ctx)
+    return
+  }
+  const style = ctx.canvas?.style
+  if (style && style.cursor !== "none") style.cursor = "none"
 }

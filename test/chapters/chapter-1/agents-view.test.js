@@ -7,6 +7,7 @@ import {
   agentState,
   createEvents,
   describeAgent,
+  drawAgents,
   noticeEvents,
 } from "@/chapters/chapter-1/view/agents-view.js"
 import {
@@ -72,6 +73,38 @@ describe("replicator states", () => {
     expect(state.copying).toBeGreaterThan(0.9)
     expect(state.copying).toBeLessThanOrEqual(1)
     expect(describeAgent(state)).toMatch(/^copying itself/)
+  })
+})
+
+describe("strands", () => {
+  /** A context that counts what it is asked to do. */
+  function countingContext() {
+    const counts = { stroke: 0, lineTo: 0 }
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_, name) => (name in counts ? () => counts[name]++ : () => {}),
+        set: () => true,
+      },
+    )
+    return { counts, ctx }
+  }
+
+  test("each replicator is a strand of one segment per symbol", () => {
+    const { counts, ctx } = countingContext()
+    drawAgents(ctx, soupWith(3))
+
+    // every symbol is a segment of its own
+    expect(counts.lineTo).toBeGreaterThanOrEqual(3 * 32)
+  })
+
+  test("the strokes are batched by colour, however many replicators there are", () => {
+    const few = countingContext()
+    drawAgents(few.ctx, soupWith(2))
+    const many = countingContext()
+    drawAgents(many.ctx, soupWith(40))
+
+    expect(many.counts.stroke).toBe(few.counts.stroke)
   })
 })
 

@@ -6,7 +6,7 @@ import {
   placeLabels,
 } from "../../../view/labels.js"
 import { PLAYER_CLAN } from "../sim/replicators.js"
-import { agentState, describeAgent } from "./agents-view.js"
+import { agentState, describeAgent, drawSequence } from "./agents-view.js"
 import { cellUnder, describeCell } from "./cells-view.js"
 
 const RIVAL_COLONY = 5 // rivals around a source for it to count as theirs
@@ -42,7 +42,15 @@ export function drawLabels(ctx, soup, pointer) {
         ? t("chapter-1.replicator.inCell", { replicator })
         : replicator
     const { x, z } = soup.agents
-    drawTag(ctx, soup, text, x[agent], z[agent] + 12)
+    // its genome close up just above it, and what it is doing above that
+    drawSequence(
+      ctx,
+      soup,
+      agent,
+      x[agent],
+      -Math.min(z[agent] + 17, soup.params.depth - 30),
+    )
+    drawTag(ctx, soup, text, x[agent], z[agent] + 30)
   }
   return agent
 }

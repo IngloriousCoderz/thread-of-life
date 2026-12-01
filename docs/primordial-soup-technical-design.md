@@ -130,7 +130,8 @@ The player has one tool, the current; replicators are never touched directly.
 - **Current brush:** dragging adds velocity along the stroke (radius 40, 0.1 per unit dragged): a 240-unit drag moves replicators at its centre about 120 units. Fast drags are cut into pieces at most half the radius long, so the push does not depend on the pointer's report rate. While paused the brush does not push.
 - **Simulation input:** strokes are the only input of `stepSoup(soup, { strokes })`, delivered at the first tick after their frame. `runSoup(soup, tick, inputs)` takes a tick → input map, already the format to record and replay a game.
 - **The address:** `/chapter-2?tank=<name>&seed=<n>` (default chapter 1, the chapter's tank, seed 1); T and N switch tank and seed while playing. The chapter is the path's last segment, its `key`; the game writes it only when the path is the root or already a chapter, so where it is served from a file (`/html/123/index.html`, as on itch.io) the path is left alone and a reload still works. Hosting must serve `index.html` for unknown paths (Vite, `vite preview` and Capacitor do). The game only notes what it plays (`replaceState`), so Back does not step through chapters, tanks or seeds; `@inglorious/web`'s router was ruled out for this reason, and because the game has no pages or links.
-- **To do (step 8):** a force reserve that drains while dragging and refills over time; input recording and replay.
+- **No force reserve (1/12/2026):** the brush stays free in every chapter; swiping is tiring, which is limit enough.
+- **Recording and replay (forge's `recorded()` behaviour on the soup entity, over `createRecorder`; a dropped file reaches it through `onDroppedJSON` and `engine.notify`):** every soup played is recorded as a run, a new one after `chapterStart`, `leaveChapter`, `nextTank` and `nextSeed`: what creates it again (kind, tank, seed, founder), the strokes by tick (the map `runSoup` takes, strokes rounded to a hundredth of a unit) and where it ended, its tick and a `fingerprint`, a hash of everything in the soup (the random generator's state alone does not tell, as the draws are the same wherever the bricks are). A new chapter, tank or seed starts a new run; R saves the whole session as a JSON file. A file dropped on the page plays it back in the game's "replay" state: no cards or goals, run after run, any speed, the pointer ignored; the HUD shows the run and how many ended differently from the recording, which is what happens once a rule or parameter has changed. Esc leaves for the start screen. The recorder lives outside the store, which copies every entity it hands to a handler.
 - **To try later:** a second tool to heat or cool an area.
 
 ## How it looks
@@ -195,7 +196,7 @@ The simulation is a deterministic function from state and inputs to the next sta
 - **Texts:** through `t` from `src/i18n.js`; entities keep keys and drawing translates them, so a language switch (L, `?lang=`) is immediate. A test checks every catalogue has the English keys.
 - **From forge:** the field grid (`@inglorious/utils/data-structures/field.js`), `split` for brush strokes, buttons, text and cursor from the engine and `renderer-2d`.
 - **Performance:** in Chrome a tick costs about 0.5–1 ms and drawing under 2 ms per frame with a few hundred replicators, 60 fps even at 16×; the projection is the biggest cost. To measure again with thousands of replicators.
-- **Rewinding:** seed, recorded inputs and a copyable state make it possible; it could become a feature.
+- **Rewinding:** seed, recorded inputs (the recorder) and a copyable state make it possible; it could become a feature.
 
 ## Parameters
 

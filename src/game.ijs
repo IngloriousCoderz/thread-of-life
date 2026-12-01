@@ -69,6 +69,7 @@ export default {
       KeyT: "nextTank",
       KeyN: "nextSeed",
       KeyL: "nextLanguage",
+      KeyR: "saveRecording",
       Escape: "openMenu",
     }),
 

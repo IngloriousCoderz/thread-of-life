@@ -2,7 +2,10 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "In pausa",
-    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  L: lingua"
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  L: lingua  R: salva registrazione",
+    "replay": "Replica {{run}}/{{runs}}",
+    "replayDiverged": "{{count}} diverse dalla registrazione",
+    "replayOver": "Replica finita, Esc: schermata iniziale"
   },
   "places": {
     "hotSource": "sorgente calda",

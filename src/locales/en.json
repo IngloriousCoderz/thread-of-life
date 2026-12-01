@@ -2,7 +2,10 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "Paused",
-    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  L: language"
+    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  L: language  R: save recording",
+    "replay": "Replay {{run}}/{{runs}}",
+    "replayDiverged": "{{count}} not as recorded",
+    "replayOver": "Replay over, Esc: start screen"
   },
   "places": {
     "hotSource": "hot source",

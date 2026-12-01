@@ -1,3 +1,6 @@
+import { recorded } from "@inglorious/engine/behaviors/recorded.js"
+
+import { version } from "../../package.json"
 import { strokesAlong } from "../sim/brush.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { shownCard } from "../view/card-view.js"
@@ -33,6 +36,11 @@ export function startTank(tanks, chapterTank) {
  *
  * Outside the chapters, on the start screen, there is no soup: `kind` is null, and
  * `leaveChapter` takes the soup away.
+ *
+ * Every soup played is recorded, run by run, with the strokes at each tick (see
+ * `recorded`): R saves the session as a file, and a file dropped on the game
+ * (`replayLoad`) plays it back with the player's strokes in place of the pointer's.
+ * `replay` says where the replay is, null when there is none.
  */
 export function soupType(soups) {
   /** A new soup for the entity's kind, tank and seed, noted in the address so a reload keeps it. */
@@ -51,7 +59,34 @@ export function soupType(soups) {
     noteInAddress({ tank: entity.tank, seed: entity.seed })
   }
 
-  return {
+  const recording = recorded({
+    turn: (entity) => entity.soup?.tick ?? null,
+    state: (entity) => entity.soup,
+    about: ({ kind, tank, seed, founded, founder }) => ({
+      kind,
+      tank,
+      seed,
+      founder: founded ? founder : null,
+    }),
+    input: ({ strokes }) => (strokes.length ? { strokes } : null),
+    useInput(entity, input) {
+      entity.strokes = input?.strokes ?? []
+    },
+    replayRun(entity, { kind, tank, seed, founder }) {
+      Object.assign(entity, { kind, tank, seed, founder })
+      entity.founded = Boolean(founder)
+      restart(entity)
+    },
+    startsRun: ["chapterStart", "leaveChapter", "nextTank", "nextSeed"],
+    // soups and tanks the game still has
+    isPlayable: ({ runs }) =>
+      runs.every(({ about }) => Boolean(soups[about?.kind]?.tanks[about.tank])),
+    format: "out-of-the-goo/recording",
+    build: version,
+    name: "out-of-the-goo",
+  })
+
+  const soup = {
     create(entity) {
       restart(entity)
     },
@@ -135,6 +170,8 @@ export function soupType(soups) {
       if (entity.kind) soups[entity.kind].render(entity, ctx, api)
     },
   }
+
+  return [soup, recording]
 }
 
 function startDrag(entity, position) {
@@ -151,5 +188,16 @@ function drag(entity, position, api) {
   entity.pointer = position
   if (!entity.dragging || !from || api.getEntity("game").paused) return
 
-  entity.strokes.push(...strokesAlong(from, position, brushRadius / 2))
+  for (const stroke of strokesAlong(from, position, brushRadius / 2)) {
+    entity.strokes.push(rounded(stroke))
+  }
+}
+
+/** A stroke to a hundredth of a unit, which is plenty, and keeps a recording small. */
+function rounded({ x, z, dx, dz }) {
+  return { x: round(x), z: round(z), dx: round(dx), dz: round(dz) }
+}
+
+function round(value) {
+  return Math.round(value * 100) / 100
 }

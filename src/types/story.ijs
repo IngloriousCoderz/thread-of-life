@@ -55,6 +55,9 @@ export function canQuit() {
  * - "chapters": the chapter selector, every chapter open (for now, also a tool for
  *   testing); Esc goes back to where it was opened from, the menu or the start
  *   screen.
+ * - "replay": a recorded session playing back, entered from any state once the soup
+ *   has loaded it (`replayStart`): no cards and no goals, only the soup; Esc leaves it
+ *   for the start screen.
  *
  * Each state's card and its buttons come from `scenes`. Starting a chapter tells the
  * soup which simulation to play and its tank with `chapterStart`, and notes it in the address's path.
@@ -151,6 +154,8 @@ export function story(chapters) {
           BACK,
         ]),
     }),
+    // for every state without a handler of its own
+    { replayStart },
     fsm({
       title: {
         togglePause: playGame,
@@ -224,8 +229,21 @@ export function story(chapters) {
           start(entity, number, api)
         },
       },
+      replay: {
+        replayStart,
+        openMenu(entity, _, api) {
+          api.notify("replayStop")
+          toTitle(entity, _, api)
+        },
+      },
     }),
   ]
+}
+
+/** A recorded session plays back: the soup alone, running. */
+function replayStart(entity, _, api) {
+  entity.state = "replay"
+  api.notify("resume")
 }
 
 const PLAY = { id: "play", label: "title.play", action: "playGame" }

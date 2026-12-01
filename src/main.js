@@ -2,6 +2,7 @@ import "./pwa.js"
 
 import { Engine } from "@inglorious/engine/core/engine.js"
 import { createRenderer } from "@inglorious/renderer-2d/index.js"
+import { onDroppedJSON } from "@inglorious/utils/files.js"
 
 import game from "./game.ijs"
 import { ready } from "./i18n.js"
@@ -13,6 +14,11 @@ fitCanvas(canvas, game.entities.game.size)
 const engine = new Engine(createRenderer(canvas), game)
 await engine.init()
 engine.start()
+
+// A recording (R saves one) dropped on the page plays back.
+onDroppedJSON((session) => engine.notify("replayLoad", session), {
+  onError: (file) => console.warn(`${file.name} is not a recording`),
+})
 
 // For scripts/screenshots.js, which needs to know where things are.
 if (import.meta.env.DEV) window.engine = engine

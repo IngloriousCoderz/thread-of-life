@@ -371,6 +371,49 @@ const SCENARIOS = {
     await shoot("drag-later")
   },
 
+  // A game with two drags, saved with R and played back: it must end as recorded.
+  async replay({ page, at, shoot }) {
+    for (const z of [200, 400]) {
+      await page.mouse.move(...at(120, z))
+      await page.mouse.down()
+      for (let x = 140; x <= 500; x += 20) {
+        await page.mouse.move(...at(x, z + (x - 120) / 4))
+        await page.waitForTimeout(16)
+      }
+      await page.mouse.up()
+      await page.waitForTimeout(800)
+    }
+    // the saved file is caught as the page hands it to the browser
+    await page.evaluate(() => {
+      window.saved = new Promise((resolve) => {
+        HTMLAnchorElement.prototype.click = function () {
+          fetch(this.href).then((response) => resolve(response.json()))
+        }
+      })
+    })
+    await page.keyboard.press("KeyR")
+    await page.evaluate(async () =>
+      window.engine._store.notify("replayLoad", await window.saved),
+    )
+    await page.waitForTimeout(1500)
+    const state = await page.evaluate(
+      () => window.engine._store.getEntity("game").state,
+    )
+    if (state !== "replay") throw new Error(`No replay: ${state}`)
+    await shoot("replay")
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(100)
+    await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(3000)
+    const replay = await page.evaluate(
+      () => window.engine._store.getEntity("soup").replay,
+    )
+    if (!replay?.over || replay.diverged) {
+      throw new Error(`Not played back as recorded: ${JSON.stringify(replay)}`)
+    }
+    await shoot("replay-over")
+  },
+
   // Four drags from the left hot source towards the empty right one.
   async colonize({ page, at, shoot }) {
     for (let drag = 0; drag < 4; drag++) {

@@ -1,3 +1,4 @@
+import { augmentType } from "@inglorious/store/types.js"
 import { describe, expect, test } from "vitest"
 
 import { chapter0 } from "@/chapters/chapter-0/chapter.ijs"
@@ -34,11 +35,19 @@ describe("chapter 0's strand founds chapter 1's line", () => {
   })
 
   test("the soup keeps the finished strand for the chapter founded on it", () => {
-    const type = soupType({
-      [chapter0.soup.key]: chapter0.soup,
-      [chapter1.soup.key]: chapter1.soup,
-    })
-    const entity = { kind: "chapter-0", tank: "grip", seed: 1, founder: null }
+    const type = augmentType(
+      soupType({
+        [chapter0.soup.key]: chapter0.soup,
+        [chapter1.soup.key]: chapter1.soup,
+      }),
+    )
+    const entity = {
+      id: "soup",
+      kind: "chapter-0",
+      tank: "grip",
+      seed: 1,
+      founder: null,
+    }
     type.create(entity)
     entity.soup.founder = FOUNDER
 

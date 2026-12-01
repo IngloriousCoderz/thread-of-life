@@ -21,14 +21,12 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 2. **Step 8, game level:** force reserve (a brush that drains while dragging and refills over time), input recording and replay.
 3. **Lessons from 5d, to keep in mind:** limit the hand of God (force reserve in step 8, perhaps a blunter brush) and make fitness matter more, and be visible.
 4. Postponed to step 9 (observatory): a legend for the symbols and a HUD without technical numbers.
-5. **After step 9's playtests:** revisit the split of chapters 1–3 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them.
+5. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
 
 ## Open notes
 
 - **`devMode`:** it can now be turned on (store 12.9.5), but stays off by default: Redux DevTools might slow down serialising the fields at every event. To try once the fields exist.
 - **Title:** _Out of the Goo_ (game design document, Vision); before publishing, check itch.io, Steam, trademarks and domains. _The Selfish Gene_ was ruled out: an HTML5 game with that name appeared on itch.io in mid-November 2026, and it is also Dawkins's book title.
-
-- **Chapter titles:** decided for chapters 0, 1 and 3, candidate for 2 (game design document, Chapters of the soup phase, Titles); the game's texts change when the chapters are split.
 
 ## Forge candidates
 

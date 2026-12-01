@@ -1,4 +1,3 @@
-import { t } from "../../../i18n.js"
 import { drawPlaceLabels, placeLabels } from "../../../view/labels.js"
 import {
   BRICK_COLORS,
@@ -12,14 +11,12 @@ import { MAX_LENGTH } from "../sim/strands.js"
 
 /**
  * How chapter 0's soup looks: the world, with every brick as a dot in its colour and
- * strands as supple chains of bricks bonded together, the longest one ringed, and the goal at
- * the top right. It reads the soup and never changes it.
+ * strands as supple chains of bricks bonded together, the longest one ringed. The goal is
+ * not shown: it is on the title card and in the menu. It reads the soup and never changes it.
  */
 
 const BRICK_RADIUS = 3
-const FONT = "13px sans-serif"
-const MARGIN = 16
-const GOAL_COLOR = "rgba(255, 226, 140, 0.9)"
+const LONGEST_COLOR = "rgba(255, 226, 140, 0.9)"
 
 let view
 
@@ -35,7 +32,6 @@ export function renderSoup(entity, ctx) {
   drawWorld(ctx, soup, view, ticks)
   drawStrands(ctx, soup)
   drawPlaceLabels(ctx, soup, placeLabels(soup), pointer)
-  drawGoal(ctx, soup)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
@@ -80,7 +76,7 @@ function drawStrands(ctx, { strands, tick }) {
       ctx.stroke()
     }
     if (strand === longest && length > 1) {
-      ctx.strokeStyle = GOAL_COLOR
+      ctx.strokeStyle = LONGEST_COLOR
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.arc(x, -z, reachOf(points, length) + 6, 0, Math.PI * 2)
@@ -106,23 +102,3 @@ const WAVE = 0.12 // how far the wave turns each bond, at most, in radians
 const WAVE_SPEED = 0.04 // radians per tick: it runs as the soup turns, and stops when paused
 const WAVE_LENGTH = 0.6 // radians of wave from one bond to the next
 const points = new Float64Array(MAX_LENGTH * 2)
-
-/** "Longest strand 6 / 10" at the top right. */
-function drawGoal(ctx, { params, longest }) {
-  const text = t("chapter-0.goal", {
-    count: longest,
-    goal: params.goalLength,
-  })
-  ctx.save()
-  ctx.font = FONT
-  ctx.textAlign = "right"
-  ctx.textBaseline = "top"
-  const width = ctx.measureText(text).width + 12
-  const right = params.width - MARGIN
-  const top = -params.depth + MARGIN
-  ctx.fillStyle = "rgba(4, 10, 20, 0.6)"
-  ctx.fillRect(right - width, top, width, 22)
-  ctx.fillStyle = GOAL_COLOR
-  ctx.fillText(text, right - 6, top + 5)
-  ctx.restore()
-}

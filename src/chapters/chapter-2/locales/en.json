@@ -1,11 +1,12 @@
 {
-  "name": "Chapter 2: A room of one's own",
+  "name": "Chapter 2: Get a room!",
   "intro": {
-    "title": "CHAPTER 2: A room of one's own",
-    "text": "The water now turns by itself: around each hot source warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: carry your replicators to new ones before theirs dies down. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nBring them to the lipids, and one may end up inside a membrane. When a protocell grows and divides, life has taken its next step."
+    "title": "CHAPTER 2: Get a room!",
+    "text": "The water now turns by itself: around each hot source warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: when one dies down, a new one appears somewhere else. Carry some of your replicators to another source before their home goes cold. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nKeep your line alive until two sources have died down."
   },
   "complete": {
-    "title": "The first stable protocell",
-    "text": "One of your protocells has grown and divided in two: its replicators now live, copy and die together, and groups of them are selected as a whole. Chapter 2 is complete."
-  }
+    "title": "A new home",
+    "text": "Two sources have died down, and your line lives on. The few replicators you carried away founded each new colony: whatever they happened to carry, the whole colony carries now, and its source's bricks decide which variants thrive there. Chapter 2 is complete."
+  },
+  "goal": "Goal: keep your line alive while two sources die down."
 }

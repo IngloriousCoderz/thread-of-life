@@ -17,14 +17,25 @@ const evenSource = {
 const forEver = { sourcesAlive: 0 }
 
 export const TANKS = {
-  // The game: hot sources that are born, die down and are replaced.
+  // The game: hot sources that are born, die down and are replaced (chapter 3).
   base: {},
 
-  // The game with parasites: a copy may drop its replicase (chapter 3), and a few
+  // The game without lipids, so no protocells: migration alone (chapter 2). Sources
+  // die faster, so the second has died about 4 minutes in at 1×.
+  migration: {
+    sources: DEFAULT_PARAMETERS.sources.map((source, index) => ({
+      ...source,
+      lifespan: [3600, 7200][index],
+    })),
+    sourceLife: [6000, 9000],
+    lipidZones: [],
+  },
+
+  // The game with parasites: a copy may drop its replicase (chapter 4), and a few
   // of the first replicators already have, so parasites are there from the start.
   parasites: { replicaseLoss: 3, initialParasites: 5 },
 
-  // Chapter 3's tank with the lipids on the first source, so membranes form among
+  // Chapter 4's tank with the lipids on the first source, so membranes form among
   // the parasites without a player: for watching protocells get infected.
   "parasites-in-lipids": {
     replicaseLoss: 3,

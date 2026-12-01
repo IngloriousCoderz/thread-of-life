@@ -10,7 +10,6 @@
   },
   "graph": {
     "replicators": "replicatori {{count}}",
-    "goal": "replicatori {{count}} / {{goal}}",
     "protocells": "protocellule {{count}}",
     "rivals": "rivali {{count}}",
     "parasites": "parassiti {{count}}"
@@ -39,5 +38,6 @@
   },
   "places": {
     "rivalColony": "{{place}}, colonia rivale"
-  }
+  },
+  "goal": "Obiettivo: porta la tua linea a 100 replicatori."
 }

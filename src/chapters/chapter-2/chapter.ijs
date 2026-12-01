@@ -1,19 +1,23 @@
 import { chapter1, isLineLost } from "../chapter-1/chapter.ijs"
-import { outcome } from "../chapter-1/sim/metrics.js"
+
+const GOAL = 2
+
+/** How many hot sources have died down since the soup began. */
+export const deadSources = ({ environment }) =>
+  environment.nextSourceId - environment.sources.length
 
 /**
- * Chapter 2, "A room of one's own": the game's `base` tank, where convection rings
- * run the cycle, hot sources come and go and lipids gather; won when the player's
- * line lives in a protocell born of a division, the first stable protocell.
+ * Chapter 2, "Get a room!": the `migration` tank, the game's without lipids, where
+ * convection rings run the cycle and hot sources come and go. Won when the line has
+ * outlived `GOAL` sources: it has had to find a new home at least once.
  *
- * It plays chapter 1's soup, which already has protocells: the two chapters differ
- * only in tank and texts.
+ * It plays chapter 1's soup: only the tank and the texts differ.
  */
 export const chapter2 = {
   key: "chapter-2",
-  tank: "base",
-  heights: { intro: 385, complete: 235 },
-  isComplete: (soup) => outcome(soup) === "protocells",
+  tank: "migration",
+  heights: { intro: 400, complete: 255 },
+  isComplete: (soup) => deadSources(soup) >= GOAL,
   isLost: isLineLost,
   soup: chapter1.soup,
 }

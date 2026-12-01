@@ -45,7 +45,6 @@ describe("chapter 0's strand founds chapter 1's line", () => {
     type.chapterStart(entity, {
       soup: "chapter-1",
       tank: "by-hand",
-      goal: 100,
       founded: true,
     })
     expect(genomes(entity.soup)[0]).toEqual(FOUNDER)
@@ -56,7 +55,6 @@ describe("chapter 0's strand founds chapter 1's line", () => {
     type.chapterStart(entity, {
       soup: "chapter-1",
       tank: "base",
-      goal: null,
       founded: false,
     })
     expect(genomes(entity.soup)[0]).not.toEqual(FOUNDER)

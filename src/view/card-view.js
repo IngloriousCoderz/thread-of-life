@@ -76,7 +76,8 @@ export function renderCard(entity, ctx, api) {
   )
   ctx.restore()
 
-  ctx.translate(left + PADDING, top + PADDING + HEADER)
+  // a menu's line of text is centred, as its title and buttons are
+  ctx.translate(entity.stack ? 0 : left + PADDING, top + PADDING + HEADER)
   renderText(
     {
       value: text,
@@ -84,6 +85,7 @@ export function renderCard(entity, ctx, api) {
       lineHeight: LINE,
       color: TEXT,
       maxWidth: textWidth,
+      ...(entity.stack && { textAlign: "center" }),
     },
     ctx,
   )
@@ -132,9 +134,16 @@ export function cardButtons(card, buttons) {
   })
 }
 
-/** How tall a menu card is: its title and its stacked buttons. */
-export function menuHeight(buttons) {
-  return HEADER + PADDING + buttons * (BUTTON_HEIGHT + GAP) - GAP + PADDING
+/** How tall a menu card is: its title, `lines` of text, and its stacked buttons. */
+export function menuHeight(buttons, lines = 0) {
+  return (
+    HEADER +
+    lines * (LINE + GAP) +
+    PADDING +
+    buttons * (BUTTON_HEIGHT + GAP) -
+    GAP +
+    PADDING
+  )
 }
 
 /**

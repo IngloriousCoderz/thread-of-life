@@ -6,9 +6,8 @@ import { PARASITE, RIVAL } from "./agents-view.js"
  * A small graph of the population at the top right, shaded where the player was
  * stirring. Above it, one counter per row, each in its line's colour: replicators,
  * protocells once there are any, parasites from the start in a tank where copies can
- * make them, rivals once there are any. When the
- * chapter's goal is a number of replicators, the count reads "replicators 87 / 100"
- * and a dashed line marks the goal.
+ * make them, rivals once there are any. The chapter's goal is not shown: it is
+ * on the title card and in the menu.
  */
 
 const SAMPLE_EVERY = 30 // ticks: one sample a second at 1×
@@ -52,22 +51,14 @@ export function recordHistory(history, soup, stirring) {
   }
 }
 
-export function drawGraph(ctx, { params }, history, goal = null) {
+export function drawGraph(ctx, { params }, history) {
   const { width, height, margin } = GRAPH
   const left = params.width - width - margin
   const top = -params.depth + margin
   const { counts, rivals, parasites, stirred } = history
-  const peak =
-    Math.max(10, goal ?? 0, ...counts, ...rivals, ...parasites) * 1.15
+  const peak = Math.max(10, ...counts, ...rivals, ...parasites) * 1.15
   const count = counts.at(-1) ?? 0
-  const rows = [
-    [
-      goal
-        ? t("chapter-1.graph.goal", { count, goal })
-        : t("chapter-1.graph.replicators", { count }),
-      LINE,
-    ],
-  ]
+  const rows = [[t("chapter-1.graph.replicators", { count }), LINE]]
   if (history.cells) {
     rows.push([t("chapter-1.graph.protocells", { count: history.cells }), TEXT])
   }
@@ -111,17 +102,6 @@ export function drawGraph(ctx, { params }, history, goal = null) {
       else ctx.moveTo(x, y)
     })
     ctx.stroke()
-  }
-  if (goal) {
-    const y = plotTop + plotHeight - (goal / peak) * plotHeight
-    ctx.strokeStyle = "rgba(255, 226, 140, 0.7)"
-    ctx.lineWidth = 1
-    ctx.setLineDash([4, 3])
-    ctx.beginPath()
-    ctx.moveTo(left, y)
-    ctx.lineTo(left + width, y)
-    ctx.stroke()
-    ctx.setLineDash([])
   }
   if (rivals.some(Boolean)) plot(rivals, RIVAL)
   if (parasites.some(Boolean)) plot(parasites, PARASITE)

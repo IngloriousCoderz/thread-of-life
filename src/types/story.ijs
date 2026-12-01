@@ -57,7 +57,7 @@ export function canQuit() {
  *   screen.
  *
  * Each state's card and its buttons come from `scenes`. Starting a chapter tells the
- * soup which simulation to play, its tank and goal with `chapterStart`, and notes it in the address's path.
+ * soup which simulation to play and its tank with `chapterStart`, and notes it in the address's path.
  */
 export function story(chapters) {
   const chapterOf = (game) => chapters[game.chapter]
@@ -67,11 +67,10 @@ export function story(chapters) {
   function start(entity, number, api) {
     entity.chapter = number
     entity.state = "intro"
-    const { tank, goal, soup, founded = false } = chapterOf(entity)
+    const { tank, soup, founded = false } = chapterOf(entity)
     api.notify("chapterStart", {
       soup: soup.key,
       tank,
-      goal: goal ?? null,
       founded,
     })
     api.notify("resume")
@@ -128,13 +127,18 @@ export function story(chapters) {
           hasNext(game) ? [KEEP_PLAYING, NEXT_CHAPTER] : [KEEP_PLAYING],
         ),
       menu: (game) =>
-        menuCards("menu", "menu.title", [
-          RESUME,
-          ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
-          RESTART,
-          CHOOSE,
-          TO_TITLE,
-        ]),
+        menuCards(
+          "menu",
+          "menu.title",
+          [
+            RESUME,
+            ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
+            RESTART,
+            CHOOSE,
+            TO_TITLE,
+          ],
+          { text: `${chapterOf(game).key}.goal` },
+        ),
       gameOver: () => gameOverCards([RETRY, TO_TITLE]),
       chapters: () =>
         menuCards("chapters", "chapters.title", [
@@ -277,15 +281,20 @@ function gameOverCards(buttons) {
   return [card, ...cardButtons(card, buttons)]
 }
 
-/** A menu: a title and its buttons stacked; `fullscreen` covers the whole view. */
-function menuCards(id, title, buttons, { fullscreen = false } = {}) {
+/**
+ * A menu: a title, a line of `text` if given (the pause menu's is the chapter's
+ * goal, for whoever forgot it), and its buttons stacked; `fullscreen` covers the
+ * whole view.
+ */
+function menuCards(id, title, buttons, { text, fullscreen = false } = {}) {
   const card = {
     ...CARD,
     id,
     title,
     stack: true,
     fullscreen,
-    height: menuHeight(buttons.length),
+    text,
+    height: menuHeight(buttons.length, text ? 1 : 0),
   }
   return [card, ...cardButtons(card, buttons)]
 }

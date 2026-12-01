@@ -1,21 +1,19 @@
 import { chapter1, isLineLost } from "../chapter-1/chapter.ijs"
-import { parasites } from "../chapter-1/sim/metrics.js"
-
-const GOAL = 10
+import { outcome } from "../chapter-1/sim/metrics.js"
 
 /**
- * Chapter 3, "Freeloaders" (a working title): the `parasites` tank, the game's with
- * copies that may lose their replicase. In open water parasites spread from
- * replicator to replicator; a membrane keeps them in, so an infected protocell dies
- * alone. Won with `GOAL` protocells free of parasites at once.
+ * Chapter 3, "Am I getting fat?": the game's `base` tank, chapter 2's with lipids,
+ * the fat membranes are made of; won when the player's line lives in a protocell
+ * born of a division, the first stable protocell.
  *
- * It plays chapter 1's soup, like chapter 2: only the tank and the texts differ.
+ * It plays chapter 1's soup, which already has protocells: only the tank and the
+ * texts differ.
  */
 export const chapter3 = {
   key: "chapter-3",
-  tank: "parasites",
-  heights: { intro: 450, complete: 260 },
-  isComplete: (soup) => parasites(soup).healthy >= GOAL,
+  tank: "base",
+  heights: { intro: 405, complete: 235 },
+  isComplete: (soup) => outcome(soup) === "protocells",
   isLost: isLineLost,
   soup: chapter1.soup,
 }

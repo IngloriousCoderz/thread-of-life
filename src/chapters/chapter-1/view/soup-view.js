@@ -41,7 +41,7 @@ const PULL_BACK_TICKS = 120 // ticks to pull back to the whole tank
 let view
 
 export function renderSoup(entity, ctx) {
-  const { soup, pointer, dragging, goal, founded, founder } = entity
+  const { soup, pointer, dragging, founded, founder } = entity
   if (!soup) return
   const started = performance.now()
 
@@ -80,7 +80,7 @@ export function renderSoup(entity, ctx) {
     drawLabels(ctx, soup, pointer)
   }
 
-  drawGraph(ctx, soup, view.history, goal)
+  drawGraph(ctx, soup, view.history)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1

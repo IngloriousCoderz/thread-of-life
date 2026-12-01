@@ -1,11 +1,12 @@
 {
-  "name": "Chapter 3: Freeloaders",
+  "name": "Chapter 3: Am I getting fat?",
   "intro": {
-    "title": "CHAPTER 3: Freeloaders",
-    "text": "Copies are never perfect. Now and then a copy loses the part that does the copying, its replicase: a shorter strand that cannot copy itself, but that its neighbours copy, faster than they copy themselves. A parasite.\n\nIn open water parasites spread from replicator to replicator, and can bring your whole line down. Inside a membrane, a parasite can only use the replicators shut in with it: an infected protocell may die, but it dies alone.\n\nParasites are the shorter strands. Carry your replicators into the lipids, and grow 10 protocells free of parasites."
+    "title": "CHAPTER 3: Am I getting fat?",
+    "text": "Sources still come and go: keep your line moving. But now the soup holds something new: lipids, the fats of the soup, the hazy yellow water.\n\nBring your replicators to the lipids, and one may end up inside a membrane, a bubble of fat: a protocell. Inside, its replicators last longer, but they still need the heat to copy: carry the protocell to a source and back out again.\n\nWhen a protocell has enough lipids and replicators, it divides in two, and life has taken its next step."
   },
   "complete": {
-    "title": "Ten protocells free of parasites",
-    "text": "Parasites still arise in your line, and some protocells are lost to them. But each membrane keeps its parasites to itself: the healthy protocells divide on, and your line lives on through them. Chapter 3 is complete."
-  }
+    "title": "The first stable protocell",
+    "text": "One of your protocells has grown and divided in two: its replicators now live, copy and die together, and groups of them are selected as a whole. Chapter 3 is complete."
+  },
+  "goal": "Goal: a protocell that divides in two."
 }

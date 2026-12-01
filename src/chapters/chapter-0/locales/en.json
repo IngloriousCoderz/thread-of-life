@@ -8,5 +8,5 @@
     "title": "The first replicator",
     "text": "A strand 32 bricks long has started copying itself. Nobody designed it: bricks met in the right place, often enough, and chance did the rest. This is one of the hypotheses on how life began. Chapter 0 is complete."
   },
-  "goal": "longest strand {{count}} / {{goal}}"
+  "goal": "Goal: build a strand 32 bricks long."
 }

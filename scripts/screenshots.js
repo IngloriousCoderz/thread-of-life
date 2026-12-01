@@ -31,12 +31,13 @@ const LANGUAGES = {
   "chapter-2-it": "it",
   "menu-it": "it",
   "chapter-3-it": "it",
+  "chapter-4-it": "it",
   "title-it": "it",
   "game-over-it": "it",
   "chapter-0-it": "it",
 }
 // The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
-// 2, the game with its sources that come and go, lipids and protocells.
+// 3, the game with its sources that come and go, lipids and protocells.
 const CHAPTER_1 = [
   "intro",
   "intro-it",
@@ -44,16 +45,17 @@ const CHAPTER_1 = [
   "complete-it",
   "menu",
   "menu-it",
-  "goal",
 ]
 // Chapter 0's scenarios, with bricks.
 const CHAPTER_0 = ["chapter-0", "chapter-0-it"]
-// Chapter 3's scenarios, with parasites; the start screen's open at the root.
-const CHAPTER_3 = [
+// Chapter 2's scenarios, sources without lipids; chapter 4's, with parasites; the
+// start screen's open at the root.
+const CHAPTER_2 = ["chapter-2", "chapter-2-it"]
+const CHAPTER_4 = [
   "parasite",
-  "chapter-3",
-  "chapter-3-it",
-  "chapter-3-graph",
+  "chapter-4",
+  "chapter-4-it",
+  "chapter-4-graph",
   "infected",
 ]
 const AT_ROOT = ["title", "title-it"]
@@ -66,6 +68,8 @@ const ON_CARD = [
   "chapter-2-it",
   "chapter-3",
   "chapter-3-it",
+  "chapter-4",
+  "chapter-4-it",
   ...AT_ROOT,
 ]
 
@@ -115,19 +119,6 @@ const SCENARIOS = {
     await page.evaluate(() => window.engine._store.notify("chapterComplete"))
     await page.waitForTimeout(500)
     await shoot("complete")
-  },
-
-  // The goal in the graph, "replicators 10 / 100", after a few seconds.
-  async goal({ page, at, shoot }) {
-    await page.waitForTimeout(3000)
-    const [left, top] = at(580, 600)
-    const [right, bottom] = at(800, 500)
-    await shoot("goal", {
-      x: left,
-      y: top,
-      width: right - left,
-      height: bottom - top,
-    })
   },
 
   // The menu on Esc, then the chapter selector; then, playing on after the goal,
@@ -255,6 +246,7 @@ const SCENARIOS = {
     await shoot("title-it")
   },
 
+  // Chapter 3's title card, then its closing card.
   async "chapter-3"({ page, shoot }) {
     await shoot("chapter-3-intro")
     await page.keyboard.press("Space")
@@ -264,8 +256,17 @@ const SCENARIOS = {
     await shoot("chapter-3-complete")
   },
 
-  // Chapter 3 a while in at 16×: the graph with its counters, parasites included.
-  async "chapter-3-graph"({ page, shoot }) {
+  async "chapter-4"({ page, shoot }) {
+    await shoot("chapter-4-intro")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(500)
+    await shoot("chapter-4-complete")
+  },
+
+  // Chapter 4 a while in at 16×: the graph with its counters, parasites included.
+  async "chapter-4-graph"({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
     await page.waitForFunction(
@@ -275,7 +276,7 @@ const SCENARIOS = {
     )
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
-    await shoot("chapter-3-graph", { x: 0, y: 0, width: 900, height: 160 })
+    await shoot("chapter-4-graph", { x: 0, y: 0, width: 900, height: 160 })
   },
 
   // At 16× until a protocell holds parasites, paused and close up: its membrane
@@ -321,6 +322,13 @@ const SCENARIOS = {
 
   async "game-over-it"(context) {
     await SCENARIOS["game-over"](context)
+  },
+
+  async "chapter-4-it"(context) {
+    await SCENARIOS["chapter-4"]({
+      ...context,
+      shoot: (label, clip) => context.shoot(`${label}-it`, clip),
+    })
   },
 
   async "chapter-3-it"(context) {
@@ -615,9 +623,11 @@ try {
       ? 0
       : CHAPTER_1.includes(name)
         ? 1
-        : CHAPTER_3.includes(name)
-          ? 3
-          : 2
+        : CHAPTER_2.includes(name)
+          ? 2
+          : CHAPTER_4.includes(name)
+            ? 4
+            : 3
     const path = AT_ROOT.includes(name) ? "" : `chapter-${chapter}`
     await open(page, `${url}${path}?lang=${LANGUAGES[name] ?? "en"}${extra}`)
     const box = await page.locator("canvas").boundingBox()

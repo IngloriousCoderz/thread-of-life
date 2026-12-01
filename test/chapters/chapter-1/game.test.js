@@ -10,7 +10,8 @@ import { addCell } from "@/chapters/chapter-1/sim/protocells.js"
 import { addAgent } from "@/chapters/chapter-1/sim/replicators.js"
 import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
-import { chapter3 } from "@/chapters/chapter-3/chapter.ijs"
+import { chapter2, deadSources } from "@/chapters/chapter-2/chapter.ijs"
+import { chapter4 } from "@/chapters/chapter-4/chapter.ijs"
 import gameConfig from "@/game.ijs"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
@@ -253,7 +254,6 @@ describe("game", () => {
 
   test("chapter 1 plays by hand, and is won at 100 replicators", () => {
     game.check(game.entity("soup").tank === "by-hand", "in the by-hand tank")
-    game.check(game.entity("soup").goal === 100, "with its goal shown")
 
     const few = createSoup({ seed: 1, parameters: TANKS["by-hand"] })
     const many = createSoup({
@@ -278,14 +278,20 @@ describe("game", () => {
       game.entity("intro").title === "chapter-2.intro.title",
       "its own card",
     )
-    const { tank, goal, soup } = game.entity("soup")
-    game.check(tank === "base" && goal === null, "in its own tank")
+    const { tank, soup } = game.entity("soup")
+    game.check(tank === "migration", "in its own tank")
     game.check(soup.tick === 0, "with a fresh soup, waiting")
 
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 3, "chapter 3")
+    game.check(game.entity("soup").tank === "base", "with lipids")
+
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 4, "chapter 4")
     game.check(game.entity("soup").tank === "parasites", "with parasites")
 
     game.press("Space").advance(0.1)
@@ -298,6 +304,10 @@ describe("game", () => {
     game.press("Escape").advance(0.5)
     const tick = game.entity("soup").soup.tick
     game.check(game.entity("game").state === "menu", "the menu")
+    game.check(
+      game.entity("menu").text === "chapter-1.goal",
+      "with the chapter's goal",
+    )
     game.check(Boolean(game.entity("resume")), "with a button to resume")
     game.check(!game.entity("next-chapter"), "and no next chapter yet")
     game.advance(1)
@@ -353,7 +363,7 @@ describe("game", () => {
     pressButton(game, "choose")
     pressButton(game, "play-chapter-2")
     game.check(game.entity("game").chapter === 2, "chapter 2")
-    game.check(game.entity("soup").tank === "base", "in its tank")
+    game.check(game.entity("soup").tank === "migration", "in its tank")
     game.check(game.entity("game").state === "intro", "on its title card")
   })
 
@@ -374,7 +384,7 @@ describe("game over", () => {
     const empty = createSoup({ seed: 1, parameters: { initialAgents: 0 } })
     const alive = createSoup({ seed: 1 })
 
-    for (const chapter of [chapter1, chapter3]) {
+    for (const chapter of [chapter1, chapter2, chapter4]) {
       expect(chapter.isLost(empty)).toBe(true)
       expect(chapter.isLost(alive)).toBe(false)
     }
@@ -432,7 +442,7 @@ describe("start screen", () => {
     game.advance(0.1)
     pressButton(game, "choose")
     game.check(game.entity("game").state === "chapters", "the selector")
-    game.check(Boolean(game.entity("play-chapter-3")), "with chapter 3")
+    game.check(Boolean(game.entity("play-chapter-4")), "with chapter 4")
 
     game.press("Escape").advance(0.1)
     game.check(game.entity("game").state === "title", "Esc: back")
@@ -442,8 +452,8 @@ describe("start screen", () => {
     game.check(game.entity("game").state === "title", "Back: back")
 
     pressButton(game, "choose")
-    pressButton(game, "play-chapter-3")
-    game.check(game.entity("game").chapter === 3, "chapter 3")
+    pressButton(game, "play-chapter-4")
+    game.check(game.entity("game").chapter === 4, "chapter 4")
     game.check(game.entity("soup").tank === "parasites", "in its tank")
     game.check(game.entity("game").state === "intro", "on its title card")
   })
@@ -461,7 +471,28 @@ describe("start screen", () => {
     game.check(Boolean(game.entity("soup").soup), "Play brings a soup again")
   })
 
-  test("chapter 3 is won with 10 protocells free of parasites", () => {
+  test("chapter 2 is won once the line has outlived two sources", () => {
+    const soup = createSoup({ seed: 1, parameters: TANKS.migration })
+    expect(soup.environment.lipidZones).toEqual([])
+    expect(soup.environment.sources.map(({ lifespan }) => lifespan)).toEqual([
+      3600, 7200,
+    ])
+    expect(deadSources(soup)).toBe(0)
+    expect(chapter2.isComplete(soup)).toBe(false)
+
+    const { environment } = soup
+    const dieDown = () => {
+      const [dead] = environment.sources.splice(0, 1)
+      environment.sources.push({ ...dead, id: environment.nextSourceId++ })
+    }
+    dieDown()
+    expect(deadSources(soup)).toBe(1)
+    expect(chapter2.isComplete(soup)).toBe(false)
+    dieDown()
+    expect(chapter2.isComplete(soup)).toBe(true)
+  })
+
+  test("chapter 4 is won with 10 protocells free of parasites", () => {
     const soup = createSoup({
       seed: 1,
       parameters: { ...TANKS.parasites, initialAgents: 0 },
@@ -479,9 +510,9 @@ describe("start screen", () => {
       }
     }
     healthy(9)
-    expect(chapter3.isComplete(soup)).toBe(false)
+    expect(chapter4.isComplete(soup)).toBe(false)
     healthy(1)
-    expect(chapter3.isComplete(soup)).toBe(true)
+    expect(chapter4.isComplete(soup)).toBe(true)
   })
 })
 

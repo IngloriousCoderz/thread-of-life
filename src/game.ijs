@@ -18,6 +18,7 @@ import { chapter0 } from "./chapters/chapter-0/chapter.ijs"
 import { chapter1 } from "./chapters/chapter-1/chapter.ijs"
 import { chapter2 } from "./chapters/chapter-2/chapter.ijs"
 import { chapter3 } from "./chapters/chapter-3/chapter.ijs"
+import { chapter4 } from "./chapters/chapter-4/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { gameControls } from "./types/game-controls.ijs"
@@ -32,7 +33,7 @@ const GRAPH_WIDTH = 200 // the population graph, with its margin
 
 // The chapters, in order, from chapter 0: its own soup of bricks, then chapter 1's
 // soup in different tanks.
-const CHAPTERS = [chapter0, chapter1, chapter2, chapter3]
+const CHAPTERS = [chapter0, chapter1, chapter2, chapter3, chapter4]
 // The simulations the chapters play, by key.
 const SOUPS = Object.fromEntries(CHAPTERS.map(({ soup }) => [soup.key, soup]))
 // The chapter in the address, or -1 for the start screen, which has no soup.
@@ -92,7 +93,6 @@ export default {
       founded: FIRST.founded ?? false,
       founder: null, // chapter 0's finished strand, once built
       tank: startTank(FIRST.soup.tanks, FIRST.tank),
-      goal: FIRST.goal ?? null,
       seed: START_SEED,
       strokes: [],
       pointer: null,

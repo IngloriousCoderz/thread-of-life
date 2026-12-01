@@ -25,7 +25,7 @@ export function startTank(tanks, chapterTank) {
  * the chapters play (how to create it, step it and draw it, and the tanks it can be
  * played in), and the entity's `kind` names the one playing. Starting a chapter
  * (`chapterStart`) gives it a fresh soup of the chapter's kind in the chapter's
- * tank, and the chapter's `goal`, which its drawing may show.
+ * tank.
  *
  * A soup that reached its goal may leave a `founder` (chapter 0's finished strand):
  * the entity keeps it, and a chapter `founded` on it (chapter 1) starts its soup
@@ -56,12 +56,11 @@ export function soupType(soups) {
       restart(entity)
     },
 
-    chapterStart(entity, { soup, tank, goal, founded }) {
+    chapterStart(entity, { soup, tank, founded }) {
       if (entity.soup?.founder) entity.founder = Array.from(entity.soup.founder)
       entity.founded = founded
       entity.kind = soup
       entity.tank = tank
-      entity.goal = goal
       restart(entity)
     },
 

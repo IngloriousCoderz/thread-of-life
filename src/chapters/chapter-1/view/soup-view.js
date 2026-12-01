@@ -5,7 +5,9 @@ import {
   drawStats,
   drawWorld,
   prepareView,
+  zoomOn,
 } from "../../../view/world-view.js"
+import { agentPosition } from "../sim/soup.js"
 import {
   createEvents,
   drawAgents,
@@ -26,12 +28,20 @@ import { agentUnder, drawLabels } from "./tooltips.js"
  * How chapter 1's soup looks: the world, with replicators, their births and deaths,
  * protocells, the names of things and the population graph, with the chapter's
  * goal, on top. It reads the soup and never changes it.
+ *
+ * A soup founded on chapter 0's strand opens close on its first replicator, a copy
+ * of that strand, and pulls back to the whole tank once play begins: the strand
+ * built brick by brick is one of many in the soup.
  */
+
+const PULL_BACK_ZOOM = 6
+const PULL_BACK_HOLD = 30 // ticks close up after play begins
+const PULL_BACK_TICKS = 120 // ticks to pull back to the whole tank
 
 let view
 
 export function renderSoup(entity, ctx) {
-  const { soup, pointer, dragging, goal } = entity
+  const { soup, pointer, dragging, goal, founded, founder } = entity
   if (!soup) return
   const started = performance.now()
 
@@ -47,14 +57,29 @@ export function renderSoup(entity, ctx) {
   if (ticks > 0) noticeCells(view.cells, soup)
   recordHistory(view.history, soup, dragging)
 
+  const closeness =
+    founded && founder && soup.agents.count
+      ? 1 -
+        Math.min(1, Math.max(0, soup.tick - PULL_BACK_HOLD) / PULL_BACK_TICKS)
+      : 0
+  ctx.save()
+  if (closeness > 0) {
+    zoomOn(ctx, soup, agentPosition(soup, 0), PULL_BACK_ZOOM, closeness)
+  }
+
   drawWorld(ctx, soup, view, ticks)
   drawEffects(ctx, view.events, BRICK_COLORS)
   const agent = pointer ? agentUnder(soup, pointer) : -1
   drawCells(ctx, soup, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
   drawCellFlashes(ctx, view.cells)
   drawAgents(ctx, soup, agent)
-  drawSourceTimers(ctx, soup)
-  drawLabels(ctx, soup, pointer)
+  ctx.restore()
+  // names and timers keep their size, so they wait for the camera to pull back
+  if (closeness === 0) {
+    drawSourceTimers(ctx, soup)
+    drawLabels(ctx, soup, pointer)
+  }
+
   drawGraph(ctx, soup, view.history, goal)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 

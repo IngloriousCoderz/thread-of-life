@@ -14,6 +14,7 @@ import {
 import { ticks } from "@inglorious/engine/systems/ticks.js"
 import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
 
+import { chapter0 } from "./chapters/chapter-0/chapter.ijs"
 import { chapter1 } from "./chapters/chapter-1/chapter.ijs"
 import { chapter2 } from "./chapters/chapter-2/chapter.ijs"
 import { chapter3 } from "./chapters/chapter-3/chapter.ijs"
@@ -29,11 +30,14 @@ const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
 const GRAPH_WIDTH = 200 // the population graph, with its margin
 
-// The chapters, in order. All play chapter 1's soup, in different tanks.
-const CHAPTERS = [chapter1, chapter2, chapter3]
-// The chapter in the address, or 0 for the start screen, with chapter 1's soup behind it.
+// The chapters, in order, from chapter 0: its own soup of bricks, then chapter 1's
+// soup in different tanks.
+const CHAPTERS = [chapter0, chapter1, chapter2, chapter3]
+// The simulations the chapters play, by key.
+const SOUPS = Object.fromEntries(CHAPTERS.map(({ soup }) => [soup.key, soup]))
+// The chapter in the address, or -1 for the start screen, which has no soup.
 const CHAPTER = startChapter(CHAPTERS)
-const { tank: TANK, goal: GOAL } = CHAPTERS[Math.max(CHAPTER, 1) - 1]
+const FIRST = CHAPTERS[Math.max(CHAPTER, 0)]
 
 export default {
   updateStrategy: "copy-on-dispatch",
@@ -52,7 +56,7 @@ export default {
     Game: [gameControls, ...story(CHAPTERS)],
     Card: { render: renderCard },
     CardButton,
-    Soup: soupType(chapter1.soup),
+    Soup: soupType(SOUPS),
     Hud,
   },
 
@@ -77,15 +81,18 @@ export default {
       size: v(WIDTH, DEPTH),
       backgroundColor: "#08162a",
       timeScale: 1,
-      state: CHAPTER ? "intro" : "title",
-      chapter: Math.max(CHAPTER, 1), // the number of the chapter being played
+      state: CHAPTER >= 0 ? "intro" : "title",
+      chapter: Math.max(CHAPTER, 0), // the number of the chapter being played
     },
 
     soup: {
       type: "Soup",
       position: v(0, 0, 0),
-      tank: startTank(chapter1.soup.tanks, TANK),
-      goal: GOAL ?? null,
+      kind: CHAPTER >= 0 ? FIRST.soup.key : null, // none on the start screen
+      founded: FIRST.founded ?? false,
+      founder: null, // chapter 0's finished strand, once built
+      tank: startTank(FIRST.soup.tanks, FIRST.tank),
+      goal: FIRST.goal ?? null,
       seed: START_SEED,
       strokes: [],
       pointer: null,

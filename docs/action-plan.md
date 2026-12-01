@@ -11,15 +11,17 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 | 5c  | Short-lived sources and migration                                                                                   | Done    |
 | 5d  | Rival lines                                                                                                         | Dropped |
 | 6   | Protocells and molecular parasites; criterion 1: protocells arise on their own in a good share of batches           | Done    |
-| 7   | Game level: force reserve, input recording and replay                                                               | To do   |
-| 8   | Observatory and playtests: graphs, sessions with testers; criterion 5: people understand why the population changes | To do   |
+| 7   | Chapter 0: bricks joining into the first replicator, zoomed in                                                      | Started |
+| 8   | Game level: force reserve, input recording and replay                                                               | To do   |
+| 9   | Observatory and playtests: graphs, sessions with testers; criterion 5: people understand why the population changes | To do   |
 
 ## Next actions
 
-1. **Step 7, game level:** force reserve (a brush that drains while dragging and refills over time), input recording and replay. Agree on the design before coding.
-2. **Lessons from 5d, to keep in mind:** limit the hand of God (force reserve in step 7, perhaps a blunter brush) and make fitness matter more, and be visible.
-3. Postponed to step 8 (observatory): a legend for the symbols and a HUD without technical numbers.
-4. **After step 8's playtests:** revisit the chapter split and chapter 0 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them.
+1. **Step 7, chapter 0:** playable and fun by hand; rules settled and written in the technical design (Rules, Chapter 0): goal 32 bricks, coils, grip on the mineral, the source keeps its ring. Batches `c0-coils` and `c0-eager` (journal): no replicator without a player, purposeful players build longer strands. The finished strand founds chapter 1's line, with the camera pulling back (1/12/2026). Next: play chapter 0 into chapter 1 by hand, then close step 7.
+2. **Step 8, game level:** force reserve (a brush that drains while dragging and refills over time), input recording and replay.
+3. **Lessons from 5d, to keep in mind:** limit the hand of God (force reserve in step 8, perhaps a blunter brush) and make fitness matter more, and be visible.
+4. Postponed to step 9 (observatory): a legend for the symbols and a HUD without technical numbers.
+5. **After step 9's playtests:** revisit the split of chapters 1–3 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them.
 
 ## Open notes
 
@@ -41,4 +43,4 @@ Generic code for games and simulations, to move to forge once it is stable (afte
 | Screenshots of game moments with Chrome and Vite, failing on page errors                                                                                     | `scripts/screenshots.js`                                        | A script in create-game's templates, or next to `listing-assets` in `@inglorious/capacitor`                                 | When a second game needs it                                           |
 | A card with stacked or side-by-side buttons, and `pressable()` notifying a button's `payload`                                                                | `src/view/card-view.js`, `src/types/story.ijs`                  | `Card` in `@inglorious/renderer-2d` or the engine; `payload` in `pressable()`                                               | Now: the menu and the chapter selector are the second and third cards |
 | Keeping what the game plays in the address: a value from the query or the path's last segment, checked against choices or a count, noted with `replaceState` | `src/types/address.js`                                          | The engine, or `@inglorious/utils`                                                                                          | When a second game needs it                                           |
-| Input recording and replay                                                                                                                                   | `runSoup` (chapter 1's `sim/soup.js`) with the tick → input map | A generic recorder for deterministic games                                                                                  | In step 7                                                             |
+| Input recording and replay                                                                                                                                   | `runSoup` (chapter 1's `sim/soup.js`) with the tick → input map | A generic recorder for deterministic games                                                                                  | In step 8                                                             |

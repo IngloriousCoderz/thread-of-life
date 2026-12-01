@@ -31,6 +31,8 @@ const WIDTH = 520
 const LINE = 22
 const TITLE_SIZE = 22
 const MIN_TITLE_SIZE = 16
+const FULLSCREEN_TITLE_SIZE = 40
+const FULLSCREEN_TITLE_ABOVE = 50 // the large title stands clear above the buttons
 
 export function renderCard(entity, ctx, api) {
   const [width, depth] = api.getEntity("game").size
@@ -39,23 +41,30 @@ export function renderCard(entity, ctx, api) {
   const { left, top, height } = cardLayout(entity)
 
   ctx.save()
-  ctx.fillStyle = VEIL
+  // a fullscreen card is the whole view, with its title larger; others are a
+  // framed panel over the veiled scene
+  ctx.fillStyle = entity.fullscreen ? PANEL : VEIL
   ctx.fillRect(-width / 2, -depth / 2, width, depth)
 
-  ctx.fillStyle = PANEL
-  ctx.fillRect(left, top, WIDTH, height)
-  ctx.strokeStyle = BORDER
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(left, top, WIDTH, height)
+  if (!entity.fullscreen) {
+    ctx.fillStyle = PANEL
+    ctx.fillRect(left, top, WIDTH, height)
+    ctx.strokeStyle = BORDER
+    ctx.lineWidth = 1.5
+    ctx.strokeRect(left, top, WIDTH, height)
+  }
 
   const textWidth = WIDTH - 2 * PADDING
   ctx.save()
-  ctx.translate(0, top + PADDING)
+  ctx.translate(
+    0,
+    entity.fullscreen ? top - FULLSCREEN_TITLE_ABOVE : top + PADDING,
+  )
   // a title too long in some language shrinks to fit the card
   renderText(
     {
       value: title,
-      size: TITLE_SIZE,
+      size: entity.fullscreen ? FULLSCREEN_TITLE_SIZE : TITLE_SIZE,
       weight: "bold",
       color: TITLE,
       textAlign: "center",

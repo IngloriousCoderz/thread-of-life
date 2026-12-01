@@ -1,4 +1,4 @@
-import { isLineLost } from "../chapter-1/chapter.ijs"
+import { chapter1, isLineLost } from "../chapter-1/chapter.ijs"
 import { outcome } from "../chapter-1/sim/metrics.js"
 
 /**
@@ -15,4 +15,5 @@ export const chapter2 = {
   heights: { intro: 385, complete: 235 },
   isComplete: (soup) => outcome(soup) === "protocells",
   isLost: isLineLost,
+  soup: chapter1.soup,
 }

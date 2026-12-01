@@ -13,9 +13,10 @@ const GOAL = 100
 export const isLineLost = (soup) => countClan(soup.agents) === 0
 
 /**
- * Chapter 1, "There's a replicator in my soup": the hot-cold cycle by hand, in the
+ * Chapter 1, "It's getting hot in here": the hot-cold cycle by hand, in the
  * `by-hand` tank (one source for ever, no convection ring), from 10 replicators to
- * `goal`, which the graph shows as "replicators 87 / 100".
+ * `goal`, which the graph shows as "replicators 87 / 100". It is `founded` on
+ * chapter 0's strand: once built, its first replicators are copies of it.
  *
  * `key` is where its texts sit in the catalogues (`locales/`, under the folder's
  * name); `heights` are its cards'. `soup` is what the `Soup` type plays: this
@@ -25,8 +26,15 @@ export const chapter1 = {
   key: "chapter-1",
   tank: "by-hand",
   goal: GOAL,
+  founded: true,
   heights: { intro: 460, complete: 255 },
   isComplete: (soup) => countClan(soup.agents) >= GOAL,
   isLost: isLineLost,
-  soup: { createSoup, stepSoup, tanks: TANKS, render: renderSoup },
+  soup: {
+    key: "chapter-1",
+    createSoup,
+    stepSoup,
+    tanks: TANKS,
+    render: renderSoup,
+  },
 }

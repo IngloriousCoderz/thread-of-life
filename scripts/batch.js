@@ -2,11 +2,12 @@
 // to batches/ for the report (scripts/batch-report.js prints it at the end).
 //
 // Usage: pnpm batch [options]
+//   --chapter chapter-1   whose soup, players and tanks: chapter-0 or chapter-1
 //   --seeds 10            how many seeds (1..n), or a range like 5-12
 //   --ticks 100000        ticks per game
 //   --every 1000          ticks between samples
-//   --players none,random,guided
-//   --envs base           tanks from src/sim/tanks.js, comma separated
+//   --players none,random,guided   (default: all of the chapter's)
+//   --envs base           tanks from the chapter's sim/tanks.js, comma separated
 //   --set baseError=0.03  overrides a parameter for every game (repeatable)
 //   --workers n           parallel games (default: cores - 1)
 //   --name label          output file name (default: a timestamp)
@@ -16,18 +17,30 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { isMainThread, parentPort, Worker } from "node:worker_threads"
 
-import { runExperiment } from "../src/chapters/chapter-1/sim/experiment.js"
-import { PLAYERS } from "../src/chapters/chapter-1/sim/players.js"
-import { TANKS } from "../src/chapters/chapter-1/sim/tanks.js"
 import { printReport } from "./batch-report.js"
 
 const OUTPUT = "batches"
+const CHAPTERS = ["chapter-0", "chapter-1"]
+
+/** A chapter's experiment, players and tanks. */
+async function loadChapter(chapter) {
+  if (!CHAPTERS.includes(chapter))
+    throw new Error(`Unknown chapter "${chapter}"`)
+  const sim = `../src/chapters/${chapter}/sim`
+  const [{ runExperiment }, { PLAYERS }, { TANKS }] = await Promise.all([
+    import(`${sim}/experiment.js`),
+    import(`${sim}/players.js`),
+    import(`${sim}/tanks.js`),
+  ])
+  return { runExperiment, PLAYERS, TANKS }
+}
 
 if (isMainThread) {
   await main()
 } else {
-  parentPort.on("message", (job) => {
-    const { environment, overrides, ...rest } = job
+  parentPort.on("message", async (job) => {
+    const { chapter, environment, overrides, ...rest } = job
+    const { runExperiment, TANKS } = await loadChapter(chapter)
     const parameters = { ...TANKS[environment], ...overrides }
     const started = performance.now()
     const result = runExperiment({ ...rest, parameters })
@@ -42,10 +55,11 @@ if (isMainThread) {
 async function main() {
   const { values } = parseArgs({
     options: {
+      chapter: { type: "string", default: "chapter-1" },
       seeds: { type: "string", default: "10" },
       ticks: { type: "string", default: "100000" },
       every: { type: "string", default: "1000" },
-      players: { type: "string", default: PLAYERS.join(",") },
+      players: { type: "string" },
       envs: { type: "string", default: "base" },
       set: { type: "string", multiple: true, default: [] },
       workers: { type: "string", default: String(availableParallelism() - 1) },
@@ -53,8 +67,10 @@ async function main() {
     },
   })
 
+  const { chapter } = values
+  const { PLAYERS, TANKS } = await loadChapter(chapter)
   const seeds = parseSeeds(values.seeds)
-  const players = values.players.split(",")
+  const players = (values.players ?? PLAYERS.join(",")).split(",")
   const environments = values.envs.split(",")
   for (const environment of environments) {
     if (!TANKS[environment]) throw new Error(`Unknown tank "${environment}"`)
@@ -71,6 +87,7 @@ async function main() {
   const jobs = environments.flatMap((environment) =>
     players.flatMap((player) =>
       seeds.map((seed) => ({
+        chapter,
         environment,
         overrides,
         player,
@@ -82,12 +99,12 @@ async function main() {
   )
 
   console.log(
-    `${jobs.length} games: ${environments.join(", ")} × ${players.join(", ")} × ` +
+    `${jobs.length} games of ${chapter}: ${environments.join(", ")} × ${players.join(", ")} × ` +
       `${seeds.length} seeds, ${ticks} ticks` +
       (values.set.length ? `, ${values.set.join(" ")}` : ""),
   )
   const started = performance.now()
-  const runs = await runAll(jobs, Number(values.workers))
+  const runs = await runAll(jobs, Number(values.workers), PLAYERS)
   const minutes = (performance.now() - started) / 60000
 
   const name = values.name ?? new Date().toISOString().replace(/[:.]/g, "-")
@@ -96,6 +113,7 @@ async function main() {
   await writeFile(
     file,
     JSON.stringify({
+      chapter,
       ticks,
       every,
       seeds,
@@ -106,10 +124,10 @@ async function main() {
     }),
   )
   console.log(`\n${minutes.toFixed(1)} min, saved to ${file}\n`)
-  printReport({ runs, ticks })
+  printReport({ chapter, runs, ticks })
 }
 
-function runAll(jobs, workerCount) {
+function runAll(jobs, workerCount, playerOrder) {
   return new Promise((resolve, reject) => {
     const runs = []
     const queue = [...jobs]
@@ -140,16 +158,16 @@ function runAll(jobs, workerCount) {
       }
       worker.terminate()
       if (!busy && !queue.length && runs.length === jobs.length)
-        resolve(sortRuns(runs))
+        resolve(sortRuns(runs, playerOrder))
     }
   })
 }
 
-function sortRuns(runs) {
+function sortRuns(runs, playerOrder) {
   return runs.sort(
     (a, b) =>
       a.environment.localeCompare(b.environment) ||
-      PLAYERS.indexOf(a.player) - PLAYERS.indexOf(b.player) ||
+      playerOrder.indexOf(a.player) - playerOrder.indexOf(b.player) ||
       a.seed - b.seed,
   )
 }

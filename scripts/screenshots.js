@@ -33,6 +33,7 @@ const LANGUAGES = {
   "chapter-3-it": "it",
   "title-it": "it",
   "game-over-it": "it",
+  "chapter-0-it": "it",
 }
 // The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
 // 2, the game with its sources that come and go, lipids and protocells.
@@ -45,6 +46,8 @@ const CHAPTER_1 = [
   "menu-it",
   "goal",
 ]
+// Chapter 0's scenarios, with bricks.
+const CHAPTER_0 = ["chapter-0", "chapter-0-it"]
 // Chapter 3's scenarios, with parasites; the start screen's open at the root.
 const CHAPTER_3 = [
   "parasite",
@@ -56,6 +59,7 @@ const CHAPTER_3 = [
 const AT_ROOT = ["title", "title-it"]
 // Scenarios that start on a title card, instead of past it.
 const ON_CARD = [
+  ...CHAPTER_0,
   "intro",
   "intro-it",
   "chapter-2",
@@ -168,6 +172,68 @@ const SCENARIOS = {
       ...context,
       shoot: (label) => context.shoot(label.replace("menu", "menu-it")),
     })
+  },
+
+  // Chapter 0's title card; bricks herded onto the mineral at 4×, whole and close
+  // up; then its closing card.
+  async "chapter-0"({ page, at, shoot }) {
+    const it = page.url().includes("lang=it") ? "-it" : ""
+    await shoot(`chapter-0-intro${it}`)
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await page.keyboard.press("ArrowRight")
+    for (let drag = 0; drag < 8; drag++) {
+      const fromX = 380 + drag * 10
+      const fromZ = 120 + drag * 45
+      await page.mouse.move(...at(fromX, fromZ))
+      await page.mouse.down()
+      for (let step = 1; step <= 20; step++) {
+        const share = step / 20
+        await page.mouse.move(
+          ...at(fromX + (600 - fromX) * share, fromZ + (300 - fromZ) * share),
+        )
+        await page.waitForTimeout(33)
+      }
+      await page.mouse.up()
+      await page.waitForTimeout(600)
+    }
+    await page.waitForTimeout(6000)
+    await page.mouse.move(...at(20, 20))
+    await shoot(`chapter-0-play${it}`)
+    const [left, top] = at(480, 420)
+    const [right, bottom] = at(720, 180)
+    await shoot(`chapter-0-close${it}`, {
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
+    })
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(500)
+    await shoot(`chapter-0-complete${it}`)
+    if (it) return
+
+    // chapter 1 founded on a finished strand (the digits of pi, four by four): it
+    // opens close on its first replicator, and pulls back once play begins
+    await page.evaluate(() => {
+      const store = window.engine._store
+      store.getEntity("soup").soup.founder = [
+        ..."31415926535897932384626433832795",
+      ].map((digit) => Number(digit) % 4)
+      store.notify("nextChapter")
+    })
+    await page.waitForTimeout(500)
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(700)
+    await shoot("pull-back-close")
+    await page.waitForTimeout(2000)
+    await shoot("pull-back-mid")
+    await page.waitForTimeout(3000)
+    await shoot("pull-back-done")
+  },
+
+  async "chapter-0-it"(context) {
+    await SCENARIOS["chapter-0"](context)
   },
 
   // Chapter 2's title card, then its closing card.
@@ -545,11 +611,13 @@ try {
     const extra =
       (SEEDS[name] ? `&seed=${SEEDS[name]}` : "") +
       (TANKS[name] ? `&tank=${TANKS[name]}` : "")
-    const chapter = CHAPTER_1.includes(name)
-      ? 1
-      : CHAPTER_3.includes(name)
-        ? 3
-        : 2
+    const chapter = CHAPTER_0.includes(name)
+      ? 0
+      : CHAPTER_1.includes(name)
+        ? 1
+        : CHAPTER_3.includes(name)
+          ? 3
+          : 2
     const path = AT_ROOT.includes(name) ? "" : `chapter-${chapter}`
     await open(page, `${url}${path}?lang=${LANGUAGES[name] ?? "en"}${extra}`)
     const box = await page.locator("canvas").boundingBox()

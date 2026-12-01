@@ -14,7 +14,8 @@ import {
 
 /**
  * Chapter 1's soup: the world, with replicators and the protocells they may end up
- * in. The whole state is plain numbers and typed arrays.
+ * in. The whole state is plain numbers and typed arrays. A `founder`, the strand
+ * built in chapter 0, gives the first replicators its genome.
  *
  * The random generator's state lives here too, so the same seed and the same inputs
  * always lead to the same soup: that is what tests, batch runs and rewinding rely on.
@@ -23,13 +24,13 @@ import {
  * vectors, about 13 times faster with 5,000 agents. Outside the hot loops, read them
  * as vectors with `agentPosition`.
  */
-export function createSoup({ seed = 0, parameters = {} } = {}) {
+export function createSoup({ seed = 0, parameters = {}, founder = null } = {}) {
   const params = { ...DEFAULT_PARAMETERS, ...parameters }
   const rng = createRng(seed)
   const soup = createWorld({ seed, params }, rng)
   soup.agents = createAgents(params.agentCapacity)
   soup.cells = createCells(params.cellCapacity)
-  seedAgents(soup, rng)
+  seedAgents(soup, rng, founder)
   settleRivals(soup, rng)
   soup.rng = rng.getState()
   return soup

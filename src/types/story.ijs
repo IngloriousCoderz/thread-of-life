@@ -18,10 +18,10 @@ const CARD = {
 
 /**
  * The number of the chapter named in the address (`/chapter-2`), so a link lands on
- * it; 0 if there is none, for the start screen.
+ * it; -1 if there is none, for the start screen.
  */
 export function startChapter(chapters) {
-  return chapters.findIndex(({ key }) => key === pageInAddress()) + 1
+  return chapters.findIndex(({ key }) => key === pageInAddress())
 }
 
 /**
@@ -36,10 +36,11 @@ export function canQuit() {
  * The game's story, as behaviours of the `Game` entity: a state machine over the
  * `chapters`, each a tank with cards and a goal of its own (see
  * `chapters/<chapter>/chapter.ijs`). The entity's `chapter` is the number of the one
- * being played.
+ * being played, its place in `chapters`: they start from chapter 0.
  *
- * - "title": the start screen, at the address's root: play from the first chapter,
- *   choose one, or quit where the game can close itself (`canQuit`).
+ * - "title": the start screen, at the address's root, a card over the whole view with
+ *   no soup behind it (the soup entity's `leaveChapter`): play from the first
+ *   chapter, choose one, or quit where the game can close itself (`canQuit`).
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
  * - "complete": its closing card over the paused soup; Space or "Keep playing" plays
@@ -56,18 +57,23 @@ export function canQuit() {
  *   screen.
  *
  * Each state's card and its buttons come from `scenes`. Starting a chapter tells the
- * soup its tank and goal with `chapterStart`, and notes it in the address's path.
+ * soup which simulation to play, its tank and goal with `chapterStart`, and notes it in the address's path.
  */
 export function story(chapters) {
-  const chapterOf = (game) => chapters[game.chapter - 1]
-  const hasNext = (game) => game.chapter < chapters.length
+  const chapterOf = (game) => chapters[game.chapter]
+  const hasNext = (game) => game.chapter < chapters.length - 1
   const isDone = (game) => ["complete", "sandbox"].includes(game.returnTo)
 
   function start(entity, number, api) {
     entity.chapter = number
     entity.state = "intro"
-    const { tank, goal } = chapterOf(entity)
-    api.notify("chapterStart", { tank, goal: goal ?? null })
+    const { tank, goal, soup, founded = false } = chapterOf(entity)
+    api.notify("chapterStart", {
+      soup: soup.key,
+      tank,
+      goal: goal ?? null,
+      founded,
+    })
     api.notify("resume")
     notePageInAddress(
       chapterOf(entity).key,
@@ -75,9 +81,10 @@ export function story(chapters) {
     )
   }
 
-  /** Back to the start screen, and the address back to the root. */
-  function toTitle(entity) {
+  /** Back to the start screen, with no soup behind it, and the address back to the root. */
+  function toTitle(entity, _, api) {
     entity.state = "title"
+    api.notify("leaveChapter")
     notePageInAddress(
       "",
       chapters.map(({ key }) => key),
@@ -86,7 +93,7 @@ export function story(chapters) {
 
   /** Space or Play on the start screen: the first chapter, on its title card. */
   function playGame(entity, _, api) {
-    start(entity, 1, api)
+    start(entity, 0, api)
   }
 
   /** Retry after a game over: the chapter from the start, playing at once. */
@@ -107,11 +114,12 @@ export function story(chapters) {
   return [
     scenes({
       title: () =>
-        menuCards("title", "title.name", [
-          PLAY,
-          CHOOSE,
-          ...(canQuit() ? [QUIT] : []),
-        ]),
+        menuCards(
+          "title",
+          "title.name",
+          [PLAY, CHOOSE, ...(canQuit() ? [QUIT] : [])],
+          { fullscreen: true },
+        ),
       intro: (game) => storyCards(chapterOf(game), "intro", [BEGIN]),
       complete: (game) =>
         storyCards(
@@ -134,7 +142,7 @@ export function story(chapters) {
             id: `play-${key}`,
             label: `${key}.name`,
             action: "playChapter",
-            payload: index + 1,
+            payload: index,
           })),
           BACK,
         ]),
@@ -269,13 +277,14 @@ function gameOverCards(buttons) {
   return [card, ...cardButtons(card, buttons)]
 }
 
-/** A menu: a title and its buttons stacked. */
-function menuCards(id, title, buttons) {
+/** A menu: a title and its buttons stacked; `fullscreen` covers the whole view. */
+function menuCards(id, title, buttons, { fullscreen = false } = {}) {
   const card = {
     ...CARD,
     id,
     title,
     stack: true,
+    fullscreen,
     height: menuHeight(buttons.length),
   }
   return [card, ...cardButtons(card, buttons)]

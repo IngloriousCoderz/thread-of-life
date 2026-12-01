@@ -117,11 +117,14 @@ export function addAgent(
 }
 
 /**
- * The first replicators: random genomes, already formed, around the first hot source.
- * The first `initialParasites` of them start without their replicase, as if parasites
- * had already appeared in the line.
+ * The first replicators: random genomes, already formed, around the first hot source;
+ * or, given a `founder` genome (the strand built in chapter 0), copies of it, so the
+ * whole line descends from that one strand. The draws are the same either way, so
+ * the rest of the soup is too. The first `initialParasites` of them start without
+ * their replicase, as if parasites had already appeared in the line.
  */
-export function seedAgents({ agents, params }, rng) {
+export function seedAgents({ agents, params }, rng, founder = null) {
+  const founded = founder?.length === GENOME_LENGTH
   const [source] = params.sources
   const centreX = source ? source.x : params.width / 2
   const centreZ = source ? source.z : params.depth / 2
@@ -135,7 +138,8 @@ export function seedAgents({ agents, params }, rng) {
       reflect(centreZ + Math.sin(angle) * distance, params.depth),
       (genomes, offset) => {
         for (let position = 0; position < GENOME_LENGTH; position++) {
-          genomes[offset + position] = Math.floor(rng.random() * SYMBOLS)
+          const symbol = Math.floor(rng.random() * SYMBOLS)
+          genomes[offset + position] = founded ? founder[position] : symbol
         }
         if (agent < params.initialParasites) {
           dropReplicase(genomes, offset, () => {})

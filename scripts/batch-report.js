@@ -1,5 +1,6 @@
 // Prints what a batch says about the success criteria: emergence of protocells (1),
 // selection (2), drift (3) and agency (4), plus the error threshold and parasites.
+// For a chapter 0 batch: how often and how soon each player reaches the goal strand.
 //
 // Usage: pnpm batch:report batches/<name>.json
 import { readFile } from "node:fs/promises"
@@ -15,8 +16,9 @@ if (argv[1] === fileURLToPath(import.meta.url)) {
   printReport(JSON.parse(await readFile(file, "utf8")))
 }
 
-/** @param {{ runs: Object[], ticks?: number }} batch */
-export function printReport({ runs, ticks }) {
+/** @param {{ chapter?: string, runs: Object[], ticks?: number }} batch */
+export function printReport({ chapter, runs, ticks }) {
+  if (chapter === "chapter-0") return firstStrand(runs, ticks)
   const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
   const length = ticks ?? Math.max(...runs.map((run) => run.ticks))
 
@@ -635,6 +637,53 @@ function emptierSource(run) {
 
 function last(run) {
   return run.samples.at(-1)
+}
+
+const TICKS_PER_SECOND = 30
+
+/**
+ * Chapter 0: does herding make the first replicator, and does it happen without a
+ * player? For each tank and player, how many runs reach the goal, when (median, in
+ * seconds at 1×, over those that do), the longest strand at the end, and how many
+ * bricks sit on the mineral and in the pore at the end.
+ */
+function firstStrand(runs, ticks) {
+  const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
+  section(
+    `First strand (within ${ticks} ticks, ${ticks / TICKS_PER_SECOND} s at 1×)`,
+  )
+  table(
+    [
+      "tank",
+      "player",
+      "reached",
+      "median s",
+      "range s",
+      "longest",
+      "on mineral",
+      "in pore",
+      "dragged",
+    ],
+    [...groups].map(([, group]) => {
+      const times = group
+        .filter((run) => run.copyingAt !== null)
+        .map((run) => run.copyingAt / TICKS_PER_SECOND)
+      const ends = group.map(last)
+      return [
+        group[0].environment,
+        group[0].player,
+        `${times.length}/${group.length}`,
+        times.length ? fixed(median(times), 0) : "-",
+        times.length
+          ? `${fixed(Math.min(...times), 0)}-${fixed(Math.max(...times), 0)}`
+          : "-",
+        spread(group.map((run) => run.longest)),
+        spread(ends.map((sample) => sample.onMineral)),
+        spread(ends.map((sample) => sample.inPore)),
+        fixed(mean(group.map((run) => run.dragged)), 0),
+      ]
+    }),
+  )
 }
 
 function trend(values) {

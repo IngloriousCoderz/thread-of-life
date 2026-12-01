@@ -1,4 +1,4 @@
-import { isLineLost } from "../chapter-1/chapter.ijs"
+import { chapter1, isLineLost } from "../chapter-1/chapter.ijs"
 import { parasites } from "../chapter-1/sim/metrics.js"
 
 const GOAL = 10
@@ -17,4 +17,5 @@ export const chapter3 = {
   heights: { intro: 450, complete: 260 },
   isComplete: (soup) => parasites(soup).healthy >= GOAL,
   isLost: isLineLost,
+  soup: chapter1.soup,
 }

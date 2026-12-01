@@ -12,7 +12,10 @@ export const Hud = {
   update(entity, dt, api) {
     const { paused, timeScale } = api.getEntity("game")
     const { soup, tank, seed, msPerTick, ticksPerFrame } = api.getEntity("soup")
-    if (!soup) return
+    if (!soup) {
+      entity.value = ""
+      return
+    }
 
     if (dt) entity.fps += (1 / dt - entity.fps) * SMOOTHING
 

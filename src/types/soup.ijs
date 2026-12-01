@@ -21,21 +21,33 @@ export function startTank(tanks, chapterTank) {
  * world's clock, with the brush strokes drawn since the last one, and draws it.
  * While a card is up the soup holds still; the card's veil keeps the pointer off it.
  *
- * What the soup is comes from the chapter: how to create it, step it and draw it,
- * and the tanks it can be played in. Starting a chapter (`chapterStart`) gives it a
- * fresh soup in the chapter's tank, and the chapter's `goal`, which its drawing may
- * show.
+ * What the soup is comes from the chapter: `soups` holds, by key, each simulation
+ * the chapters play (how to create it, step it and draw it, and the tanks it can be
+ * played in), and the entity's `kind` names the one playing. Starting a chapter
+ * (`chapterStart`) gives it a fresh soup of the chapter's kind in the chapter's
+ * tank, and the chapter's `goal`, which its drawing may show.
+ *
+ * A soup that reached its goal may leave a `founder` (chapter 0's finished strand):
+ * the entity keeps it, and a chapter `founded` on it (chapter 1) starts its soup
+ * from it, every time it starts, until a new one is built.
+ *
+ * Outside the chapters, on the start screen, there is no soup: `kind` is null, and
+ * `leaveChapter` takes the soup away.
  */
-export function soupType({ createSoup, stepSoup, tanks, render }) {
-  const tankNames = Object.keys(tanks)
-
-  /** A new soup for the entity's tank and seed, noted in the address so a reload keeps it. */
+export function soupType(soups) {
+  /** A new soup for the entity's kind, tank and seed, noted in the address so a reload keeps it. */
   function restart(entity) {
+    entity.strokes = []
+    if (!entity.kind) {
+      entity.soup = null
+      return
+    }
+    const { createSoup, tanks } = soups[entity.kind]
     entity.soup = createSoup({
       seed: entity.seed,
       parameters: tanks[entity.tank],
+      founder: entity.founded ? entity.founder : null,
     })
-    entity.strokes = []
     noteInAddress({ tank: entity.tank, seed: entity.seed })
   }
 
@@ -44,19 +56,30 @@ export function soupType({ createSoup, stepSoup, tanks, render }) {
       restart(entity)
     },
 
-    chapterStart(entity, { tank, goal }) {
+    chapterStart(entity, { soup, tank, goal, founded }) {
+      if (entity.soup?.founder) entity.founder = Array.from(entity.soup.founder)
+      entity.founded = founded
+      entity.kind = soup
       entity.tank = tank
       entity.goal = goal
       restart(entity)
     },
 
+    leaveChapter(entity) {
+      entity.kind = null
+      restart(entity)
+    },
+
     nextTank(entity) {
+      if (!entity.kind) return
+      const tankNames = Object.keys(soups[entity.kind].tanks)
       const next = (tankNames.indexOf(entity.tank) + 1) % tankNames.length
       entity.tank = tankNames[next]
       restart(entity)
     },
 
     nextSeed(entity) {
+      if (!entity.kind) return
       entity.seed += 1
       restart(entity)
     },
@@ -64,12 +87,12 @@ export function soupType({ createSoup, stepSoup, tanks, render }) {
     tick(entity, _, api) {
       // the title card holds the soup still: the engine's pause is not ready yet
       // when the game is created
-      if (shownCard(api)) {
+      if (!entity.soup || shownCard(api)) {
         entity.strokes = []
         return
       }
       const started = performance.now()
-      stepSoup(entity.soup, { strokes: entity.strokes })
+      soups[entity.kind].stepSoup(entity.soup, { strokes: entity.strokes })
       entity.strokes = []
       const ms = performance.now() - started
       entity.msPerTick += (ms - entity.msPerTick) * SMOOTHING
@@ -109,7 +132,9 @@ export function soupType({ createSoup, stepSoup, tanks, render }) {
       entity.pointer = null
     },
 
-    render,
+    render(entity, ctx, api) {
+      if (entity.kind) soups[entity.kind].render(entity, ctx, api)
+    },
   }
 }
 

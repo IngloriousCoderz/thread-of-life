@@ -5,6 +5,7 @@ import {
 import { fsm } from "@inglorious/store/fsm"
 import { scenes } from "@inglorious/store/scenes"
 
+import { LOCALES } from "../i18n.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { cardButtons, menuHeight, veilOver } from "../view/card-view.js"
 import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
@@ -44,7 +45,8 @@ export function canQuit() {
  *
  * - "title": the start screen, at the address's root, a card over the whole view with
  *   no soup behind it (the soup entity's `leaveChapter`): play from the first
- *   chapter, choose one, or quit where the game can close itself (`canQuit`).
+ *   chapter, choose one, choose the language, or quit where the game can close
+ *   itself (`canQuit`).
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
  * - "spotlight": the goal is reached and the soup stops there: the camera closes in on
@@ -59,11 +61,14 @@ export function canQuit() {
  *   on: a card over the paused soup, to try the chapter again from the start, or
  *   go back to the start screen.
  * - "menu": Esc from any of those pauses under a menu: resume, next chapter (once
- *   this one is complete), restart the chapter, choose another, the controls, save
- *   the recording, back to the start screen. Esc again resumes.
+ *   this one is complete), restart the chapter, choose another, the language, the
+ *   controls, save the recording, back to the start screen. Esc again resumes.
  * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
  * - "chapters": the chapter selector, every chapter open (for now, also a tool for
  *   testing); Esc goes back to where it was opened from, the menu or the start
+ *   screen.
+ * - "languages": the language selector, each language named in itself; choosing
+ *   one, Esc or Back go back to where it was opened from, the menu or the start
  *   screen.
  * - "replay": a recorded session playing back, entered from any state once the soup
  *   has loaded it (`replayStart`): no cards and no goals, only the soup; Esc leaves it
@@ -120,12 +125,18 @@ export function story(chapters) {
   }
 
   function chooseChapter(entity) {
-    entity.chaptersFrom = entity.state
+    entity.openedFrom = entity.state
     entity.state = "chapters"
   }
 
+  function chooseLanguage(entity) {
+    entity.openedFrom = entity.state
+    entity.state = "languages"
+  }
+
+  /** Back from a selector to where it was opened from, the menu or the start screen. */
   function back(entity) {
-    entity.state = entity.chaptersFrom ?? "menu"
+    entity.state = entity.openedFrom ?? "menu"
   }
 
   return [
@@ -134,7 +145,7 @@ export function story(chapters) {
         menuCards(
           "title",
           "title.name",
-          [PLAY, CHOOSE, ...(canQuit() ? [QUIT] : [])],
+          [PLAY, CHOOSE, LANGUAGE, ...(canQuit() ? [QUIT] : [])],
           { fullscreen: true },
         ),
       intro: (game) => storyCards(chapterOf(game), "intro", [BEGIN]),
@@ -153,6 +164,7 @@ export function story(chapters) {
             ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
             RESTART,
             CHOOSE,
+            LANGUAGE,
             CONTROLS,
             SAVE,
             TO_TITLE,
@@ -174,6 +186,16 @@ export function story(chapters) {
           })),
           BACK,
         ]),
+      languages: () =>
+        menuCards("languages", "languages.title", [
+          ...LOCALES.map((locale) => ({
+            id: `language-${locale}`,
+            label: `languages.${locale}`,
+            action: "setLanguage",
+            payload: locale,
+          })),
+          BACK,
+        ]),
     }),
     // for every state without a handler of its own
     { replayStart },
@@ -182,6 +204,7 @@ export function story(chapters) {
         togglePause: playGame,
         playGame,
         chooseChapter,
+        chooseLanguage,
         quitGame() {
           globalThis.close?.()
         },
@@ -257,6 +280,7 @@ export function story(chapters) {
           start(entity, entity.chapter, api)
         },
         chooseChapter,
+        chooseLanguage,
         showControls(entity) {
           entity.state = "controls"
         },
@@ -271,6 +295,14 @@ export function story(chapters) {
         back,
         playChapter(entity, number, api) {
           start(entity, number, api)
+        },
+      },
+      languages: {
+        openMenu: back,
+        back,
+        setLanguage(entity, locale, api) {
+          api.notify("#i18n:localeChange", locale)
+          back(entity)
         },
       },
       replay: {
@@ -336,6 +368,11 @@ const SAVE = {
   id: "save-recording",
   label: "menu.saveRecording",
   action: "saveRecording",
+}
+const LANGUAGE = {
+  id: "language",
+  label: "menu.language",
+  action: "chooseLanguage",
 }
 const BACK = { id: "back", label: "menu.back", action: "back" }
 const CONTROLS = {

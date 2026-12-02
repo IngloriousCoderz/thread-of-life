@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "In pausa",
-    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  L: lingua  R: salva registrazione  O: caratteri",
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  R: salva registrazione  O: caratteri",
     "replay": "Replica {{run}}/{{runs}}",
     "replayDiverged": "{{count}} diverse dalla registrazione",
     "replayOver": "Replica finita, Esc: schermata iniziale"
@@ -27,7 +27,13 @@
     "saveRecording": "Salva la registrazione",
     "back": "Indietro",
     "toTitle": "Schermata iniziale",
-    "controls": "Comandi"
+    "controls": "Comandi",
+    "language": "Lingua"
+  },
+  "languages": {
+    "title": "Lingua",
+    "en": "English",
+    "it": "Italiano"
   },
   "chapters": {
     "title": "Capitoli"
@@ -44,6 +50,6 @@
   },
   "controls": {
     "title": "Comandi",
-    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nR: salva una registrazione della partita\nL: lingua"
+    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nR: salva una registrazione della partita"
   }
 }

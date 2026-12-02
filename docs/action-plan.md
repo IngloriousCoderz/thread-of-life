@@ -28,6 +28,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 - **`devMode`:** it can now be turned on (store 12.9.5), but stays off by default: Redux DevTools might slow down serialising the fields at every event. To try once the fields exist.
 - **Title:** _Out of the Goo_ (game design document, Vision); before publishing, check itch.io, Steam, trademarks and domains. _The Selfish Gene_ was ruled out: an HTML5 game with that name appeared on itch.io in mid-November 2026, and it is also Dawkins's book title.
 
+- **Chapter 3 teaching chapter 4's skill:** chapter 4 needs replicators held in the lipids for a while (journal, Step 9, Chapter 4 by hand); chapter 3 can be won on one lucky division, so it may not teach that. To weigh in the playtests: a goal of a few protocells, or two divisions.
 - **HUD in chapter 3:** "Protocells that have divided: 2 of 1" once a protocell divides, since both halves count (`dividedProtocells`).
 
 ## Forge candidates

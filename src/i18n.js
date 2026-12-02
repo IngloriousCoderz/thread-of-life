@@ -22,9 +22,12 @@ for (const [path, catalogue] of Object.entries(FILES)) {
   else Object.assign(translation, catalogue)
 }
 
+/** The languages the game speaks, in the order the language selector lists them. */
+export const LOCALES = ["en", "it"]
+
 export const { I18n, t, ready } = createI18n({
   resources,
-  locales: ["en", "it"],
+  locales: LOCALES,
   defaultLocale: "en",
   storageKey: "out-of-the-goo-locale",
   queryParam: "lang",

@@ -52,7 +52,7 @@ const CHAPTER_4 = [
   "chapter-4-graph",
   "infected",
 ]
-const AT_ROOT = ["title", "title-it"]
+const AT_ROOT = ["title", "title-it", "languages"]
 // Scenarios that start on a title card, instead of past it.
 const ON_CARD = [
   ...CHAPTER_0,
@@ -271,6 +271,23 @@ const SCENARIOS = {
 
   async "title-it"({ shoot }) {
     await shoot("title-it")
+  },
+
+  // The language selector from the start screen; choosing Italiano goes back to it,
+  // now in Italian.
+  async languages({ page, at, shoot }) {
+    const press = async (id) => {
+      const [x, , z] = await page.evaluate(
+        (entity) => window.engine._store.getEntity(entity).position,
+        id,
+      )
+      await page.mouse.click(...at(x, z))
+      await page.waitForTimeout(300)
+    }
+    await press("language")
+    await shoot("languages")
+    await press("language-it")
+    await shoot("languages-chosen")
   },
 
   // Chapter 3's title card, then its closing card.
@@ -580,6 +597,21 @@ const SCENARIOS = {
     await page.keyboard.press("ArrowRight")
     await page.waitForTimeout(12000)
     await shoot("fortress-later")
+  },
+
+  // The lipid cloud on its fixed scale, at 16×: early, still thin (little above the
+  // threshold, so faint), then built up, with the zone hazed where membranes can form.
+  async lipids({ page, shoot }) {
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    for (const tick of [800, 4000]) {
+      await page.waitForFunction(
+        (until) => window.engine._store.getEntity("soup").soup.tick >= until,
+        tick,
+        { timeout: 120000, polling: 250 },
+      )
+      await shoot(`lipids-${tick}`)
+    }
   },
 
   // At 16× until a membrane forms in the lipids, hovering over it.

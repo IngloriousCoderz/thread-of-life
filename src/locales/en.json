@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "Paused",
-    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  L: language  R: save recording  O: traits",
+    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  R: save recording  O: traits",
     "replay": "Replay {{run}}/{{runs}}",
     "replayDiverged": "{{count}} not as recorded",
     "replayOver": "Replay over, Esc: start screen"
@@ -27,7 +27,13 @@
     "saveRecording": "Save recording",
     "back": "Back",
     "toTitle": "Title screen",
-    "controls": "Controls"
+    "controls": "Controls",
+    "language": "Language"
+  },
+  "languages": {
+    "title": "Language",
+    "en": "English",
+    "it": "Italiano"
   },
   "chapters": {
     "title": "Chapters"
@@ -44,6 +50,6 @@
   },
   "controls": {
     "title": "Controls",
-    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nR: save a recording of the game\nL: language"
+    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nR: save a recording of the game"
   }
 }

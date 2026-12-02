@@ -12,6 +12,12 @@ import { BRICK_TYPES } from "../sim/environment.js"
  * mote on every frame. What it keeps between frames (the motes, the image the fields
  * are painted on, how bright the brightest cell was) is about looking, not about the
  * soup, so it lives here rather than in the state.
+ *
+ * Lipids are drawn on a fixed scale, `lipids` from the chapter's view: no haze up
+ * to `from`, full haze at `to`. Scaled to the brightest cell instead, one burst
+ * membrane (all its lipids returned to one cell) dimmed the whole cloud for seconds,
+ * and a thin cloud looked as thick as a rich one. Bricks are still scaled to the
+ * brightest cell, as they vary far more from tank to tank.
  */
 
 export const BRICK_COLORS = ["#4fc3f7", "#f06292", "#ffd54f", "#81c784"]
@@ -21,7 +27,8 @@ const MOTE_SIZE = 1.5 // smaller and fainter than replicators, so the two never 
 const MOTE_ALPHA = 0.55
 const MOTE_LIFE = [60, 180] // ticks
 const RESPAWN_TRIES = 8
-const FADE = 0.995 // how slowly the brightest cell is forgotten
+const FADE = 0.995 // how slowly the brightest cell of bricks is forgotten
+const NO_LIPIDS = { from: 0, to: 1 }
 
 /** Time the last frame took to draw, for the HUD. */
 export const drawStats = { ms: 0 }
@@ -54,15 +61,18 @@ export function prepareView(current, soup, createExtra = () => ({})) {
     canvas,
     context,
     image: context.createImageData(columns, rows),
-    scale: { lipids: 0, bricks: 0 },
+    scale: { bricks: 0 },
     motes: createMotes(),
     ...createExtra(),
   }
 }
 
-/** The water, its heat and lipids, the places, and the bricks as motes moved on by `ticks`. */
-export function drawWorld(ctx, soup, view, ticks) {
-  drawFields(ctx, soup, view)
+/**
+ * The water, its heat and lipids, the places, and the bricks as motes moved on by
+ * `ticks`. `lipids` is the range of amounts the lipid haze spans, `{ from, to }`.
+ */
+export function drawWorld(ctx, soup, view, ticks, lipids = NO_LIPIDS) {
+  drawFields(ctx, soup, view, lipids)
   drawPlaces(ctx, soup)
   if (ticks > 0) updateMotes(view.motes, soup, ticks, Math.random)
   drawMotes(ctx, view.motes)
@@ -73,12 +83,14 @@ export function drawWorld(ctx, soup, view, ticks) {
  * lit up a little by bricks. The image is one pixel per cell, flipped so that z grows
  * upwards; drawn stretched with smoothing on, it reads as a liquid rather than a grid.
  *
- * @returns {{ lipids: number, bricks: number }} The highest amounts found, for scaling the next frame.
+ * @param {{ bricks: number }} scale - The brightest bricks, from the last frames.
+ * @param {{ from: number, to: number }} haze - Lipids from no haze to full haze.
+ * @returns {{ bricks: number }} The highest amount of bricks found, for scaling the next frame.
  */
-export function paintFields({ fields, grid }, pixels, scale) {
+export function paintFields({ fields, grid }, pixels, scale, haze = NO_LIPIDS) {
   const { columns, rows } = grid
   const { temperature, lipids, bricks } = fields
-  let lipidPeak = 0
+  const hazeSpan = haze.to - haze.from
   let brickPeak = 0
 
   for (let row = 0; row < rows; row++) {
@@ -88,22 +100,21 @@ export function paintFields({ fields, grid }, pixels, scale) {
       for (let type = 0; type < BRICK_TYPES; type++)
         brickTotal += bricks[type][index]
 
-      lipidPeak = Math.max(lipidPeak, lipids[index])
       brickPeak = Math.max(brickPeak, brickTotal)
 
       const heat = clamp01(temperature[index])
-      const haze = scale.lipids ? clamp01(lipids[index] / scale.lipids) : 0
+      const thick = clamp01((lipids[index] - haze.from) / hazeSpan)
       const glow = scale.bricks ? clamp01(brickTotal / scale.bricks) : 0
 
       const pixel = ((rows - 1 - row) * columns + column) * 4
-      pixels[pixel] = WATER[0] + heat * 170 + haze * 70 + glow * 25
-      pixels[pixel + 1] = WATER[1] + heat * 60 + haze * 60 + glow * 30
+      pixels[pixel] = WATER[0] + heat * 170 + thick * 70 + glow * 25
+      pixels[pixel + 1] = WATER[1] + heat * 60 + thick * 60 + glow * 30
       pixels[pixel + 2] = WATER[2] - heat * 10 + glow * 40
       pixels[pixel + 3] = 255
     }
   }
 
-  return { lipids: lipidPeak, bricks: brickPeak }
+  return { bricks: brickPeak }
 }
 
 export function createMotes(count = MOTE_COUNT) {
@@ -155,10 +166,9 @@ export function updateMotes(motes, soup, ticks, random) {
   }
 }
 
-function drawFields(ctx, soup, current) {
+function drawFields(ctx, soup, current, lipids) {
   const { width, depth } = soup.params
-  const peaks = paintFields(soup, current.image.data, current.scale)
-  current.scale.lipids = Math.max(peaks.lipids, current.scale.lipids * FADE)
+  const peaks = paintFields(soup, current.image.data, current.scale, lipids)
   current.scale.bricks = Math.max(peaks.bricks, current.scale.bricks * FADE)
 
   current.context.putImageData(current.image, 0, 0)

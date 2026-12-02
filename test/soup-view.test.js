@@ -15,7 +15,7 @@ describe("soup view", () => {
     soup.fields.temperature[0] = 1 // bottom-left cell
     const pixels = new Uint8ClampedArray(columns * rows * 4)
 
-    paintFields(soup, pixels, { lipids: 1, bricks: 1 })
+    paintFields(soup, pixels, { bricks: 1 })
 
     const [warmRed] = pixelAt(soup, pixels, 0, 0)
     const [coldRed] = pixelAt(soup, pixels, 1, 0)
@@ -23,16 +23,32 @@ describe("soup view", () => {
     expect(pixels[(rows - 1) * columns * 4]).toBe(warmRed) // last image row is z = 0
   })
 
-  test("reports the highest amounts for scaling", () => {
+  test("reports the highest amount of bricks for scaling", () => {
     const soup = createSoup({ seed: 1 })
-    soup.fields.lipids[5] = 7
     soup.fields.bricks[2][9] = 3
     const pixels = new Uint8ClampedArray(soup.grid.cells * 4)
 
-    expect(paintFields(soup, pixels, { lipids: 0, bricks: 0 })).toEqual({
-      lipids: 7,
-      bricks: 3,
-    })
+    expect(paintFields(soup, pixels, { bricks: 0 })).toEqual({ bricks: 3 })
+  })
+
+  test("hazes lipids on a fixed range, whatever the brightest cell", () => {
+    const soup = createSoup({ seed: 1 })
+    soup.fields.lipids.fill(0)
+    soup.fields.lipids[0] = 1 // at the threshold: no haze
+    soup.fields.lipids[1] = 2 // halfway
+    soup.fields.lipids[2] = 3 // a membrane's worth: full haze
+    soup.fields.lipids[3] = 50 // a burst membrane: no brighter than full
+    const pixels = new Uint8ClampedArray(soup.grid.cells * 4)
+    const range = { from: 1, to: 3 }
+
+    paintFields(soup, pixels, { bricks: 1 }, range)
+    const [, none] = pixelAt(soup, pixels, 0, 0)
+    const [, half] = pixelAt(soup, pixels, 1, 0)
+    const [, full] = pixelAt(soup, pixels, 2, 0)
+    const [, burst] = pixelAt(soup, pixels, 3, 0)
+    expect(half - none).toBeCloseTo(30, 0)
+    expect(full - none).toBeCloseTo(60, 0)
+    expect(burst).toBe(full)
   })
 
   test("motes are born where their bricks are and drift with the current", () => {

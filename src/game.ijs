@@ -72,7 +72,6 @@ export default {
       ArrowLeft: "slowDown",
       KeyT: "nextTank",
       KeyN: "nextSeed",
-      KeyL: "nextLanguage",
       KeyR: "saveRecording",
       KeyO: "toggleObservatory",
       Escape: "openMenu",

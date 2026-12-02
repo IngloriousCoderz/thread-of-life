@@ -78,7 +78,12 @@ export function renderSoup(entity, ctx, api) {
   ctx.save()
   if (closeness > 0) zoomOn(ctx, soup, focus, zoom, closeness)
 
-  drawWorld(ctx, soup, view, ticks)
+  // lipids show where membranes can form: none below the threshold, full haze at a
+  // membrane's worth
+  drawWorld(ctx, soup, view, ticks, {
+    from: soup.params.lipidThreshold,
+    to: soup.params.membraneLipids,
+  })
   drawEffects(ctx, view.events, BRICK_COLORS)
   const agent = pointer ? agentUnder(soup, pointer) : -1
   drawCells(ctx, shown, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)

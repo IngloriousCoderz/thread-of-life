@@ -16,8 +16,9 @@ export const deadSources = ({ environment }) =>
 export const chapter2 = {
   key: "chapter-2",
   tank: "migration",
-  heights: { intro: 400, complete: 255 },
+  heights: { intro: 420, complete: 255 },
   isComplete: (soup) => deadSources(soup) >= GOAL,
+  progress: (soup) => ({ count: deadSources(soup), goal: GOAL }),
   isLost: isLineLost,
   soup: chapter1.soup,
 }

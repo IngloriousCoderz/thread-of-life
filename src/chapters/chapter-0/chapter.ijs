@@ -12,12 +12,19 @@ import { renderSoup } from "./view/soup-view.js"
  *
  * Its soup is its own (`sim/`): bricks as particles, not chapter 1's replicators.
  * Nothing is ever lost, so there is no game over.
+ *
+ * `progress` is how close the soup is to the goal, as a `count` out of a `goal`, for
+ * the line under the HUD (`${key}.progress` in the catalogue), as in every chapter.
  */
 export const chapter0 = {
   key: "chapter-0",
   tank: "grip",
   heights: { intro: 430, complete: 235 },
   isComplete: (soup) => soup.copyingAt !== NOT_YET,
+  progress: ({ longest, params }) => ({
+    count: longest,
+    goal: params.goalLength,
+  }),
   soup: {
     key: "chapter-0",
     createSoup,

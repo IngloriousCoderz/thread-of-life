@@ -11,8 +11,10 @@ import { addAgent } from "@/chapters/chapter-1/sim/replicators.js"
 import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
 import { chapter2, deadSources } from "@/chapters/chapter-2/chapter.ijs"
+import { chapter3 } from "@/chapters/chapter-3/chapter.ijs"
 import { chapter4 } from "@/chapters/chapter-4/chapter.ijs"
-import gameConfig from "@/game.ijs"
+import gameConfig, { CHAPTERS } from "@/game.ijs"
+import { hudText } from "@/types/hud.ijs"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
 
@@ -322,6 +324,52 @@ describe("game", () => {
     game.check(game.entity("game").state === "playing", "Resume does too")
   })
 
+  test("O or its button opens and closes the observatory, whose button goes under a card", () => {
+    game.advance(0.1)
+    game.check(
+      Boolean(game.entity("observatory-button")),
+      "a button while playing",
+    )
+
+    game.press("KeyO").advance(0.1)
+    game.check(game.entity("soup").observatory, "O opens it")
+    pressButton(game, "observatory-button")
+    game.check(!game.entity("soup").observatory, "the button closes it")
+    game.check(!game.entity("soup").dragging, "and does not stir")
+
+    game.press("Escape").advance(0.1)
+    game.check(!game.entity("observatory-button"), "no button under the menu")
+  })
+
+  test("the HUD shows how close the goal is, and the pace only when it is not 1×", () => {
+    game.advance(0.5)
+    const api = { getEntity: (id) => game.entity(id) }
+    const hud = () => hudText(CHAPTERS, game.entity("hud"), api)
+    game.check(hud() === "Replicators: 10 of 100", `the goal, got "${hud()}"`)
+    game.check(!hud().includes("fps"), "no timings")
+
+    game.press("ArrowRight").advance(0.1)
+    game.check(hud().endsWith("4×"), "the pace once faster")
+    game.press("Space").advance(0.1)
+    game.check(hud().endsWith("Paused"), "or paused")
+  })
+
+  test("the menu's Controls lists the keys, and Back returns to the menu", () => {
+    game.press("Escape").advance(0.1)
+    pressButton(game, "controls")
+    game.check(game.entity("game").state === "controls", "the controls")
+    game.check(
+      game.entity("controls").text === "controls.text",
+      "with the keys",
+    )
+
+    pressButton(game, "back")
+    game.check(game.entity("game").state === "menu", "Back: the menu")
+    pressButton(game, "controls")
+    game.press("Escape").advance(0.1)
+    game.check(game.entity("game").state === "menu", "Esc too")
+  })
+
   test("a soup paused before the menu stays paused after it", () => {
     game.press("Space").press("Escape").press("Escape").advance(1)
     game.check(game.entity("game").state === "playing", "back to playing")
@@ -435,6 +483,8 @@ describe("start screen", () => {
     game.check(game.entity("game").state === "intro", "Play: a title card")
     game.check(game.entity("game").chapter === 0, "of chapter 0")
     game.check(game.entity("soup").kind === "chapter-0", "with its own soup")
+    game.press("Space").advance(0.1)
+    game.check(!game.entity("observatory-button"), "and no observatory")
   })
 
   test("its chapter selector goes back to it", () => {
@@ -490,6 +540,27 @@ describe("start screen", () => {
     expect(chapter2.isComplete(soup)).toBe(false)
     dieDown()
     expect(chapter2.isComplete(soup)).toBe(true)
+  })
+
+  test("chapter 3 is won once a protocell of the line has divided, and counts them", () => {
+    const soup = createSoup({
+      seed: 1,
+      parameters: { ...TANKS.base, initialAgents: 0 },
+    })
+    const inCell = (generation) => {
+      const cell = addCell(soup.cells, 100, 100, 3, 0)
+      soup.cells.generation[cell] = generation
+      const agent = addAgent(soup.agents, 100, 100, (genomes, offset) =>
+        genomes.fill(0, offset, offset + GENOME_LENGTH),
+      )
+      soup.agents.host[agent] = cell
+    }
+    inCell(0)
+    expect(chapter3.isComplete(soup)).toBe(false)
+    expect(chapter3.progress(soup)).toEqual({ count: 0, goal: 1 })
+    inCell(1)
+    expect(chapter3.isComplete(soup)).toBe(true)
+    expect(chapter3.progress(soup)).toEqual({ count: 1, goal: 1 })
   })
 
   test("chapter 4 is won with 10 protocells free of parasites", () => {

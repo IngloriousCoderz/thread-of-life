@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "Paused",
-    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  L: language  R: save recording",
+    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  L: language  R: save recording  O: traits",
     "replay": "Replay {{run}}/{{runs}}",
     "replayDiverged": "{{count}} not as recorded",
     "replayOver": "Replay over, Esc: start screen"
@@ -26,7 +26,8 @@
     "chapters": "Chapters",
     "saveRecording": "Save recording",
     "back": "Back",
-    "toTitle": "Title screen"
+    "toTitle": "Title screen",
+    "controls": "Controls"
   },
   "chapters": {
     "title": "Chapters"
@@ -40,5 +41,9 @@
     "title": "Your line has died out",
     "text": "No replicator is left to copy itself. Nothing can bring the line back: evolution gives no second chances. But you can start the chapter again.",
     "retry": "Try again"
+  },
+  "controls": {
+    "title": "Controls",
+    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nR: save a recording of the game\nL: language"
   }
 }

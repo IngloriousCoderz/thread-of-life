@@ -2,11 +2,12 @@
   "name": "Chapter 4: Pirate copies",
   "intro": {
     "title": "CHAPTER 4: Pirate copies",
-    "text": "Copies are never perfect. Now and then a copy loses the part that does the copying, its replicase: a shorter strand that cannot copy itself, but that its neighbours copy, faster than they copy themselves. A parasite.\n\nIn open water parasites spread from replicator to replicator, and can bring your whole line down. Inside a membrane, a parasite can only use the replicators shut in with it: an infected protocell may die, but it dies alone.\n\nParasites are the shorter strands. Carry your replicators into the lipids, and grow 10 protocells free of parasites."
+    "text": "Copies are never perfect. Now and then a copy loses the part that does the copying, its replicase: a shorter strand that cannot copy itself, but that its neighbours copy, faster than they copy themselves. A parasite.\n\nIn open water parasites spread from replicator to replicator, and can bring your whole line down. Inside a membrane, a parasite can only use the replicators shut in with it: an infected protocell may die, but it dies alone.\n\nParasites are the shorter strands. Carry your replicators into the lipids.\n\nNew goal: 10 protocells free of parasites at once."
   },
   "complete": {
     "title": "Ten protocells free of parasites",
     "text": "Parasites still arise in your line, and some protocells are lost to them. But each membrane keeps its parasites to itself: the healthy protocells divide on, and your line lives on through them. Chapter 4 is complete."
   },
-  "goal": "Goal: 10 protocells free of parasites at once."
+  "goal": "Goal: 10 protocells free of parasites at once.",
+  "progress": "Protocells free of parasites: {{count}} of {{goal}}"
 }

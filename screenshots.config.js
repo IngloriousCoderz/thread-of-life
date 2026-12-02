@@ -32,6 +32,7 @@ const LANGUAGES = {
 // The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
 // 3, the game with its sources that come and go, lipids and protocells.
 const CHAPTER_1 = [
+  "observatory-1",
   "intro",
   "intro-it",
   "complete",
@@ -126,6 +127,14 @@ const SCENARIOS = {
     await page.mouse.click(...at(x, z))
     await page.waitForTimeout(300)
     await shoot("menu-chapters")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(300)
+    const controls = await page.evaluate(
+      () => window.engine._store.getEntity("controls").position,
+    )
+    await page.mouse.click(...at(controls[0], controls[2]))
+    await page.waitForTimeout(300)
+    await shoot("menu-controls")
     // one key a frame at most: the engine reads the keyboard once a frame
     for (const key of ["Escape", "Escape"]) {
       await page.keyboard.press(key)
@@ -227,6 +236,22 @@ const SCENARIOS = {
     await shoot("drag-hint")
     await page.waitForTimeout(900)
     await shoot("drag-hint-later")
+  },
+
+  // Chapter 3 played at 16× for a while, nobody stirring, then the observatory opened with O.
+  async observatory({ page, shoot, name }) {
+    for (let press = 0; press < 3; press++) {
+      await page.keyboard.press("ArrowRight")
+    }
+    await page.waitForTimeout(30000)
+    await page.keyboard.press("KeyO")
+    await page.waitForTimeout(300)
+    await shoot(name)
+  },
+
+  // The same in chapter 1, without lipids, so without affinity.
+  async "observatory-1"(context) {
+    await SCENARIOS.observatory(context)
   },
 
   // Chapter 2's title card, then its closing card.

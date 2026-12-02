@@ -4,29 +4,56 @@ import { t } from "../i18n.js"
 import { drawStats } from "../view/world-view.js"
 
 const SMOOTHING = 0.1
+const NORMAL_PACE = 1
 
-/** Tank, seed, tick and pace, how long the simulation and the drawing take, and the keys, or where a replay is. */
-export const Hud = {
-  render: renderText,
+/**
+ * What the player needs at the top left: how close the chapter's goal is (its
+ * `progress`, `${key}.progress` in its catalogue), and the pace when it is not the
+ * usual one, paused or faster; or, in a replay, where the replay is. The keys are in
+ * the menu's Controls.
+ *
+ * With `debug` (`?debug=1` in the address), the tank, seed, tick, how long the
+ * simulation and the drawing take, and every key, the testing ones too.
+ */
+export function hud(chapters) {
+  return {
+    update(entity, dt) {
+      if (dt) entity.fps += (1 / dt - entity.fps) * SMOOTHING
+    },
 
-  update(entity, dt, api) {
-    const { paused, timeScale } = api.getEntity("game")
-    const { soup, tank, seed, msPerTick, ticksPerFrame, replay } =
-      api.getEntity("soup")
-    if (!soup) {
-      entity.value = ""
-      return
-    }
+    // built as it is drawn: while paused the engine skips `update`
+    render(entity, ctx, api) {
+      renderText({ ...entity, value: hudText(chapters, entity, api) }, ctx)
+    },
+  }
+}
 
-    if (dt) entity.fps += (1 / dt - entity.fps) * SMOOTHING
+/** The HUD's lines, from the game and the soup as they are. */
+export function hudText(chapters, entity, api) {
+  const { paused, timeScale, chapter, state } = api.getEntity("game")
+  const { soup, kind, tank, seed, msPerTick, ticksPerFrame, replay } =
+    api.getEntity("soup")
+  if (!soup) return ""
 
-    const pace = paused ? t("hud.paused") : `${timeScale}x`
-    entity.value =
-      `${tank} #${seed}   ${t("hud.tick", { tick: soup.tick })}   ${pace}\n` +
-      `sim ${msPerTick.toFixed(2)} ms/tick x${ticksPerFrame.toFixed(1)}   ` +
-      `draw ${drawStats.ms.toFixed(1)} ms   ${Math.round(entity.fps)} fps\n` +
-      (replay ? replayLine(replay) : t("hud.keys"))
-  },
+  const lines = []
+  if (replay) lines.push(replayLine(replay))
+  else if (state !== "replay") {
+    const { key, progress, soup: played } = chapters[chapter]
+    // a chapter just started may not have its soup yet
+    if (played.key === kind) lines.push(t(`${key}.progress`, progress(soup)))
+  }
+  if (paused) lines.push(t("hud.paused"))
+  else if (timeScale !== NORMAL_PACE) lines.push(`${timeScale}×`)
+
+  if (entity.debug) {
+    lines.push(
+      `${tank} #${seed}   ${t("hud.tick", { tick: soup.tick })}   ` +
+        `sim ${msPerTick.toFixed(2)} ms/tick x${ticksPerFrame.toFixed(1)}   ` +
+        `draw ${drawStats.ms.toFixed(1)} ms   ${Math.round(entity.fps)} fps`,
+      t("hud.keys"),
+    )
+  }
+  return lines.join("\n")
 }
 
 /** Where a replay is, whether its runs played as recorded, and how to leave once it is over. */

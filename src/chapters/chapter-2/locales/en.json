@@ -2,11 +2,12 @@
   "name": "Chapter 2: Get a room!",
   "intro": {
     "title": "CHAPTER 2: Get a room!",
-    "text": "The water now turns by itself: around each hot source warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: when one dies down, a new one appears somewhere else. Carry some of your replicators to another source before their home goes cold. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nKeep your line alive until two sources have died down."
+    "text": "The water now turns by itself: around each hot source warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: when one dies down, a new one appears somewhere else. Carry some of your replicators to another source before their home goes cold. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nNew goal: keep your line alive until two sources have died down. It need not reach 100 replicators this time."
   },
   "complete": {
     "title": "A new home",
     "text": "Two sources have died down, and your line lives on. The few replicators you carried away founded each new colony: whatever they happened to carry, the whole colony carries now, and its source's bricks decide which variants thrive there. Chapter 2 is complete."
   },
-  "goal": "Goal: keep your line alive while two sources die down."
+  "goal": "Goal: keep your line alive while two sources die down.",
+  "progress": "Sources died down: {{count}} of {{goal}}"
 }

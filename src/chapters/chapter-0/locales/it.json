@@ -2,12 +2,13 @@
   "name": "Capitolo 0: Cameriere, c'è un replicatore nella mia zuppa!",
   "intro": {
     "title": "CAPITOLO 0: Cameriere, c'è un replicatore nella mia zuppa!",
-    "text": "Quattro miliardi di anni fa, nell'acqua calda attorno a una bocca vulcanica, i mattoni della vita vagavano ciascuno per conto suo: nessuna molecola sapeva ancora copiare se stessa. Tu non sei uno di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. I mattoni che si incontrano si legano in filamenti, ma solo sulla superficie minerale, il cerchio tratteggiato, dove restano anche attaccati, o nel poro caldo della sorgente. In acqua aperta i filamenti si spezzano. Tu avvicini i mattoni; il caso decide quale si lega dove.\n\nCostruisci un filamento lungo 32 mattoni: abbastanza da cominciare a copiare se stesso."
+    "text": "Quattro miliardi di anni fa, nell'acqua calda attorno a una bocca vulcanica, i mattoni della vita vagavano ciascuno per conto suo: nessuna molecola sapeva ancora copiare se stessa. Tu non sei uno di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. I mattoni che si incontrano si legano in filamenti, ma solo sulla superficie minerale, il cerchio tratteggiato, dove restano anche attaccati, o nel poro caldo della sorgente. In acqua aperta i filamenti si spezzano. Tu avvicini i mattoni; il caso decide quale si lega dove.\n\nObiettivo: costruisci un filamento lungo 32 mattoni, abbastanza da cominciare a copiare se stesso."
   },
   "complete": {
     "title": "Il primo replicatore",
     "text": "Un filamento lungo 32 mattoni ha cominciato a copiare se stesso. Nessuno l'ha progettato: i mattoni si sono incontrati nel posto giusto, abbastanza spesso, e il caso ha fatto il resto. È una delle ipotesi su come è cominciata la vita. Il capitolo 0 è completo."
   },
   "goal": "Obiettivo: costruisci un filamento lungo 32 mattoni.",
-  "hint": "Trascina"
+  "hint": "Trascina",
+  "progress": "Filamento più lungo: {{count}} mattoni su {{goal}}"
 }

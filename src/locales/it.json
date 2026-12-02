@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "In pausa",
-    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  L: lingua  R: salva registrazione",
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  L: lingua  R: salva registrazione  O: caratteri",
     "replay": "Replica {{run}}/{{runs}}",
     "replayDiverged": "{{count}} diverse dalla registrazione",
     "replayOver": "Replica finita, Esc: schermata iniziale"
@@ -26,7 +26,8 @@
     "chapters": "Capitoli",
     "saveRecording": "Salva la registrazione",
     "back": "Indietro",
-    "toTitle": "Schermata iniziale"
+    "toTitle": "Schermata iniziale",
+    "controls": "Comandi"
   },
   "chapters": {
     "title": "Capitoli"
@@ -40,5 +41,9 @@
     "title": "La tua linea si è estinta",
     "text": "Non resta nessun replicatore che possa copiarsi. Niente può riportare in vita la linea: l'evoluzione non dà seconde possibilità. Ma puoi ricominciare il capitolo.",
     "retry": "Riprova"
+  },
+  "controls": {
+    "title": "Comandi",
+    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nR: salva una registrazione della partita\nL: lingua"
   }
 }

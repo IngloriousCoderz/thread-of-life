@@ -53,14 +53,18 @@ export function canQuit() {
  *   on: a card over the paused soup, to try the chapter again from the start, or
  *   go back to the start screen.
  * - "menu": Esc from any of those pauses under a menu: resume, next chapter (once
- *   this one is complete), restart the chapter, choose another, back to the start
- *   screen. Esc again resumes.
+ *   this one is complete), restart the chapter, choose another, the controls, save
+ *   the recording, back to the start screen. Esc again resumes.
+ * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
  * - "chapters": the chapter selector, every chapter open (for now, also a tool for
  *   testing); Esc goes back to where it was opened from, the menu or the start
  *   screen.
  * - "replay": a recorded session playing back, entered from any state once the soup
  *   has loaded it (`replayStart`): no cards and no goals, only the soup; Esc leaves it
  *   for the start screen.
+ *
+ * While playing, a chapter whose soup has an observatory (its `observatory`) has a
+ * button at the bottom right that opens and closes it, as O does.
  *
  * Each state's card and its buttons come from `scenes`. Starting a chapter tells the
  * soup which simulation to play and its tank with `chapterStart`, and notes it in the address's path.
@@ -141,12 +145,16 @@ export function story(chapters) {
             ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
             RESTART,
             CHOOSE,
+            CONTROLS,
             SAVE,
             TO_TITLE,
           ],
           { text: `${chapterOf(game).key}.goal` },
         ),
       gameOver: () => gameOverCards([RETRY, TO_TITLE]),
+      controls: () => controlsCards([BACK]),
+      playing: (game) => observatoryButton(chapterOf(game)),
+      sandbox: (game) => observatoryButton(chapterOf(game)),
       chapters: () =>
         menuCards("chapters", "chapters.title", [
           ...chapters.map(({ key }, index) => ({
@@ -224,7 +232,14 @@ export function story(chapters) {
           start(entity, entity.chapter, api)
         },
         chooseChapter,
+        showControls(entity) {
+          entity.state = "controls"
+        },
         toTitle,
+      },
+      controls: {
+        openMenu: toMenu,
+        back: toMenu,
       },
       chapters: {
         openMenu: back,
@@ -283,6 +298,35 @@ const SAVE = {
   action: "saveRecording",
 }
 const BACK = { id: "back", label: "menu.back", action: "back" }
+const CONTROLS = {
+  id: "controls",
+  label: "menu.controls",
+  action: "showControls",
+}
+const CONTROLS_HEIGHT = 290
+
+const OBSERVATORY_BUTTON = { width: 110, height: 32, margin: 16 }
+
+/** The button that opens and closes the observatory, at the bottom right, for a soup that has one. */
+function observatoryButton({ soup }) {
+  if (!soup.observatory) return []
+  const { width, height, margin } = OBSERVATORY_BUTTON
+  return [
+    {
+      type: "CardButton",
+      id: "observatory-button",
+      label: "chapter-1.observatory.button",
+      action: "toggleObservatory",
+      layer: 2,
+      position: [TANK[0] - margin - width / 2, 0, margin + height / 2],
+      size: [width, 0, height],
+      collisions: {
+        hitbox: { shape: "rectangle" },
+        touch: { shape: "rectangle" },
+      },
+    },
+  ]
+}
 
 /** A chapter's title or closing card, with its buttons side by side. */
 export function storyCards({ key, heights }, which, buttons) {
@@ -324,6 +368,23 @@ function menuCards(id, title, buttons, { text, fullscreen = false } = {}) {
     height: menuHeight(buttons.length, text ? 1 : 0),
   }
   return [card, ...cardButtons(card, buttons)]
+}
+
+/** The keys and what they do, from the menu, with a button back to it. */
+function controlsCards(buttons) {
+  const card = {
+    ...CARD,
+    id: "controls",
+    title: "controls.title",
+    text: "controls.text",
+    height: CONTROLS_HEIGHT,
+  }
+  return [card, ...cardButtons(card, buttons)]
+}
+
+/** Back to the menu, from the controls. */
+function toMenu(entity) {
+  entity.state = "menu"
 }
 
 /** The line is lost: the game over card, over the paused soup. */

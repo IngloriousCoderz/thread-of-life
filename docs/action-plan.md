@@ -18,7 +18,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 ## Next actions
 
 1. **Lesson from 5d, to keep in mind:** make fitness matter more, and be visible.
-2. Postponed to step 9 (observatory): a legend for the symbols and a HUD without technical numbers.
+2. **Step 9, next:** a legend for the symbols (the observatory, the drag hint, the goal counter and the lighter HUD are in: journal, Step 9); then playtests, recording each session. `?debug=1` brings back the technical HUD.
 3. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
 
 ## Open notes

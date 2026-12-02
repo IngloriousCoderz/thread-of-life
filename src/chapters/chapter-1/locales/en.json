@@ -2,7 +2,7 @@
   "name": "Chapter 1: It's getting hot in here",
   "intro": {
     "title": "CHAPTER 1: It's getting hot in here",
-    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of replicators. You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: there they break down sooner. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nYour line starts with 10 replicators. Grow it to 100."
+    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of replicators. You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: there they break down sooner. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nNew goal: grow your line from 10 to 100 replicators."
   },
   "complete": {
     "title": "100 replicators",
@@ -39,5 +39,30 @@
   "places": {
     "rivalColony": "{{place}}, rival colony"
   },
-  "goal": "Goal: grow your line to 100 replicators."
+  "goal": "Goal: grow your line to 100 replicators.",
+  "observatory": {
+    "title": "Your line's traits",
+    "button": "Traits",
+    "speed": {
+      "name": "Copying speed",
+      "high": "fast",
+      "low": "slow"
+    },
+    "fidelity": {
+      "name": "Copying accuracy",
+      "high": "accurate",
+      "low": "sloppy"
+    },
+    "stability": {
+      "name": "Stability",
+      "high": "lasts long",
+      "low": "breaks down soon"
+    },
+    "affinity": {
+      "name": "Affinity for lipids",
+      "high": "strong",
+      "low": "weak"
+    }
+  },
+  "progress": "Replicators: {{count}} of {{goal}}"
 }

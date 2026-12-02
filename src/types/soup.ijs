@@ -106,6 +106,12 @@ export function soupType(soups) {
       restart(entity)
     },
 
+    // O or the observatory's button: the panel of the line's traits, for the
+    // soups that have one
+    toggleObservatory(entity) {
+      entity.observatory = !entity.observatory
+    },
+
     leaveChapter(entity) {
       entity.kind = null
       restart(entity)

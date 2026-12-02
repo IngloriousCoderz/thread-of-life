@@ -2,11 +2,12 @@
   "name": "Chapter 3: Am I getting fat?",
   "intro": {
     "title": "CHAPTER 3: Am I getting fat?",
-    "text": "Sources still come and go: keep your line moving. But now the soup holds something new: lipids, the fats of the soup, the hazy yellow water.\n\nBring your replicators to the lipids, and one may end up inside a membrane, a bubble of fat: a protocell. Inside, its replicators last longer, but they still need the heat to copy: carry the protocell to a source and back out again.\n\nWhen a protocell has enough lipids and replicators, it divides in two, and life has taken its next step."
+    "text": "Sources still come and go: keep your line moving. But now the soup holds something new: lipids, the fats of the soup, the hazy yellow water.\n\nBring your replicators to the lipids, and one may end up inside a membrane, a bubble of fat: a protocell. Inside, its replicators last longer, but they still need the heat to copy: carry the protocell to a source and back out again.\n\nWhen a protocell has enough lipids and replicators, it divides in two, and life has taken its next step.\n\nNew goal: a protocell that divides in two."
   },
   "complete": {
     "title": "The first stable protocell",
     "text": "One of your protocells has grown and divided in two: its replicators now live, copy and die together, and groups of them are selected as a whole. Chapter 3 is complete."
   },
-  "goal": "Goal: a protocell that divides in two."
+  "goal": "Goal: a protocell that divides in two.",
+  "progress": "Protocells that have divided: {{count}} of {{goal}}"
 }

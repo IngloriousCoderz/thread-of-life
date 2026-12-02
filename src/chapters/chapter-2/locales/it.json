@@ -2,11 +2,12 @@
   "name": "Capitolo 2: Prendetevi una stanza!",
   "intro": {
     "title": "CAPITOLO 2: Prendetevi una stanza!",
-    "text": "Ora l'acqua gira da sola: attorno a ogni sorgente calda l'acqua calda sale e quella fresca scende, e porta i tuoi replicatori attraverso il ciclo che facevi a mano.\n\nMa le sorgenti calde non durano per sempre: quando una si spegne, ne compare una nuova da un'altra parte. Porta alcuni dei tuoi replicatori a un'altra sorgente prima che la loro casa si raffreddi. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nTieni in vita la tua linea finché due sorgenti non si saranno spente."
+    "text": "Ora l'acqua gira da sola: attorno a ogni sorgente calda l'acqua calda sale e quella fresca scende, e porta i tuoi replicatori attraverso il ciclo che facevi a mano.\n\nMa le sorgenti calde non durano per sempre: quando una si spegne, ne compare una nuova da un'altra parte. Porta alcuni dei tuoi replicatori a un'altra sorgente prima che la loro casa si raffreddi. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nNuovo obiettivo: tieni in vita la tua linea finché due sorgenti non si saranno spente. Stavolta non serve arrivare a 100 replicatori."
   },
   "complete": {
     "title": "Una nuova casa",
     "text": "Due sorgenti si sono spente, e la tua linea vive ancora. I pochi replicatori che hai portato via hanno fondato ogni nuova colonia: quello che avevano per caso, ora lo ha tutta la colonia, e i mattoni della sua sorgente decidono quali varianti ci prosperano. Il capitolo 2 è completo."
   },
-  "goal": "Obiettivo: sopravvivi a due sorgenti che si spengono."
+  "goal": "Obiettivo: sopravvivi a due sorgenti che si spengono.",
+  "progress": "Sorgenti spente: {{count}} su {{goal}}"
 }

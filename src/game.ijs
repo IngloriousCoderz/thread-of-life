@@ -11,6 +11,7 @@ import {
   createTouchEntity,
   touch,
 } from "@inglorious/engine/behaviors/input/touch.js"
+import { countInAddress } from "@inglorious/engine/core/address.js"
 import { ticks } from "@inglorious/engine/systems/ticks.js"
 import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
 
@@ -22,7 +23,7 @@ import { chapter4 } from "./chapters/chapter-4/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { gameControls } from "./types/game-controls.ijs"
-import { Hud } from "./types/hud.ijs"
+import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
 import { startChapter, story } from "./types/story.ijs"
 import { CardButton, renderCard, shownCard } from "./view/card-view.js"
@@ -33,12 +34,14 @@ const GRAPH_WIDTH = 200 // the population graph, with its margin
 
 // The chapters, in order, from chapter 0: its own soup of bricks, then chapter 1's
 // soup in different tanks.
-const CHAPTERS = [chapter0, chapter1, chapter2, chapter3, chapter4]
+export const CHAPTERS = [chapter0, chapter1, chapter2, chapter3, chapter4]
 // The simulations the chapters play, by key.
 const SOUPS = Object.fromEntries(CHAPTERS.map(({ soup }) => [soup.key, soup]))
 // The chapter in the address, or -1 for the start screen, which has no soup.
 const CHAPTER = startChapter(CHAPTERS)
 const FIRST = CHAPTERS[Math.max(CHAPTER, 0)]
+// `?debug=1`: the HUD adds the tank, seed, tick, timings and every key
+const DEBUG = countInAddress("debug", 0) > 0
 
 export default {
   updateStrategy: "copy-on-dispatch",
@@ -58,7 +61,7 @@ export default {
     Card: { render: renderCard },
     CardButton,
     Soup: soupType(SOUPS),
-    Hud,
+    Hud: hud(CHAPTERS),
   },
 
   entities: {
@@ -70,6 +73,7 @@ export default {
       KeyN: "nextSeed",
       KeyL: "nextLanguage",
       KeyR: "saveRecording",
+      KeyO: "toggleObservatory",
       Escape: "openMenu",
     }),
 
@@ -98,6 +102,7 @@ export default {
       strokes: [],
       pointer: null,
       dragging: false,
+      observatory: false, // whether the panel of the line's traits is open
       msPerTick: 0,
       ticksPerFrame: 0,
       ticksSinceUpdate: 0,
@@ -107,9 +112,10 @@ export default {
       type: "Hud",
       position: v(MARGIN, 0, DEPTH - MARGIN),
       layer: 1,
-      font: "monospace",
-      size: 14,
-      lineHeight: 20,
+      font: "sans-serif",
+      size: 16,
+      lineHeight: 22,
+      debug: DEBUG,
       // wraps short of the population graph at the top right
       maxWidth: WIDTH - 2 * MARGIN - GRAPH_WIDTH,
       color: "rgba(255, 255, 255, 0.8)",

@@ -22,12 +22,17 @@ import {
   noticeCells,
 } from "./cells-view.js"
 import { createHistory, drawGraph, recordHistory } from "./graph.js"
+import {
+  createTraitHistory,
+  drawObservatory,
+  recordTraits,
+} from "./observatory.js"
 import { agentUnder, drawLabels } from "./tooltips.js"
 
 /**
  * How chapter 1's soup looks: the world, with replicators, their births and deaths,
- * protocells, the names of things and the population graph, with the chapter's
- * goal, on top. It reads the soup and never changes it.
+ * protocells, the names of things and the population graph on top, and the
+ * observatory when it is open (`observatory.js`). It reads the soup and never changes it.
  *
  * A soup founded on chapter 0's strand opens close on its first replicator, a copy
  * of that strand, and pulls back to the whole tank once play begins: the strand
@@ -49,6 +54,7 @@ export function renderSoup(entity, ctx) {
     events: createEvents(),
     cells: createCellEvents(),
     history: createHistory(),
+    traits: createTraitHistory(),
   }))
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
@@ -56,6 +62,7 @@ export function renderSoup(entity, ctx) {
   if (ticks > 0) noticeEvents(view.events, soup)
   if (ticks > 0) noticeCells(view.cells, soup)
   recordHistory(view.history, soup, dragging)
+  recordTraits(view.traits, soup)
 
   const closeness =
     founded && founder && soup.agents.count
@@ -81,6 +88,7 @@ export function renderSoup(entity, ctx) {
   }
 
   drawGraph(ctx, soup, view.history)
+  if (entity.observatory) drawObservatory(ctx, soup, view.traits)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1

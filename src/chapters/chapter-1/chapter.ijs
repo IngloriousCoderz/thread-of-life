@@ -20,7 +20,8 @@ export const isLineLost = (soup) => countClan(soup.agents) === 0
  *
  * `key` is where its texts sit in the catalogues (`locales/`, under the folder's
  * name); `heights` are its cards'. `soup` is what the `Soup` type plays: this
- * chapter's simulation, its tanks and its drawing, which chapters 2–4 play too.
+ * chapter's simulation, its tanks and its drawing, which chapters 2–4 play too, and
+ * whether it has an observatory, the panel of the line's traits.
  */
 export const chapter1 = {
   key: "chapter-1",
@@ -28,6 +29,7 @@ export const chapter1 = {
   founded: true,
   heights: { intro: 460, complete: 255 },
   isComplete: (soup) => countClan(soup.agents) >= GOAL,
+  progress: (soup) => ({ count: countClan(soup.agents), goal: GOAL }),
   isLost: isLineLost,
   soup: {
     key: "chapter-1",
@@ -35,5 +37,6 @@ export const chapter1 = {
     stepSoup,
     tanks: TANKS,
     render: renderSoup,
+    observatory: true,
   },
 }

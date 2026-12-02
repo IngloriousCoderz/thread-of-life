@@ -16,6 +16,7 @@ export const chapter4 = {
   tank: "parasites",
   heights: { intro: 450, complete: 260 },
   isComplete: (soup) => parasites(soup).healthy >= GOAL,
+  progress: (soup) => ({ count: parasites(soup).healthy, goal: GOAL }),
   isLost: isLineLost,
   soup: chapter1.soup,
 }

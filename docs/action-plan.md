@@ -17,11 +17,9 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 ## Next actions
 
-1. **Step 8, recorder:** check by hand the session kept across a closed tab (play, close the tab, reopen, R: both visits in the file). Then step 9.
-2. **Lesson from 5d, to keep in mind:** make fitness matter more, and be visible.
-3. Postponed to step 9 (observatory): a legend for the symbols and a HUD without technical numbers.
-4. **Step 9, onboarding:** a first tester, in a rush and not reading, did not understand she had to drag to make a current in chapter 0. Consider a hint that shows the drag (an animated hand or stroke) if the player has not dragged after a few seconds.
-5. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
+1. **Lesson from 5d, to keep in mind:** make fitness matter more, and be visible.
+2. Postponed to step 9 (observatory): a legend for the symbols and a HUD without technical numbers.
+3. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
 
 ## Open notes
 

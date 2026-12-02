@@ -8,5 +8,6 @@
     "title": "Il primo replicatore",
     "text": "Un filamento lungo 32 mattoni ha cominciato a copiare se stesso. Nessuno l'ha progettato: i mattoni si sono incontrati nel posto giusto, abbastanza spesso, e il caso ha fatto il resto. È una delle ipotesi su come è cominciata la vita. Il capitolo 0 è completo."
   },
-  "goal": "Obiettivo: costruisci un filamento lungo 32 mattoni."
+  "goal": "Obiettivo: costruisci un filamento lungo 32 mattoni.",
+  "hint": "Trascina"
 }

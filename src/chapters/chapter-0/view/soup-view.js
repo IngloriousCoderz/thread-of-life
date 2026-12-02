@@ -8,10 +8,12 @@ import {
 } from "../../../view/world-view.js"
 import { layOut, reachOf } from "../sim/shape.js"
 import { MAX_LENGTH } from "../sim/strands.js"
+import { drawHint, showsHint } from "./drag-hint.js"
 
 /**
  * How chapter 0's soup looks: the world, with every brick as a dot in its colour and
- * strands as supple chains of bricks bonded together, the longest one ringed. The goal is
+ * strands as supple chains of bricks bonded together, the longest one ringed, and
+ * the drag hint until the player first drags (`drag-hint.js`). The goal is
  * not shown: it is on the title card and in the menu. It reads the soup and never changes it.
  */
 
@@ -25,13 +27,14 @@ export function renderSoup(entity, ctx) {
   if (!soup) return
   const started = performance.now()
 
-  view = prepareView(view, soup)
+  view = prepareView(view, soup, () => ({ hint: {} }))
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
 
   drawWorld(ctx, soup, view, ticks)
   drawStrands(ctx, soup)
   drawPlaceLabels(ctx, soup, placeLabels(soup), pointer)
+  if (showsHint(soup, dragging)) drawHint(ctx, soup, view.hint)
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1

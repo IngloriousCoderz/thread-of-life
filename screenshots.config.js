@@ -40,7 +40,7 @@ const CHAPTER_1 = [
   "menu-it",
 ]
 // Chapter 0's scenarios, with bricks.
-const CHAPTER_0 = ["chapter-0", "chapter-0-it"]
+const CHAPTER_0 = ["chapter-0", "chapter-0-it", "drag-hint"]
 // Chapter 2's scenarios, sources without lipids; chapter 4's, with parasites; the
 // start screen's open at the root.
 const CHAPTER_2 = ["chapter-2", "chapter-2-it"]
@@ -218,6 +218,15 @@ const SCENARIOS = {
 
   async "chapter-0-it"(context) {
     await SCENARIOS["chapter-0"](context)
+  },
+
+  // Chapter 0 left alone: after 5 seconds the hint shows how to drag.
+  async "drag-hint"({ page, shoot }) {
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(6500)
+    await shoot("drag-hint")
+    await page.waitForTimeout(900)
+    await shoot("drag-hint-later")
   },
 
   // Chapter 2's title card, then its closing card.

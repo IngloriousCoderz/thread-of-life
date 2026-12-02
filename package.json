@@ -15,7 +15,7 @@
     "simulate": "node scripts/simulate.js",
     "batch": "node scripts/batch.js",
     "batch:report": "node scripts/batch-report.js",
-    "screenshots": "node scripts/screenshots.js",
+    "screenshots": "inglorious-capacitor screenshots",
     "lint": "eslint .",
     "format": "prettier --write .",
     "changeset": "changeset",
@@ -38,11 +38,11 @@
   "dependencies": {
     "@capacitor/core": "^8.6.3",
     "@capacitor/haptics": "^8.0.2",
-    "@inglorious/engine": "^24.8.0",
+    "@inglorious/engine": "^24.9.0",
     "@inglorious/i18n": "^2.1.2",
     "@inglorious/renderer-2d": "^22.3.0",
     "@inglorious/store": "^12.9.6",
-    "@inglorious/utils": "^5.8.0"
+    "@inglorious/utils": "^5.9.0"
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.3",
@@ -50,7 +50,7 @@
     "@capacitor/ios": "^8.6.3",
     "@changesets/cli": "^3.1.0",
     "@inglorious/babel-preset-inglorious-script": "^1.0.10",
-    "@inglorious/capacitor": "^0.5.2",
+    "@inglorious/capacitor": "^0.6.0",
     "@inglorious/eslint-config": "^1.2.2",
     "@vite-pwa/assets-generator": "^2.0.0",
     "eslint": "^10.16.0",

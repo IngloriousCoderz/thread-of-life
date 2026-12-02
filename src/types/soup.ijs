@@ -1,14 +1,18 @@
+import { sceneDrag } from "@inglorious/engine/behaviors/input/scene-drag.js"
 import { recorded } from "@inglorious/engine/behaviors/recorded.js"
+import {
+  choiceInAddress,
+  countInAddress,
+  noteInAddress,
+} from "@inglorious/engine/core/address.js"
 
 import { version } from "../../package.json"
 import { strokesAlong } from "../sim/brush.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { shownCard } from "../view/card-view.js"
-import { choiceInAddress, countInAddress, noteInAddress } from "./address.js"
 
 const { brushRadius } = WORLD_PARAMETERS
 const SMOOTHING = 0.1
-const FIRST_FINGER = 0
 
 // The seed comes from the address, `?seed=3`, and so may the tank, in place of the
 // chapter's (`?tank=rival-fortress`); T and N switch them while playing.
@@ -139,31 +143,13 @@ export function soupType(soups) {
       entity.ticksSinceUpdate = 0
     },
 
-    // a press on the scene: one on a card, or on its veil, is not
-    scenePress(entity, position) {
-      startDrag(entity, position)
-    },
-
-    mouseMove(entity, position, api) {
-      drag(entity, position, api)
-    },
-
-    mouseUp(entity) {
-      entity.dragging = false
-    },
-
-    sceneTouchStart(entity, position) {
-      startDrag(entity, position)
-    },
-
-    touchMove(entity, { index, position }, api) {
-      if (index === FIRST_FINGER) drag(entity, position, api)
-    },
-
-    touchEnd(entity, { index }) {
-      if (index !== FIRST_FINGER) return
-      entity.dragging = false
-      entity.pointer = null
+    // a drag across the scene (one on a card, or on its veil, is not) draws strokes,
+    // unless the soup is paused, so nothing piles up to be released all at once on resume
+    sceneDrag(entity, { from, to }, api) {
+      if (api.getEntity("game").paused) return
+      for (const stroke of strokesAlong(from, to, brushRadius / 2)) {
+        entity.strokes.push(rounded(stroke))
+      }
     },
 
     render(entity, ctx, api) {
@@ -171,26 +157,7 @@ export function soupType(soups) {
     },
   }
 
-  return [soup, recording]
-}
-
-function startDrag(entity, position) {
-  entity.pointer = position
-  entity.dragging = true
-}
-
-/**
- * Moving the pointer moves the brush; dragging also draws strokes, unless the soup is
- * paused, so nothing piles up to be released all at once on resume.
- */
-function drag(entity, position, api) {
-  const from = entity.pointer
-  entity.pointer = position
-  if (!entity.dragging || !from || api.getEntity("game").paused) return
-
-  for (const stroke of strokesAlong(from, position, brushRadius / 2)) {
-    entity.strokes.push(rounded(stroke))
-  }
+  return [soup, recording, sceneDrag()]
 }
 
 /** A stroke to a hundredth of a unit, which is plenty, and keeps a recording small. */

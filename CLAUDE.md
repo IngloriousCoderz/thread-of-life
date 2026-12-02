@@ -9,4 +9,4 @@ Before working on this project, read `docs/action-plan.md` (where we are, next a
 - `sim/` and `view/` folders (shared and in chapters) stay plain JS with typed arrays (measured ~13x faster than `v()` per agent); use `v()` and IngloriousScript everywhere else, positions as `v(x, 0, z)`.
 - The simulation (every `sim/` folder) must stay deterministic: all randomness goes through `createRng` with its state in the soup, never `Math.random` or `random()`.
 - Anything generic for games and simulations belongs upstream in Inglorious Forge (`../inglorious-forge`, commit on `main`). Pure physics goes in `@inglorious/utils/physics`, not in new packages. Candidates waiting to move are listed in `docs/action-plan.md`.
-- To check a visual change, run `pnpm screenshots [scenario]` (scenarios in `scripts/screenshots.js`; images in `screenshots/`). Add a scenario when a new moment is worth seeing.
+- To check a visual change, run `pnpm screenshots [scenario]` (scenarios in `screenshots.config.js`, played by `inglorious-capacitor screenshots`; images in `screenshots/`). Add a scenario when a new moment is worth seeing.

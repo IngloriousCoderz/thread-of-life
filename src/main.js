@@ -20,7 +20,7 @@ onDroppedJSON((session) => engine.notify("replayLoad", session), {
   onError: (file) => console.warn(`${file.name} is not a recording`),
 })
 
-// For scripts/screenshots.js, which needs to know where things are.
+// For screenshots.config.js, whose scenarios need to know where things are.
 if (import.meta.env.DEV) window.engine = engine
 
 /**

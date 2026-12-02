@@ -173,20 +173,20 @@ importers:
         specifier: ^8.0.2
         version: 8.0.2(@capacitor/core@8.6.3)
       '@inglorious/engine':
-        specifier: ^24.8.0
-        version: 24.8.0(@inglorious/store@12.9.6(@inglorious/utils@5.8.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+        specifier: ^24.9.0
+        version: 24.9.0(@inglorious/store@12.9.6(@inglorious/utils@5.9.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@inglorious/i18n':
         specifier: ^2.1.2
         version: 2.1.2(@typescript/typescript6@6.0.2)
       '@inglorious/renderer-2d':
         specifier: ^22.3.0
-        version: 22.3.0(@inglorious/engine@24.8.0(@inglorious/store@12.9.6(@inglorious/utils@5.8.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.8.0)
+        version: 22.3.0(@inglorious/engine@24.9.0(@inglorious/store@12.9.6(@inglorious/utils@5.9.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.9.0)
       '@inglorious/store':
         specifier: ^12.9.6
-        version: 12.9.6(@inglorious/utils@5.8.0)
+        version: 12.9.6(@inglorious/utils@5.9.0)
       '@inglorious/utils':
-        specifier: ^5.8.0
-        version: 5.8.0
+        specifier: ^5.9.0
+        version: 5.9.0
     devDependencies:
       '@capacitor/android':
         specifier: ^8.6.3
@@ -204,8 +204,8 @@ importers:
         specifier: ^1.0.10
         version: 1.0.10
       '@inglorious/capacitor':
-        specifier: ^0.5.2
-        version: 0.5.2(@types/node@26.6.11)
+        specifier: ^0.6.0
+        version: 0.6.0(@types/node@26.6.11)
       '@inglorious/eslint-config':
         specifier: ^1.2.2
         version: 1.2.2(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)))(eslint-plugin-simple-import-sort@14.0.0(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))
@@ -1145,13 +1145,13 @@ packages:
   '@inglorious/babel-preset-inglorious-script@1.0.10':
     resolution: {integrity: sha512-22fVm/e0oXD8e5/aCVlfZXh/Tfe30NDL8VVoI4XBTerqqlCMFPX1/2LWxmik3TEHkJG3QNMJUtKB8bAMwwK8wQ==}
 
-  '@inglorious/capacitor@0.5.2':
-    resolution: {integrity: sha512-YvrgRW3Bxe4u9lL2+ziIDqO+YTQU0C8LTSBOlZDHIngg406d+7pzKW8zhKNq0mte6PbPA/E8XUVFDg52P1AZEQ==}
+  '@inglorious/capacitor@0.6.0':
+    resolution: {integrity: sha512-FFoGCIYjK5PQtZEwFv/N8ALKy0ua275NxfXDwWu4Wd6hnCjeUN9HtAEoiF4heD2IIffcBUFEFEsaH5YT1IQtnA==}
     engines: {node: '>= 26'}
     hasBin: true
 
-  '@inglorious/engine@24.8.0':
-    resolution: {integrity: sha512-ChwjbdcoIy0nepHnW2ggk9nWA7884T0Y5ZLAX0rPOLuUf0oeUPddY2FOcUPolZINph73KZeFZlxMw3kLcVJrcw==}
+  '@inglorious/engine@24.9.0':
+    resolution: {integrity: sha512-GlwfCZidZpKfvosqFg9dIs9WeUQjqHvUHrPbuybe7RYMaeufewlmucFleb+RsVWg3AiAeacEFFM5loSQHuR8Uw==}
     engines: {node: '>= 26'}
     peerDependencies:
       '@inglorious/store': ^12.9.6
@@ -1196,8 +1196,8 @@ packages:
     peerDependencies:
       '@inglorious/utils': ^5.7.0
 
-  '@inglorious/utils@5.8.0':
-    resolution: {integrity: sha512-eZrYtRhVSXG21rTp9XFo/J+k0Aaa86GR9H08Ixq2UEpCiIfes8+t+Pohw8QQ8U4xhCvAIEXeHZMiRF9MLSZXZg==}
+  '@inglorious/utils@5.9.0':
+    resolution: {integrity: sha512-aE89jk3K5D1XDyiZh+Ma/H8GCZRsSkfI3kN6ngCHyTxYD0CAIU1TXzAkc18xIb/6V3ng36tWPwOCOtEPl2+ggw==}
     engines: {node: '>= 26'}
 
   '@ionic/cli-framework-output@2.2.8':
@@ -4650,7 +4650,7 @@ snapshots:
     dependencies:
       '@inglorious/babel-plugin-inglorious-script': 1.4.5
 
-  '@inglorious/capacitor@0.5.2(@types/node@26.6.11)':
+  '@inglorious/capacitor@0.6.0(@types/node@26.6.11)':
     dependencies:
       '@capacitor/assets': 4.0.0(@types/node@26.6.11)
       '@trapezedev/project': 7.1.13
@@ -4662,10 +4662,10 @@ snapshots:
       - encoding
       - supports-color
 
-  '@inglorious/engine@24.8.0(@inglorious/store@12.9.6(@inglorious/utils@5.8.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
+  '@inglorious/engine@24.9.0(@inglorious/store@12.9.6(@inglorious/utils@5.9.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
     dependencies:
-      '@inglorious/store': 12.9.6(@inglorious/utils@5.8.0)
-      '@inglorious/utils': 5.8.0
+      '@inglorious/store': 12.9.6(@inglorious/utils@5.9.0)
+      '@inglorious/utils': 5.9.0
     optionalDependencies:
       vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
@@ -4684,17 +4684,17 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@inglorious/renderer-2d@22.3.0(@inglorious/engine@24.8.0(@inglorious/store@12.9.6(@inglorious/utils@5.8.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.8.0)':
+  '@inglorious/renderer-2d@22.3.0(@inglorious/engine@24.9.0(@inglorious/store@12.9.6(@inglorious/utils@5.9.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.9.0)':
     dependencies:
-      '@inglorious/engine': 24.8.0(@inglorious/store@12.9.6(@inglorious/utils@5.8.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
-      '@inglorious/utils': 5.8.0
+      '@inglorious/engine': 24.9.0(@inglorious/store@12.9.6(@inglorious/utils@5.9.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+      '@inglorious/utils': 5.9.0
 
-  '@inglorious/store@12.9.6(@inglorious/utils@5.8.0)':
+  '@inglorious/store@12.9.6(@inglorious/utils@5.9.0)':
     dependencies:
-      '@inglorious/utils': 5.8.0
+      '@inglorious/utils': 5.9.0
       mutative: 2.0.2
 
-  '@inglorious/utils@5.8.0': {}
+  '@inglorious/utils@5.9.0': {}
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:

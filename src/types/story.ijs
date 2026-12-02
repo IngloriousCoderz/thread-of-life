@@ -1,9 +1,12 @@
+import {
+  notePageInAddress,
+  pageInAddress,
+} from "@inglorious/engine/core/address.js"
 import { fsm } from "@inglorious/store/fsm"
 import { scenes } from "@inglorious/store/scenes"
 
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { cardButtons, menuHeight, veilOver } from "../view/card-view.js"
-import { notePageInAddress, pageInAddress } from "./address.js"
 
 // The cards of the story, shown by the game's state machine over the soup. Texts are
 // catalogue keys, translated when drawn: a chapter's under its folder's name (see

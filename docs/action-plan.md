@@ -17,7 +17,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 ## Next actions
 
-1. **Step 8, recorder:** try it by hand (play, R, drop the file on the page). Possible before playtests: a Save recording button in the pause menu, for touch screens and testers who do not know R; saving the session in local storage, so closing the tab does not lose it.
+1. **Step 8, recorder:** check by hand the session kept across a closed tab (play, close the tab, reopen, R: both visits in the file). Then step 9.
 2. **Lesson from 5d, to keep in mind:** make fitness matter more, and be visible.
 3. Postponed to step 9 (observatory): a legend for the symbols and a HUD without technical numbers.
 4. **Step 9, onboarding:** a first tester, in a rush and not reading, did not understand she had to drag to make a current in chapter 0. Consider a hint that shows the drag (an animated hand or stroke) if the player has not dragged after a few seconds.

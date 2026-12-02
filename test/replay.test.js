@@ -1,7 +1,7 @@
 import { createGame } from "@inglorious/engine/test.js"
 import { fingerprint } from "@inglorious/utils/data-structures/object.js"
 import { v } from "@inglorious/utils/v.js"
-import { describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi } from "vitest"
 
 import { createSoup, runSoup } from "@/chapters/chapter-0/sim/soup.js"
 import { TANKS } from "@/chapters/chapter-0/sim/tanks.js"
@@ -15,10 +15,20 @@ vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
 })
 vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {})
 
+// each test starts with nothing kept, as in a new browser
+beforeEach(() => {
+  localStorage.clear()
+})
+
 /** R, with a page to hand the file to. */
 function pressSave(game) {
+  withPage(() => game.press("KeyR"))
+}
+
+/** Runs `act` with a page that saving a file can use. */
+function withPage(act) {
   vi.stubGlobal("document", { createElement: () => ({ click() {} }) })
-  game.press("KeyR")
+  act()
   vi.unstubAllGlobals()
 }
 
@@ -41,6 +51,45 @@ describe("recording", () => {
     expect(second.about.seed).toBe(2)
     expect(Object.keys(first.inputs).length).toBeGreaterThan(0)
     expect(first.ticks).toBeGreaterThan(0)
+  })
+
+  test("the pause menu's button saves it too, and the menu stays", async () => {
+    const game = createGame(gameConfig)
+    game.advance(0.1)
+    game.press("Space").advance(0.1) // Play
+    game.press("Space").advance(0.5) // Begin
+    drag(game)
+    game.advance(1)
+    game.press("Escape").advance(0.1)
+
+    const before = saved.length
+    const at = v(...game.entity("save-recording").position)
+    withPage(() =>
+      game.notify("mouseDown", at).notify("mouseUp", at).advance(0.1),
+    )
+
+    expect(saved).toHaveLength(before + 1)
+    expect((await lastSaved()).runs).toHaveLength(1)
+    game.check(game.entity("game").state === "menu", "still the menu")
+  })
+
+  test("a tab closed and opened again carries the session on", async () => {
+    const closed = createGame(gameConfig)
+    closed.advance(0.1)
+    closed.press("Space").advance(0.1) // Play
+    closed.press("Space").advance(0.5) // Begin
+    drag(closed)
+    closed.press("KeyN").advance(0.1) // a new run: the session is stored
+
+    const reopened = createGame(gameConfig)
+    reopened.advance(0.1)
+    reopened.press("Space").advance(0.1)
+    reopened.press("Space").advance(0.5)
+    pressSave(reopened)
+
+    const { runs } = await lastSaved()
+    expect(runs).toHaveLength(2)
+    expect(Object.keys(runs[0].inputs).length).toBeGreaterThan(0)
   })
 
   test("a run plays back the same without the game, with runSoup", async () => {
@@ -115,7 +164,7 @@ describe("replay", () => {
   })
 })
 
-/** Chapter 0 played with a drag, then again with the next seed, and saved with R. */
+/** Chapter 0 played with a drag, then again with the next seed, and saved with R, in another browser. */
 async function recordSession() {
   const game = createGame(gameConfig)
   game.advance(0.1)
@@ -127,6 +176,7 @@ async function recordSession() {
   drag(game)
   game.advance(1)
   pressSave(game)
+  localStorage.clear() // made in a tester's browser, not this one
   return lastSaved()
 }
 

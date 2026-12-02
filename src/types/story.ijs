@@ -141,6 +141,7 @@ export function story(chapters) {
             ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
             RESTART,
             CHOOSE,
+            SAVE,
             TO_TITLE,
           ],
           { text: `${chapterOf(game).key}.goal` },
@@ -275,6 +276,11 @@ const CHOOSE = {
   id: "choose",
   label: "menu.chapters",
   action: "chooseChapter",
+}
+const SAVE = {
+  id: "save-recording",
+  label: "menu.saveRecording",
+  action: "saveRecording",
 }
 const BACK = { id: "back", label: "menu.back", action: "back" }
 

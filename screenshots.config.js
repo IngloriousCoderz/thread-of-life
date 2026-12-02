@@ -407,6 +407,33 @@ const SCENARIOS = {
     await shoot("replay-over")
   },
 
+  // A drag, the tab closed and opened again, R: the file still holds the drag.
+  async kept({ page, at }) {
+    await page.mouse.move(...at(120, 300))
+    await page.mouse.down()
+    for (let x = 140; x <= 500; x += 20) {
+      await page.mouse.move(...at(x, 300))
+      await page.waitForTimeout(16)
+    }
+    await page.mouse.up()
+    await page.waitForTimeout(6000) // past the recorder's 5 seconds between stores
+    await page.reload()
+    await page.waitForTimeout(3000)
+    // the saved file is caught as the page hands it to the browser
+    await page.evaluate(() => {
+      window.saved = new Promise((resolve) => {
+        HTMLAnchorElement.prototype.click = function () {
+          fetch(this.href).then((response) => resolve(response.json()))
+        }
+      })
+    })
+    await page.keyboard.press("KeyR")
+    const { runs } = await page.evaluate(() => window.saved)
+    if (!runs.some(({ inputs }) => Object.keys(inputs).length)) {
+      throw new Error("The visit before the reload was not kept")
+    }
+  },
+
   // Four drags from the left hot source towards the empty right one.
   async colonize({ page, at, shoot }) {
     for (let drag = 0; drag < 4; drag++) {

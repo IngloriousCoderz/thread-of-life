@@ -44,6 +44,8 @@ export function startTank(tanks, chapterTank) {
  * Every soup played is recorded, run by run, with the strokes at each tick (see
  * `recorded`): R saves the session as a file, and a file dropped on the game
  * (`replayLoad`) plays it back with the player's strokes in place of the pointer's.
+ * The session is also kept in local storage, so a tab closed and opened again
+ * carries it on.
  * `replay` says where the replay is, null when there is none.
  */
 export function soupType(soups) {
@@ -88,6 +90,7 @@ export function soupType(soups) {
     format: "out-of-the-goo/recording",
     build: version,
     name: "out-of-the-goo",
+    storageKey: "out-of-the-goo/session",
   })
 
   const soup = {

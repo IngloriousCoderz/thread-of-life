@@ -190,7 +190,8 @@ export function absorb({ cells, fields, params }, cell, at) {
 export function divide(soup, cell, rng) {
   const { agents, cells, params, tick } = soup
   const angle = rng.random() * Math.PI * 2
-  const reach = cellRadius(params, cells.members[cell]) / 2
+  // each half moves a whole radius away, so the two land side by side, not overlapping
+  const reach = cellRadius(params, cells.members[cell])
   const offsetX = Math.cos(angle) * reach
   const offsetZ = Math.sin(angle) * reach
   const twin = addCell(

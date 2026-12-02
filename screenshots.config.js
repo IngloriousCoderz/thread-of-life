@@ -340,6 +340,48 @@ const SCENARIOS = {
     })
   },
 
+  // Chapter 3's spotlight: a protocell of the line, full, is made to divide in the
+  // middle of the tank, and the goal is reached: the camera closes in, the protocell
+  // splits, the camera pulls back, then the card.
+  async division({ page, shoot }) {
+    await page.waitForTimeout(500)
+    await page.evaluate(async () => {
+      const { addCell, divide } =
+        await import("/src/chapters/chapter-1/sim/protocells.js")
+      const { addAgent } =
+        await import("/src/chapters/chapter-1/sim/replicators.js")
+      const { GENOME_LENGTH } =
+        await import("/src/chapters/chapter-1/sim/genome.js")
+      const { soup } = window.engine._store.getEntity("soup")
+      const { params } = soup
+      const members = params.cellSplit + 3
+      const cell = addCell(soup.cells, 400, 300, 2 * params.membraneLipids, 0)
+      for (let member = 0; member < members; member++) {
+        const agent = addAgent(soup.agents, 400, 300, (genomes, offset) =>
+          genomes.fill(0, offset, offset + GENOME_LENGTH),
+        )
+        soup.agents.host[agent] = cell
+      }
+      soup.cells.members[cell] = members
+      soup.cells.replicators[cell] = members
+      let toss = 0
+      divide(soup, cell, { random: () => (toss++ % 2 ? 0.7 : 0.3) })
+      window.engine._store.notify("chapterComplete")
+    })
+    for (const [label, ms] of [
+      ["closing-in", 600],
+      ["whole", 900],
+      ["splitting", 1300],
+      ["split", 1300],
+      ["pulling-back", 1100],
+    ]) {
+      await page.waitForTimeout(ms)
+      await shoot(`division-${label}`)
+    }
+    await page.waitForTimeout(1500)
+    await shoot("division-complete")
+  },
+
   // The game over card, as when the line is lost.
   async "game-over"({ page, shoot }) {
     await page.evaluate(() => window.engine._store.notify("lineLost"))

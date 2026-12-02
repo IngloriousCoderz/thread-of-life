@@ -7,6 +7,7 @@ import { scenes } from "@inglorious/store/scenes"
 
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { cardButtons, menuHeight, veilOver } from "../view/card-view.js"
+import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
 
 // The cards of the story, shown by the game's state machine over the soup. Texts are
 // catalogue keys, translated when drawn: a chapter's under its folder's name (see
@@ -46,7 +47,12 @@ export function canQuit() {
  *   chapter, choose one, or quit where the game can close itself (`canQuit`).
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
- * - "complete": its closing card over the paused soup; Space or "Keep playing" plays
+ * - "spotlight": the goal is reached and the soup stops there: the camera closes in on
+ *   what reached it, shows what happened and pulls back (see `view/spotlight.js`),
+ *   for chapters with a `spotlight(soup)` that finds something to show. Its seconds
+ *   run while the soup is paused (the game `updatesWhilePaused`); Space, Esc's menu
+ *   aside, or a click skips to the closing card.
+ * - "complete": its closing card over the paused soup, after the spotlight if any; Space or "Keep playing" plays
  *   on, "Next chapter" starts the next one.
  * - "sandbox": playing on after the goal.
  * - "gameOver": the line is lost (the chapter's `isLost`), while playing or playing
@@ -77,6 +83,7 @@ export function story(chapters) {
   function start(entity, number, api) {
     entity.chapter = number
     entity.state = "intro"
+    entity.spotlight = null
     const { tank, soup, founded = false } = chapterOf(entity)
     api.notify("chapterStart", {
       soup: soup.key,
@@ -93,6 +100,7 @@ export function story(chapters) {
   /** Back to the start screen, with no soup behind it, and the address back to the root. */
   function toTitle(entity, _, api) {
     entity.state = "title"
+    entity.spotlight = null
     api.notify("leaveChapter")
     notePageInAddress(
       "",
@@ -154,6 +162,7 @@ export function story(chapters) {
       gameOver: () => gameOverCards([RETRY, TO_TITLE]),
       controls: () => controlsCards([BACK]),
       playing: (game) => observatoryButton(chapterOf(game)),
+      spotlight: () => [SKIP_SPOTLIGHT],
       sandbox: (game) => observatoryButton(chapterOf(game)),
       chapters: () =>
         menuCards("chapters", "chapters.title", [
@@ -193,11 +202,27 @@ export function story(chapters) {
         },
 
         chapterComplete(entity, _, api) {
-          entity.state = "complete"
           api.notify("pause")
+          const { soup } = api.getEntity("soup")
+          const subject = soup && chapterOf(entity).spotlight?.(soup)
+          if (!subject) {
+            entity.state = "complete"
+            return
+          }
+          entity.spotlight = { ...subject, time: 0 }
+          entity.state = "spotlight"
         },
 
         lineLost: gameOver,
+        openMenu,
+      },
+      spotlight: {
+        update(entity, dt) {
+          entity.spotlight.time += dt
+          if (entity.spotlight.time >= SPOTLIGHT_LENGTH) closeSpotlight(entity)
+        },
+        togglePause: closeSpotlight,
+        skipSpotlight: closeSpotlight,
         openMenu,
       },
       complete: {
@@ -259,12 +284,27 @@ export function story(chapters) {
   ]
 }
 
+/** The spotlight is over, or skipped: the closing card, over the paused soup. */
+function closeSpotlight(entity) {
+  entity.state = "complete"
+  entity.spotlight = null
+}
+
 /** A recorded session plays back: the soup alone, running. */
 function replayStart(entity, _, api) {
   entity.state = "replay"
   api.notify("resume")
 }
 
+// a click anywhere skips the spotlight: the veil is pressable, and invisible
+const SKIP_SPOTLIGHT = {
+  type: "Veil",
+  id: "skip-spotlight",
+  action: "skipSpotlight",
+  position: CARD.position,
+  layer: CARD.layer,
+  collisions: CARD.collisions,
+}
 const PLAY = { id: "play", label: "title.play", action: "playGame" }
 const QUIT = { id: "quit", label: "title.quit", action: "quitGame" }
 const TO_TITLE = { id: "to-title", label: "menu.toTitle", action: "toTitle" }

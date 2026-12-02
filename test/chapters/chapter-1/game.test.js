@@ -1,12 +1,13 @@
 import { createGame } from "@inglorious/engine/test.js"
 import { sample } from "@inglorious/utils/data-structures/field.js"
+import { createRng } from "@inglorious/utils/math/rng.js"
 import { v } from "@inglorious/utils/v.js"
 import { beforeEach, describe, expect, test } from "vitest"
 
 import { chapter1 } from "@/chapters/chapter-1/chapter.ijs"
 import { GENOME_LENGTH } from "@/chapters/chapter-1/sim/genome.js"
 import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
-import { addCell } from "@/chapters/chapter-1/sim/protocells.js"
+import { addCell, divide } from "@/chapters/chapter-1/sim/protocells.js"
 import { addAgent } from "@/chapters/chapter-1/sim/replicators.js"
 import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
 import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
@@ -15,6 +16,7 @@ import { chapter3 } from "@/chapters/chapter-3/chapter.ijs"
 import { chapter4 } from "@/chapters/chapter-4/chapter.ijs"
 import gameConfig, { CHAPTERS } from "@/game.ijs"
 import { hudText } from "@/types/hud.ijs"
+import { SPOTLIGHT_LENGTH } from "@/view/spotlight.js"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
 
@@ -177,6 +179,59 @@ describe("game", () => {
     game.press("Space").advance(1)
     game.check(game.entity("game").state === "sandbox", "Space plays on")
     game.check(game.entity("soup").soup.tick > tick, "the soup turns again")
+  })
+
+  test("in chapter 3 the goal is shown first: the camera closes in on the division, then the card", () => {
+    const fresh = atChapter("chapter-3")
+    fresh.press("Space").advance(0.1)
+    divideInSoup(fresh.entity("soup").soup)
+
+    fresh.notify("chapterComplete").advance(0.1)
+    const tick = fresh.entity("soup").soup.tick
+    fresh.check(
+      fresh.entity("game").state === "spotlight",
+      "the spotlight comes first",
+    )
+    fresh.check(
+      fresh.entity("game").spotlight?.kind === "division",
+      "on the division",
+    )
+    fresh.check(
+      hudText(CHAPTERS, fresh.entity("hud"), {
+        getEntity: (id) => fresh.entity(id),
+      }) === "",
+      "with nothing over it",
+    )
+
+    fresh.advance(SPOTLIGHT_LENGTH / 2)
+    fresh.check(
+      fresh.entity("game").state === "spotlight",
+      "it lasts a few seconds",
+    )
+    fresh.check(fresh.entity("soup").soup.tick === tick, "the soup holds still")
+
+    fresh.advance(SPOTLIGHT_LENGTH / 2 + 0.2)
+    fresh.check(fresh.entity("game").state === "complete", "then the card")
+    fresh.check(!fresh.entity("game").spotlight, "and the spotlight is over")
+  })
+
+  test("Space or a click skips the spotlight", () => {
+    for (const skip of [
+      (fresh) => fresh.press("Space"),
+      (fresh) => {
+        fresh.notify("mouseDown", v(50, 0, 50))
+        fresh.notify("mouseUp", v(50, 0, 50))
+      },
+    ]) {
+      const fresh = atChapter("chapter-3")
+      fresh.press("Space").advance(0.1)
+      divideInSoup(fresh.entity("soup").soup)
+      fresh.notify("chapterComplete").advance(0.1)
+
+      skip(fresh)
+      fresh.advance(0.1)
+      fresh.check(fresh.entity("game").state === "complete", "the card at once")
+    }
   })
 
   test("while a card is up, only its button goes on", () => {
@@ -589,11 +644,31 @@ describe("start screen", () => {
 
 /** A new game, past the start screen and the chapter selector: chapter 1's title card. */
 function atChapterOne() {
+  return atChapter("chapter-1")
+}
+
+/** A new game, past the start screen and the chapter selector: a chapter's title card. */
+function atChapter(key) {
   const game = createGame(gameConfig)
   game.advance(0.1)
   pressButton(game, "choose")
-  pressButton(game, "play-chapter-1")
+  pressButton(game, `play-${key}`)
   return game
+}
+
+/** A protocell of the line that has just divided, in the game's soup. */
+function divideInSoup(soup) {
+  const members = soup.params.cellSplit + 1
+  const cell = addCell(soup.cells, 300, 300, 2 * soup.params.membraneLipids, 0)
+  for (let member = 0; member < members; member++) {
+    const agent = addAgent(soup.agents, 300, 300, (genomes, offset) =>
+      genomes.fill(0, offset, offset + GENOME_LENGTH),
+    )
+    soup.agents.host[agent] = cell
+  }
+  soup.cells.members[cell] = members
+  soup.cells.replicators[cell] = members
+  divide(soup, cell, createRng(3))
 }
 
 /** Clicks a card's button, as the mouse would. */

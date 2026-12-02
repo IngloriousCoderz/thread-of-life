@@ -26,7 +26,7 @@ import { gameControls } from "./types/game-controls.ijs"
 import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
 import { startChapter, story } from "./types/story.ijs"
-import { CardButton, renderCard, shownCard } from "./view/card-view.js"
+import { CardButton, renderCard, shownCard, Veil } from "./view/card-view.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
@@ -60,6 +60,7 @@ export default {
     Game: [gameControls, ...story(CHAPTERS)],
     Card: { render: renderCard },
     CardButton,
+    Veil,
     Soup: soupType(SOUPS),
     Hud: hud(CHAPTERS),
   },
@@ -89,6 +90,8 @@ export default {
       timeScale: 1,
       state: CHAPTER >= 0 ? "intro" : "title",
       chapter: Math.max(CHAPTER, 0), // the number of the chapter being played
+      spotlight: null, // what the camera closes in on once the goal is reached
+      updatesWhilePaused: true, // the spotlight's seconds run over the paused soup
     },
 
     soup: {

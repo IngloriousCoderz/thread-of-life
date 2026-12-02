@@ -1,4 +1,4 @@
-import { button } from "@inglorious/engine/behaviors/ui/button.js"
+import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
 import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderText } from "@inglorious/renderer-2d/text.js"
 
@@ -175,6 +175,12 @@ export const CardButton = [
     },
   },
 ]
+
+/**
+ * An invisible veil over the tank that notifies its `action` when pressed: a click
+ * anywhere, not on the scene, as in a cutscene that a click skips.
+ */
+export const Veil = [button(), pressable()]
 
 /** The card shown in the game's current state, if any. */
 export function shownCard(api) {

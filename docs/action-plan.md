@@ -19,13 +19,16 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 1. **Lesson from 5d, to keep in mind:** make fitness matter more, and be visible.
 2. **Step 9, next:** a legend for the symbols (the observatory, the drag hint, the goal counter and the lighter HUD are in: journal, Step 9); then playtests, recording each session. `?debug=1` brings back the technical HUD.
-3. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
+3. **Spotlights (game design document, Showing what happens):** chapter 3's ending is built; next the chapter 0 → 1 handover (chapter 0's strand copying itself, chapter 1 opening on it brick by brick, before the title card), then the other chapters one at a time, each with a screenshot scenario.
+4. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
 
 ## Open notes
 
 - **Screenshot `chapter-4-graph`:** times out waiting for a protocell (120 s at 16× in chapter 4's tank), with the old script too; give it a seed where one forms, or wait for something else.
 - **`devMode`:** it can now be turned on (store 12.9.5), but stays off by default: Redux DevTools might slow down serialising the fields at every event. To try once the fields exist.
 - **Title:** _Out of the Goo_ (game design document, Vision); before publishing, check itch.io, Steam, trademarks and domains. _The Selfish Gene_ was ruled out: an HTML5 game with that name appeared on itch.io in mid-November 2026, and it is also Dawkins's book title.
+
+- **HUD in chapter 3:** "Protocells that have divided: 2 of 1" once a protocell divides, since both halves count (`dividedProtocells`).
 
 ## Forge candidates
 
@@ -36,4 +39,5 @@ Generic code for games and simulations goes to forge as soon as it works here, n
 | Stam-style current and conservative transport                                                 | `src/sim/fluid.js`, `src/sim/transport.js`             | `@inglorious/utils/physics`, as pure functions (not a new package); the pull towards the settling current becomes an option | After tuning                                                          |
 | Drawing a field as a smoothed image                                                           | `paintFields`/`drawFields` in `src/view/world-view.js` | `@inglorious/renderer-2d`, with colours passed as a function                                                                | After tuning                                                          |
 | Dots carried by a field and born in proportion to a concentration                             | `updateMotes` in `src/view/world-view.js`              | Together with field drawing                                                                                                 | Together with the item above                                          |
+| `zoomOn`, a camera easing between the whole view and a point close up                         | `src/view/world-view.js`                               | `@inglorious/renderer-2d`, with the view's size in place of the soup's params                                               | Once the spotlights of the other chapters have used it                |
 | A card with stacked or side-by-side buttons, and `pressable()` notifying a button's `payload` | `src/view/card-view.js`, `src/types/story.ijs`         | `Card` in `@inglorious/renderer-2d` or the engine; `payload` in `pressable()`                                               | Now: the menu and the chapter selector are the second and third cards |

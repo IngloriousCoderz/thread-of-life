@@ -1,4 +1,5 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
+import { smoothstep } from "@inglorious/utils/math/easing.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
 
@@ -218,7 +219,7 @@ function drawMotes(ctx, motes) {
  * `ctx.save()` and `ctx.restore()`.
  */
 export function zoomOn(ctx, { params }, [x, , z], zoom, closeness) {
-  const eased = closeness * closeness * (3 - 2 * closeness)
+  const eased = smoothstep(closeness)
   const scale = 1 + (zoom - 1) * eased
   const anchorX = x + (params.width / 2 - x) * eased
   const anchorY = -z + (-params.depth / 2 + z) * eased

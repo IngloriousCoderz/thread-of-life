@@ -33,7 +33,8 @@ export function hudText(chapters, entity, api) {
   const { paused, timeScale, chapter, state } = api.getEntity("game")
   const { soup, kind, tank, seed, msPerTick, ticksPerFrame, replay } =
     api.getEntity("soup")
-  if (!soup) return ""
+  // a spotlight is a cutscene: nothing over it
+  if (!soup || state === "spotlight") return ""
 
   const lines = []
   if (replay) lines.push(replayLine(replay))

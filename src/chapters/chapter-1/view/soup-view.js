@@ -1,4 +1,5 @@
 import { drawSourceTimers } from "../../../view/labels.js"
+import { shotAt, SPOTLIGHT_ZOOM, spotlightOf } from "../../../view/spotlight.js"
 import {
   BRICK_COLORS,
   drawBrush,
@@ -21,6 +22,7 @@ import {
   drawCells,
   noticeCells,
 } from "./cells-view.js"
+import { divisionFocus, posedDivision } from "./division.js"
 import { createHistory, drawGraph, recordHistory } from "./graph.js"
 import {
   createTraitHistory,
@@ -37,6 +39,9 @@ import { agentUnder, drawLabels } from "./tooltips.js"
  * A soup founded on chapter 0's strand opens close on its first replicator, a copy
  * of that strand, and pulls back to the whole tank once play begins: the strand
  * built brick by brick is one of many in the soup.
+ *
+ * In a spotlight (`view/spotlight.js`) the camera closes in on what reached the goal
+ * and plays it, with nothing else on top: a protocell's division (`division.js`).
  */
 
 const PULL_BACK_ZOOM = 6
@@ -45,9 +50,12 @@ const PULL_BACK_TICKS = 120 // ticks to pull back to the whole tank
 
 let view
 
-export function renderSoup(entity, ctx) {
-  const { soup, pointer, dragging, founded, founder } = entity
+export function renderSoup(entity, ctx, api) {
+  const { soup, founded, founder } = entity
   if (!soup) return
+  const spotlight = spotlightOf(api)
+  const pointer = spotlight ? null : entity.pointer
+  const dragging = spotlight ? false : entity.dragging
   const started = performance.now()
 
   view = prepareView(view, soup, () => ({
@@ -64,22 +72,20 @@ export function renderSoup(entity, ctx) {
   recordHistory(view.history, soup, dragging)
   recordTraits(view.traits, soup)
 
-  const closeness =
-    founded && founder && soup.agents.count
-      ? 1 -
-        Math.min(1, Math.max(0, soup.tick - PULL_BACK_HOLD) / PULL_BACK_TICKS)
-      : 0
+  const { shown, focus, zoom, closeness } = spotlight
+    ? spotlightShot(soup, spotlight)
+    : pullBackShot(soup, founded && founder)
   ctx.save()
-  if (closeness > 0) {
-    zoomOn(ctx, soup, agentPosition(soup, 0), PULL_BACK_ZOOM, closeness)
-  }
+  if (closeness > 0) zoomOn(ctx, soup, focus, zoom, closeness)
 
   drawWorld(ctx, soup, view, ticks)
   drawEffects(ctx, view.events, BRICK_COLORS)
   const agent = pointer ? agentUnder(soup, pointer) : -1
-  drawCells(ctx, soup, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
+  drawCells(ctx, shown, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
+  // the division being shown would flash where it ends up before it happens
+  if (spotlight) view.cells.flashes.length = 0
   drawCellFlashes(ctx, view.cells)
-  drawAgents(ctx, soup, agent)
+  drawAgents(ctx, shown, agent)
   ctx.restore()
   // names and timers keep their size, so they wait for the camera to pull back
   if (closeness === 0) {
@@ -87,9 +93,43 @@ export function renderSoup(entity, ctx) {
     drawLabels(ctx, soup, pointer)
   }
 
-  drawGraph(ctx, soup, view.history)
-  if (entity.observatory) drawObservatory(ctx, soup, view.traits)
+  if (!spotlight) {
+    drawGraph(ctx, soup, view.history)
+    if (entity.observatory) drawObservatory(ctx, soup, view.traits)
+  }
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
+}
+
+/**
+ * The camera for a soup founded on chapter 0's strand: close on its first
+ * replicator, pulling back once play begins.
+ */
+function pullBackShot(soup, isFounded) {
+  const closeness =
+    isFounded && soup.agents.count
+      ? 1 -
+        Math.min(1, Math.max(0, soup.tick - PULL_BACK_HOLD) / PULL_BACK_TICKS)
+      : 0
+  return {
+    shown: soup,
+    focus: closeness > 0 ? agentPosition(soup, 0) : null,
+    zoom: PULL_BACK_ZOOM,
+    closeness,
+  }
+}
+
+/** The camera and the posed soup for a spotlight, or the soup as it is if there is nothing to pose. */
+function spotlightShot(soup, spotlight) {
+  const focus =
+    spotlight.kind === "division" ? divisionFocus(soup, spotlight) : null
+  if (!focus) return { shown: soup, focus: null, zoom: 1, closeness: 0 }
+  const { closeness, act } = shotAt(spotlight)
+  return {
+    shown: posedDivision(soup, spotlight, act),
+    focus,
+    zoom: SPOTLIGHT_ZOOM,
+    closeness,
+  }
 }

@@ -1,6 +1,6 @@
 /**
  * The shape of a strand. An RNA strand is supple: it bends every few bricks, so in
- * water a long one is a loose coil, not a rod, and how it bends depends on its
+ * water a long one meanders, neither a rod nor a clump, and how it bends depends on its
  * sequence. Here each bond turns by an angle set by the two bricks it joins (`FOLD`),
  * so the same sequence always takes the same shape, and adding a brick at either end
  * leaves the rest as it was. The strand's `angle` turns the whole shape.
@@ -12,13 +12,14 @@
 export const BRICK_SPACING = 6 // between the centres of two bonded bricks
 
 // The turn of a bond, in radians, by the bricks it joins: FOLD[first][second].
-// Fixed numbers, large and mixed so that most sequences coil: a strand bends
-// about every other brick, as RNA does.
+// Fixed numbers, mixed in sign and at most about 53°, so that a strand meanders
+// like a worm: it turns at every bond, but gently, and a long one is a loose
+// wavy string rather than a tight clump.
 const FOLD = [
-  [1.8, -0.8, 2.2, -2.0],
-  [0.6, 2.1, -1.6, 1.2],
-  [-2.3, 1.0, 1.5, -0.6],
-  [1.4, -2.1, 0.4, 1.9],
+  [0.72, -0.32, 0.88, -0.8],
+  [0.24, 0.84, -0.64, 0.48],
+  [-0.92, 0.4, 0.6, -0.24],
+  [0.56, -0.84, 0.16, 0.76],
 ]
 
 /** The turn of the bond after position `at` in a row of bricks. */

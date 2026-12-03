@@ -116,7 +116,7 @@ export function moveStrands(soup, rng) {
 /**
  * Strands in contact may bond end to end, on a mineral or in a pore: two free bricks,
  * a brick and a strand, or two strands. Each strand bonds at most once a tick; the
- * one it bonds with leaves the pool.
+ * shorter of the two leaves the pool, its bricks joining the longer where it lies.
  */
 export function joinStrands(soup, rng) {
   const { strands, params } = soup
@@ -161,10 +161,14 @@ export function joinStrands(soup, rng) {
     const chance = place === MINERAL ? params.joinOnMineral : params.joinInPore
     if (rng.random() >= chance) continue
 
-    bond(strands, strand, partner, rng.random() < 0.5)
+    // the longer keeps its place and the shorter joins on at its end, so a strand
+    // never jumps round a brick that bonds with it
+    const [kept, joining] =
+      strands.length[partner] > length ? [partner, strand] : [strand, partner]
+    bond(strands, kept, joining, rng.random() < 0.5)
     taken[strand] = 1
     taken[partner] = 1
-    gone.push(partner)
+    gone.push(joining)
   }
 
   // highest first, so the strand moved into a freed place has been dealt with

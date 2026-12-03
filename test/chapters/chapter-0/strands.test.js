@@ -1,3 +1,4 @@
+import { createRng } from "@inglorious/utils/math/rng.js"
 import { describe, expect, test } from "vitest"
 
 import { runExperiment } from "@/chapters/chapter-0/sim/experiment.js"
@@ -5,6 +6,7 @@ import { BRICK_SPACING, layOut } from "@/chapters/chapter-0/sim/shape.js"
 import { createSoup, runSoup } from "@/chapters/chapter-0/sim/soup.js"
 import {
   bond,
+  joinStrands,
   MAX_LENGTH,
   measure,
   MINERAL,
@@ -87,6 +89,29 @@ describe("chapter 0's strands", () => {
     runSoup(soup, 1)
     expect(strands.count).toBe(1)
     expect(strands.length[0]).toBe(10)
+  })
+
+  test("a brick joining a longer strand leaves the strand where it was", () => {
+    const soup = pairAt(600, 300, { joinOnMineral: 1 })
+    const { strands } = soup
+    strands.bricks.set([0, 1, 2, 3, 0], MAX_LENGTH)
+    strands.length[1] = 5
+    strands.angle[1] = 0.5
+    measure(strands, 1)
+    const own = bricksAt(strands, 1)
+
+    joinStrands(soup, createRng({ state: soup.rng }))
+    expect(strands.count).toBe(1)
+    const joined = bricksAt(strands, 0)
+    const kept = joined.slice(0, 5)
+    const keptLater = joined.slice(1, 6)
+    const close = (points) =>
+      points.every(
+        ([x, z], index) =>
+          Math.abs(x - own[index][0]) < 1e-6 &&
+          Math.abs(z - own[index][1]) < 1e-6,
+      )
+    expect(close(kept) || close(keptLater)).toBe(true)
   })
 
   test("a long strand is a coil, not a rod", () => {

@@ -104,7 +104,7 @@ No rule rewards protocells directly: if they spread, it is because their replica
 
 - **Moving:** strands drift with the current and wander as replicators do, and tumble. On the mineral they grip it (clays adsorb nucleotides): the current carries them a tenth as far (`mineralGrip` 0.9, the `grip` tank), so what the player brings stays; they still wander over it.
 - **Shape:** a loose coil, set by the sequence (`shape.js`): each bond turns by an angle given by the two bricks it joins.
-- **Joining:** two strands whose coils touch (centres within 8 plus each coil's reach) bond end to end, either end first by chance, with chance 0.05 per tick on the mineral and 0.02 in the pore, never in open water; at most 32 bricks.
+- **Joining:** two strands whose coils touch (centres within 8 plus each coil's reach) bond end to end, either end first by chance; the longer stays where it lies and the shorter joins on at its end. They bond with chance 0.05 per tick on the mineral and 0.02 in the pore, never in open water; at most 32 bricks.
 - **Breaking:** in open water each bond breaks with chance 0.001 per tick; minerals and pores shelter strands.
 - **Goal:** a strand of 32 bricks, as long as chapter 1's genomes, starts copying itself. The soup keeps it as `founder`; the soup entity keeps it in turn when the next chapter starts, and a chapter `founded` on it (chapter 1) passes it to `createSoup`, whose first replicators are then its copies. Chapter 1's view opens 6 times closer on its first replicator and pulls back to the whole tank over 4 seconds once play begins (`zoomOn` in `src/view/world-view.js`); names and timers wait for it.
 

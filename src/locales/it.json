@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "In pausa",
-    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  R: salva registrazione  O: caratteri",
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  R: salva registrazione  O: caratteri  L: legenda",
     "replay": "Replica {{run}}/{{runs}}",
     "replayDiverged": "{{count}} diverse dalla registrazione",
     "replayOver": "Replica finita, Esc: schermata iniziale"
@@ -50,6 +50,10 @@
   },
   "controls": {
     "title": "Comandi",
-    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nR: salva una registrazione della partita"
+    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nL: legenda, cosa vedi\nR: salva una registrazione della partita"
+  },
+  "legend": {
+    "title": "Cosa vedi",
+    "button": "Legenda"
   }
 }

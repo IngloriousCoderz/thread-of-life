@@ -10,5 +10,12 @@
   },
   "goal": "Obiettivo: costruisci un filamento lungo 32 mattoni.",
   "hint": "Trascina",
+  "legend": {
+    "brick": "Un mattone: un nucleotide, quattro tipi, ciascuno del suo colore",
+    "strand": "Un filamento: mattoni legati uno dopo l'altro; in acqua aperta si spezza",
+    "longest": "Cerchio dorato: il tuo filamento più lungo",
+    "mineral": "Cerchio tratteggiato: la superficie minerale, dove i mattoni si attaccano e si legano",
+    "pore": "Il poro caldo della sorgente: anche qui i mattoni si legano"
+  },
   "progress": "Filamento più lungo: {{count}} mattoni su {{goal}}"
 }

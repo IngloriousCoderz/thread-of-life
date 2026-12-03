@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "Paused",
-    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  R: save recording  O: traits",
+    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  R: save recording  O: traits  L: legend",
     "replay": "Replay {{run}}/{{runs}}",
     "replayDiverged": "{{count}} not as recorded",
     "replayOver": "Replay over, Esc: start screen"
@@ -50,6 +50,10 @@
   },
   "controls": {
     "title": "Controls",
-    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nR: save a recording of the game"
+    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nL: legend, what you see\nR: save a recording of the game"
+  },
+  "legend": {
+    "title": "What you see",
+    "button": "Legend"
   }
 }

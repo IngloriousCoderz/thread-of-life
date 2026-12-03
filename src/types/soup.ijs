@@ -39,7 +39,7 @@ export function startTank(tanks, chapterTank) {
  * from it, every time it starts, until a new one is built.
  *
  * Outside the chapters, on the start screen, there is no soup: `kind` is null, and
- * `leaveChapter` takes the soup away.
+ * `chapterLeave` takes the soup away.
  *
  * Every soup played is recorded, run by run, with the strokes at each tick (see
  * `recorded`): R saves the session as a file, and a file dropped on the game
@@ -83,7 +83,7 @@ export function soupType(soups) {
       entity.founded = Boolean(founder)
       restart(entity)
     },
-    startsRun: ["chapterStart", "leaveChapter", "nextTank", "nextSeed"],
+    startsRun: ["chapterStart", "chapterLeave", "tankNext", "seedNext"],
     // soups and tanks the game still has
     isPlayable: ({ runs }) =>
       runs.every(({ about }) => Boolean(soups[about?.kind]?.tanks[about.tank])),
@@ -108,16 +108,22 @@ export function soupType(soups) {
 
     // O or the observatory's button: the panel of the line's traits, for the
     // soups that have one
-    toggleObservatory(entity) {
+    observatoryToggle(entity) {
       entity.observatory = !entity.observatory
     },
 
-    leaveChapter(entity) {
+    // L or the legend's button: what each thing on screen is, for the soups that
+    // have one
+    legendToggle(entity) {
+      entity.legend = !entity.legend
+    },
+
+    chapterLeave(entity) {
       entity.kind = null
       restart(entity)
     },
 
-    nextTank(entity) {
+    tankNext(entity) {
       if (!entity.kind) return
       const tankNames = Object.keys(soups[entity.kind].tanks)
       const next = (tankNames.indexOf(entity.tank) + 1) % tankNames.length
@@ -125,7 +131,7 @@ export function soupType(soups) {
       restart(entity)
     },
 
-    nextSeed(entity) {
+    seedNext(entity) {
       if (!entity.kind) return
       entity.seed += 1
       restart(entity)

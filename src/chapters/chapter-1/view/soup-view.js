@@ -24,6 +24,7 @@ import {
 } from "./cells-view.js"
 import { divisionFocus, posedDivision } from "./division.js"
 import { createHistory, drawGraph, recordHistory } from "./graph.js"
+import { drawLegend } from "./legend.js"
 import {
   createTraitHistory,
   drawObservatory,
@@ -34,7 +35,8 @@ import { agentUnder, drawLabels } from "./tooltips.js"
 /**
  * How chapter 1's soup looks: the world, with replicators, their births and deaths,
  * protocells, the names of things and the population graph on top, and the
- * observatory when it is open (`observatory.js`). It reads the soup and never changes it.
+ * observatory and the legend when they are open (`observatory.js`, `legend.js`). It
+ * reads the soup and never changes it.
  *
  * A soup founded on chapter 0's strand opens close on its first replicator, a copy
  * of that strand, and pulls back to the whole tank once play begins: the strand
@@ -101,6 +103,7 @@ export function renderSoup(entity, ctx, api) {
   if (!spotlight) {
     drawGraph(ctx, soup, view.history)
     if (entity.observatory) drawObservatory(ctx, soup, view.traits)
+    if (entity.legend) drawLegend(ctx, soup)
   }
   if (pointer) drawBrush(ctx, soup, pointer, dragging)
 

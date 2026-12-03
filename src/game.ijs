@@ -67,14 +67,15 @@ export default {
 
   entities: {
     ...createControlEntities({
-      Space: "togglePause",
+      Space: "pauseToggle",
       ArrowRight: "speedUp",
       ArrowLeft: "slowDown",
-      KeyT: "nextTank",
-      KeyN: "nextSeed",
-      KeyR: "saveRecording",
-      KeyO: "toggleObservatory",
-      Escape: "openMenu",
+      KeyT: "tankNext",
+      KeyN: "seedNext",
+      KeyR: "recordingSave",
+      KeyO: "observatoryToggle",
+      KeyL: "legendToggle",
+      Escape: "menuOpen",
     }),
 
     mouse: createMouseEntity(),
@@ -105,6 +106,7 @@ export default {
       pointer: null,
       dragging: false,
       observatory: false, // whether the panel of the line's traits is open
+      legend: false, // whether the panel saying what things are is open
       msPerTick: 0,
       ticksPerFrame: 0,
       ticksSinceUpdate: 0,

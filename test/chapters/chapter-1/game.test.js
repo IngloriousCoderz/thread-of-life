@@ -396,6 +396,20 @@ describe("game", () => {
     game.check(!game.entity("observatory-button"), "no button under the menu")
   })
 
+  test("L or its button opens and closes the legend, whose button goes under a card", () => {
+    game.advance(0.1)
+    game.check(Boolean(game.entity("legend-button")), "a button while playing")
+
+    game.press("KeyL").advance(0.1)
+    game.check(game.entity("soup").legend, "L opens it")
+    pressButton(game, "legend-button")
+    game.check(!game.entity("soup").legend, "the button closes it")
+    game.check(!game.entity("soup").dragging, "and does not stir")
+
+    game.press("Escape").advance(0.1)
+    game.check(!game.entity("legend-button"), "no button under the menu")
+  })
+
   test("the HUD shows how close the goal is, and the pace only when it is not 1×", () => {
     game.advance(0.5)
     const api = { getEntity: (id) => game.entity(id) }
@@ -540,6 +554,7 @@ describe("start screen", () => {
     game.check(game.entity("soup").kind === "chapter-0", "with its own soup")
     game.press("Space").advance(0.1)
     game.check(!game.entity("observatory-button"), "and no observatory")
+    game.check(Boolean(game.entity("legend-button")), "but a legend")
   })
 
   test("its chapter selector goes back to it", () => {

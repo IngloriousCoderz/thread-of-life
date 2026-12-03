@@ -2,7 +2,7 @@
   "name": "Capitolo 1: Fa caldo qui dentro",
   "intro": {
     "title": "CAPITOLO 1: Fa caldo qui dentro",
-    "text": "Il tuo filamento ha cominciato a copiare se stesso, e le sue copie copiano se stesse a loro volta: una linea di replicatori. Tu sei ancora l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della sorgente lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: lì si rompono prima. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nNuovo obiettivo: porta la tua linea da 10 a 100 replicatori."
+    "text": "Il tuo filamento ha cominciato a copiare se stesso, e le sue copie copiano se stesse a loro volta: una linea di replicatori. Tu sei ancora l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della sorgente lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: il calore che aiutava i tuoi mattoni a legarsi ora consuma i filamenti. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nNuovo obiettivo: porta la tua linea da 10 a 100 replicatori."
   },
   "complete": {
     "title": "100 replicatori",
@@ -63,6 +63,18 @@
       "high": "forte",
       "low": "debole"
     }
+  },
+  "legend": {
+    "replicator": "Un replicatore: il suo genoma nei colori dei suoi mattoni",
+    "gathering": "Barra verde: i mattoni raccolti per una copia",
+    "warmed": "Alone arancione: scaldato, il calore lo ha aperto",
+    "ready": "Luminoso: scaldato e pieno, si copia nell'acqua fresca",
+    "copying": "Barra bianca e un secondo filamento: si sta copiando",
+    "parasite": "Alone magenta: un parassita, non ha la replicasi e ha bisogno degli altri per copiarsi",
+    "protocell": "Una protocellula: replicatori dentro una membrana; le sue barre, lipidi e replicatori per dividersi",
+    "bricks": "Puntini: mattoni, nucleotidi di quattro tipi, portati dalla corrente",
+    "heat": "Acqua arancione: calore",
+    "lipids": "Foschia gialla: lipidi, dove si formano le membrane"
   },
   "progress": "Replicatori: {{count}} su {{goal}}"
 }

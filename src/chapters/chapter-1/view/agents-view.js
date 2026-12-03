@@ -332,8 +332,8 @@ function firstSymbol(agents, index) {
   return isReplicator(agents, index) ? 0 : REPLICASE.length
 }
 
-/** A number from 0 to 1 that always comes out the same for the same id. */
-function hash(id) {
+/** A number from 0 to 1 that always comes out the same for the same id: a strand's turn is `hash(id)` of a full turn. */
+export function hash(id) {
   let value = Math.imul(id ^ 0x9e3779b9, 0x85ebca6b)
   value = Math.imul(value ^ (value >>> 13), 0xc2b2ae35)
   return ((value ^ (value >>> 16)) >>> 0) / 4294967296

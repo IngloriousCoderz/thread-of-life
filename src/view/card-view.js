@@ -10,7 +10,7 @@ import { t } from "../i18n.js"
  * of the tank. Each card is an entity with the catalogue keys of its `title` and
  * `text` (menus have none), and a `height`; its buttons are entities of their own
  * (`cardButtons`): the engine's `button()`, pressed through its mouse and touch,
- * notifies the button's `action`. The game's state machine adds and removes them,
+ * notifies the button's `event`. The game's state machine adds and removes them,
  * and a state's card has the state's id. The card's veil has a hitbox over the whole
  * tank (`veilOver`), so while it is up only its button (or Space) goes on: other
  * clicks land on the veil and do nothing.
@@ -106,18 +106,18 @@ export function veilOver([width, depth]) {
 /**
  * A card's buttons, as entities at the bottom of the card: side by side, or stacked
  * when the card is a menu (`stack`). Each has a catalogue key for its `label`, and
- * pressing it notifies its `action`, with its `payload` if it has one.
+ * pressing it notifies its `event`, with its `payload` if it has one.
  */
 export function cardButtons(card, buttons) {
   const { buttons: places } = cardLayout({ ...card, buttons: buttons.length })
   const [x, , z] = card.position
-  return buttons.map(({ id, label, action, payload }, index) => {
+  return buttons.map(({ id, label, event, payload }, index) => {
     const place = places[index]
     return {
       type: "CardButton",
       id,
       label,
-      action,
+      event,
       payload,
       layer: card.layer + 1,
       position: [
@@ -147,20 +147,14 @@ export function menuHeight(buttons, lines = 0) {
 }
 
 /**
- * A card's button: the engine's button, which notifies its action when pressed by the
- * mouse or a finger and lights up under the pointer, drawn in the card's gold with
- * its label translated.
+ * A card's button: the engine's button, which notifies its event (with its payload)
+ * when pressed by the mouse or a finger and lights up under the pointer, drawn in the
+ * card's gold with its label translated.
  */
 export const CardButton = [
   button(),
+  pressable(),
   {
-    // the engine's `pressable()`, with the button's payload
-    stateChange(entity, { entityId, to }, api) {
-      if (entityId === entity.id && to === "pressed") {
-        api.notify(entity.action, entity.payload)
-      }
-    },
-
     render(entity, ctx) {
       renderButton(
         {
@@ -177,7 +171,7 @@ export const CardButton = [
 ]
 
 /**
- * An invisible veil over the tank that notifies its `action` when pressed: a click
+ * An invisible veil over the tank that notifies its `event` when pressed: a click
  * anywhere, not on the scene, as in a cutscene that a click skips.
  */
 export const Veil = [button(), pressable()]

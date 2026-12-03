@@ -28,11 +28,14 @@ const LANGUAGES = {
   "title-it": "it",
   "game-over-it": "it",
   "chapter-0-it": "it",
+  "legend-it": "it",
+  "legend-0-it": "it",
 }
 // The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
 // 3, the game with its sources that come and go, lipids and protocells.
 const CHAPTER_1 = [
   "observatory-1",
+  "legend-1",
   "intro",
   "intro-it",
   "complete",
@@ -41,7 +44,13 @@ const CHAPTER_1 = [
   "menu-it",
 ]
 // Chapter 0's scenarios, with bricks.
-const CHAPTER_0 = ["chapter-0", "chapter-0-it", "drag-hint"]
+const CHAPTER_0 = [
+  "chapter-0",
+  "chapter-0-it",
+  "drag-hint",
+  "legend-0",
+  "legend-0-it",
+]
 // Chapter 2's scenarios, sources without lipids; chapter 4's, with parasites; the
 // start screen's open at the root.
 const CHAPTER_2 = ["chapter-2", "chapter-2-it"]
@@ -51,6 +60,8 @@ const CHAPTER_4 = [
   "chapter-4-it",
   "chapter-4-graph",
   "infected",
+  "legend",
+  "legend-it",
 ]
 const AT_ROOT = ["title", "title-it", "languages"]
 // Scenarios that start on a title card, instead of past it.
@@ -213,7 +224,7 @@ const SCENARIOS = {
       store.getEntity("soup").soup.founder = [
         ..."31415926535897932384626433832795",
       ].map((digit) => Number(digit) % 4)
-      store.notify("nextChapter")
+      store.notify("chapterNext")
     })
     await page.waitForTimeout(500)
     await page.keyboard.press("Space")
@@ -247,6 +258,42 @@ const SCENARIOS = {
     await page.keyboard.press("KeyO")
     await page.waitForTimeout(300)
     await shoot(name)
+  },
+
+  // Chapter 4 sped up for a few seconds, then the legend opened with L: every
+  // entry, parasites and protocells included.
+  async legend({ page, shoot, name }) {
+    for (let press = 0; press < 2; press++) {
+      await page.keyboard.press("ArrowRight")
+    }
+    await page.waitForTimeout(5000)
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(300)
+    await shoot(name)
+  },
+
+  // The same in Italian, whose lines are longer.
+  async "legend-it"(context) {
+    await SCENARIOS.legend(context)
+  },
+
+  // Chapter 0, past its title card, with the legend opened with L.
+  async "legend-0"({ page, shoot, name }) {
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(1000)
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(300)
+    await shoot(name)
+  },
+
+  // The same in Italian.
+  async "legend-0-it"(context) {
+    await SCENARIOS["legend-0"](context)
+  },
+
+  // The same in chapter 1, without lipids or parasites.
+  async "legend-1"(context) {
+    await SCENARIOS.legend(context)
   },
 
   // The same in chapter 1, without lipids, so without affinity.

@@ -58,7 +58,7 @@ describe("chapter 0's strand founds chapter 1's line", () => {
     })
     expect(genomes(entity.soup)[0]).toEqual(FOUNDER)
 
-    type.nextSeed(entity)
+    type.seedNext(entity)
     expect(genomes(entity.soup)[0]).toEqual(FOUNDER)
 
     type.chapterStart(entity, {

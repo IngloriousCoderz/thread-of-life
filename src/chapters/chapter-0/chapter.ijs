@@ -31,5 +31,6 @@ export const chapter0 = {
     stepSoup,
     tanks: TANKS,
     render: renderSoup,
+    legend: true,
   },
 }

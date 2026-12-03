@@ -106,15 +106,27 @@ export function paintFields({ fields, grid }, pixels, scale, haze = NO_LIPIDS) {
       const thick = clamp01((lipids[index] - haze.from) / hazeSpan)
       const glow = scale.bricks ? clamp01(brickTotal / scale.bricks) : 0
 
-      const pixel = ((rows - 1 - row) * columns + column) * 4
-      pixels[pixel] = WATER[0] + heat * 170 + thick * 70 + glow * 25
-      pixels[pixel + 1] = WATER[1] + heat * 60 + thick * 60 + glow * 30
-      pixels[pixel + 2] = WATER[2] - heat * 10 + glow * 40
-      pixels[pixel + 3] = 255
+      paintLiquid(pixels, ((rows - 1 - row) * columns + column) * 4, {
+        heat,
+        thick,
+        glow,
+      })
     }
   }
 
   return { bricks: brickPeak }
+}
+
+/**
+ * One pixel of liquid, at `pixel` in `pixels` (RGBA): dark water, warmed towards
+ * orange by `heat`, hazed yellow by lipids (`thick`), lit up by bricks (`glow`),
+ * each from 0 to 1.
+ */
+export function paintLiquid(pixels, pixel, { heat = 0, thick = 0, glow = 0 }) {
+  pixels[pixel] = WATER[0] + heat * 170 + thick * 70 + glow * 25
+  pixels[pixel + 1] = WATER[1] + heat * 60 + thick * 60 + glow * 30
+  pixels[pixel + 2] = WATER[2] - heat * 10 + glow * 40
+  pixels[pixel + 3] = 255
 }
 
 export function createMotes(count = MOTE_COUNT) {
@@ -180,26 +192,35 @@ function drawFields(ctx, soup, current, lipids) {
 }
 
 function drawPlaces(ctx, { environment }) {
-  ctx.save()
+  for (const { x, z, radius } of environment.minerals) {
+    drawMineral(ctx, x, z, radius)
+  }
+  for (const { x, z, strength } of environment.sources) {
+    if (strength > 0) drawSource(ctx, x, z, strength)
+  }
+}
 
+/** A mineral surface: a dashed circle, the colour of clay. */
+export function drawMineral(ctx, x, z, radius) {
+  ctx.save()
   ctx.setLineDash([4, 4])
   ctx.strokeStyle = "rgba(190, 160, 120, 0.6)"
-  for (const { x, z, radius } of environment.minerals) {
-    ctx.beginPath()
-    ctx.arc(x, -z, radius, 0, Math.PI * 2)
-    ctx.stroke()
-  }
+  ctx.beginPath()
+  ctx.arc(x, -z, radius, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.restore()
+}
 
-  ctx.setLineDash([])
-  // a source shrinks and dims as it dies down; the warm water around it shows it too
-  for (const { x, z, strength } of environment.sources) {
-    if (strength <= 0) continue
-    ctx.fillStyle = `rgba(255, 200, 120, ${0.3 + 0.6 * strength})`
-    ctx.beginPath()
-    ctx.arc(x, -z, 2 + 4 * strength, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
+/**
+ * A hot source: a bright spot that shrinks and dims as it dies down (`strength`
+ * from 1 to 0); the warm water around it shows it too.
+ */
+export function drawSource(ctx, x, z, strength) {
+  ctx.save()
+  ctx.fillStyle = `rgba(255, 200, 120, ${0.3 + 0.6 * strength})`
+  ctx.beginPath()
+  ctx.arc(x, -z, 2 + 4 * strength, 0, Math.PI * 2)
+  ctx.fill()
   ctx.restore()
 }
 

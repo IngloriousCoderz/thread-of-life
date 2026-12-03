@@ -44,7 +44,7 @@ export function canQuit() {
  * being played, its place in `chapters`: they start from chapter 0.
  *
  * - "title": the start screen, at the address's root, a card over the whole view with
- *   no soup behind it (the soup entity's `leaveChapter`): play from the first
+ *   no soup behind it (the soup entity's `chapterLeave`): play from the first
  *   chapter, choose one, choose the language, or quit where the game can close
  *   itself (`canQuit`).
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
@@ -75,7 +75,8 @@ export function canQuit() {
  *   for the start screen.
  *
  * While playing, a chapter whose soup has an observatory (its `observatory`) has a
- * button at the bottom right that opens and closes it, as O does.
+ * button at the bottom right that opens and closes it, as O does; one whose soup has
+ * a legend (its `legend`), a button at the bottom left, as L does.
  *
  * Each state's card and its buttons come from `scenes`. Starting a chapter tells the
  * soup which simulation to play and its tank with `chapterStart`, and notes it in the address's path.
@@ -103,10 +104,10 @@ export function story(chapters) {
   }
 
   /** Back to the start screen, with no soup behind it, and the address back to the root. */
-  function toTitle(entity, _, api) {
+  function titleOpen(entity, _, api) {
     entity.state = "title"
     entity.spotlight = null
-    api.notify("leaveChapter")
+    api.notify("chapterLeave")
     notePageInAddress(
       "",
       chapters.map(({ key }) => key),
@@ -114,7 +115,7 @@ export function story(chapters) {
   }
 
   /** Space or Play on the start screen: the first chapter, on its title card. */
-  function playGame(entity, _, api) {
+  function gameStart(entity, _, api) {
     start(entity, 0, api)
   }
 
@@ -124,12 +125,12 @@ export function story(chapters) {
     entity.state = "playing"
   }
 
-  function chooseChapter(entity) {
+  function chaptersOpen(entity) {
     entity.openedFrom = entity.state
     entity.state = "chapters"
   }
 
-  function chooseLanguage(entity) {
+  function languagesOpen(entity) {
     entity.openedFrom = entity.state
     entity.state = "languages"
   }
@@ -173,15 +174,15 @@ export function story(chapters) {
         ),
       gameOver: () => gameOverCards([RETRY, TO_TITLE]),
       controls: () => controlsCards([BACK]),
-      playing: (game) => observatoryButton(chapterOf(game)),
+      playing: (game) => panelButtons(chapterOf(game)),
       spotlight: () => [SKIP_SPOTLIGHT],
-      sandbox: (game) => observatoryButton(chapterOf(game)),
+      sandbox: (game) => panelButtons(chapterOf(game)),
       chapters: () =>
         menuCards("chapters", "chapters.title", [
           ...chapters.map(({ key }, index) => ({
             id: `play-${key}`,
             label: `${key}.name`,
-            action: "playChapter",
+            event: "chapterPlay",
             payload: index,
           })),
           BACK,
@@ -191,7 +192,7 @@ export function story(chapters) {
           ...LOCALES.map((locale) => ({
             id: `language-${locale}`,
             label: `languages.${locale}`,
-            action: "setLanguage",
+            event: "languageSet",
             payload: locale,
           })),
           BACK,
@@ -201,18 +202,18 @@ export function story(chapters) {
     { replayStart },
     fsm({
       title: {
-        togglePause: playGame,
-        playGame,
-        chooseChapter,
-        chooseLanguage,
-        quitGame() {
+        pauseToggle: gameStart,
+        gameStart,
+        chaptersOpen,
+        languagesOpen,
+        gameQuit() {
           globalThis.close?.()
         },
       },
       intro: {
-        togglePause: play("playing"),
+        pauseToggle: play("playing"),
         begin: play("playing"),
-        openMenu,
+        menuOpen,
       },
       playing: {
         tick(entity, _, api) {
@@ -237,24 +238,24 @@ export function story(chapters) {
         },
 
         lineLost: gameOver,
-        openMenu,
+        menuOpen,
       },
       spotlight: {
         update(entity, dt) {
           entity.spotlight.time += dt
           if (entity.spotlight.time >= SPOTLIGHT_LENGTH) closeSpotlight(entity)
         },
-        togglePause: closeSpotlight,
-        skipSpotlight: closeSpotlight,
-        openMenu,
+        pauseToggle: closeSpotlight,
+        spotlightSkip: closeSpotlight,
+        menuOpen,
       },
       complete: {
-        togglePause: play("sandbox"),
-        keepPlaying: play("sandbox"),
-        nextChapter(entity, _, api) {
+        pauseToggle: play("sandbox"),
+        playingContinue: play("sandbox"),
+        chapterNext(entity, _, api) {
           start(entity, entity.chapter + 1, api)
         },
-        openMenu,
+        menuOpen,
       },
       sandbox: {
         tick(entity, _, api) {
@@ -262,54 +263,54 @@ export function story(chapters) {
           if (soup && chapterOf(entity).isLost?.(soup)) api.notify("lineLost")
         },
         lineLost: gameOver,
-        openMenu,
+        menuOpen,
       },
       gameOver: {
-        togglePause: retry,
+        pauseToggle: retry,
         retry,
-        toTitle,
+        titleOpen,
       },
       menu: {
-        togglePause: resumeGame,
-        openMenu: resumeGame,
-        resumeGame,
-        nextChapter(entity, _, api) {
+        pauseToggle: gameResume,
+        menuOpen: gameResume,
+        gameResume,
+        chapterNext(entity, _, api) {
           start(entity, entity.chapter + 1, api)
         },
-        restartChapter(entity, _, api) {
+        chapterRestart(entity, _, api) {
           start(entity, entity.chapter, api)
         },
-        chooseChapter,
-        chooseLanguage,
-        showControls(entity) {
+        chaptersOpen,
+        languagesOpen,
+        controlsOpen(entity) {
           entity.state = "controls"
         },
-        toTitle,
+        titleOpen,
       },
       controls: {
-        openMenu: toMenu,
-        back: toMenu,
+        menuOpen: menuReturn,
+        back: menuReturn,
       },
       chapters: {
-        openMenu: back,
+        menuOpen: back,
         back,
-        playChapter(entity, number, api) {
+        chapterPlay(entity, number, api) {
           start(entity, number, api)
         },
       },
       languages: {
-        openMenu: back,
+        menuOpen: back,
         back,
-        setLanguage(entity, locale, api) {
+        languageSet(entity, locale, api) {
           api.notify("#i18n:localeChange", locale)
           back(entity)
         },
       },
       replay: {
         replayStart,
-        openMenu(entity, _, api) {
+        menuOpen(entity, _, api) {
           api.notify("replayStop")
-          toTitle(entity, _, api)
+          titleOpen(entity, _, api)
         },
       },
     }),
@@ -332,76 +333,98 @@ function replayStart(entity, _, api) {
 const SKIP_SPOTLIGHT = {
   type: "Veil",
   id: "skip-spotlight",
-  action: "skipSpotlight",
+  event: "spotlightSkip",
   position: CARD.position,
   layer: CARD.layer,
   collisions: CARD.collisions,
 }
-const PLAY = { id: "play", label: "title.play", action: "playGame" }
-const QUIT = { id: "quit", label: "title.quit", action: "quitGame" }
-const TO_TITLE = { id: "to-title", label: "menu.toTitle", action: "toTitle" }
-const RETRY = { id: "retry", label: "gameOver.retry", action: "retry" }
+const PLAY = { id: "play", label: "title.play", event: "gameStart" }
+const QUIT = { id: "quit", label: "title.quit", event: "gameQuit" }
+const TO_TITLE = { id: "to-title", label: "menu.toTitle", event: "titleOpen" }
+const RETRY = { id: "retry", label: "gameOver.retry", event: "retry" }
 const GAME_OVER_HEIGHT = 230
-const BEGIN = { id: "begin", label: "story.begin", action: "begin" }
+const BEGIN = { id: "begin", label: "story.begin", event: "begin" }
 const KEEP_PLAYING = {
   id: "keep-playing",
   label: "story.keepPlaying",
-  action: "keepPlaying",
+  event: "playingContinue",
 }
 const NEXT_CHAPTER = {
   id: "next-chapter",
   label: "story.nextChapter",
-  action: "nextChapter",
+  event: "chapterNext",
 }
-const RESUME = { id: "resume", label: "menu.resume", action: "resumeGame" }
+const RESUME = { id: "resume", label: "menu.resume", event: "gameResume" }
 const RESTART = {
   id: "restart",
   label: "menu.restart",
-  action: "restartChapter",
+  event: "chapterRestart",
 }
 const CHOOSE = {
   id: "choose",
   label: "menu.chapters",
-  action: "chooseChapter",
+  event: "chaptersOpen",
 }
 const SAVE = {
   id: "save-recording",
   label: "menu.saveRecording",
-  action: "saveRecording",
+  event: "recordingSave",
 }
 const LANGUAGE = {
   id: "language",
   label: "menu.language",
-  action: "chooseLanguage",
+  event: "languagesOpen",
 }
-const BACK = { id: "back", label: "menu.back", action: "back" }
+const BACK = { id: "back", label: "menu.back", event: "back" }
 const CONTROLS = {
   id: "controls",
   label: "menu.controls",
-  action: "showControls",
+  event: "controlsOpen",
 }
-const CONTROLS_HEIGHT = 290
+const CONTROLS_HEIGHT = 312
 
-const OBSERVATORY_BUTTON = { width: 110, height: 32, margin: 16 }
+const PANEL_BUTTON = { width: 110, height: 32, margin: 16 }
 
-/** The button that opens and closes the observatory, at the bottom right, for a soup that has one. */
-function observatoryButton({ soup }) {
-  if (!soup.observatory) return []
-  const { width, height, margin } = OBSERVATORY_BUTTON
-  return [
-    {
-      type: "CardButton",
-      id: "observatory-button",
-      label: "chapter-1.observatory.button",
-      action: "toggleObservatory",
-      layer: 2,
-      position: [TANK[0] - margin - width / 2, 0, margin + height / 2],
-      size: [width, 0, height],
-      collisions: {
-        hitbox: { shape: "rectangle" },
-        touch: { shape: "rectangle" },
-      },
+/**
+ * The buttons that open and close the soup's panels: the observatory at the bottom
+ * right, the legend at the bottom left, for a soup that has them.
+ */
+function panelButtons({ soup }) {
+  const { width, height, margin } = PANEL_BUTTON
+  const button = (id, label, event, x) => ({
+    type: "CardButton",
+    id,
+    label,
+    event,
+    layer: 2,
+    position: [x, 0, margin + height / 2],
+    size: [width, 0, height],
+    collisions: {
+      hitbox: { shape: "rectangle" },
+      touch: { shape: "rectangle" },
     },
+  })
+  return [
+    ...(soup.observatory
+      ? [
+          button(
+            "observatory-button",
+            "chapter-1.observatory.button",
+            "observatoryToggle",
+            TANK[0] - margin - width / 2,
+          ),
+        ]
+      : []),
+    ...(soup.legend
+      ? [
+          button(
+            "legend-button",
+            "legend.button",
+            "legendToggle",
+            margin + width / 2,
+          ),
+        ]
+      : []),
   ]
 }
 
@@ -460,7 +483,7 @@ function controlsCards(buttons) {
 }
 
 /** Back to the menu, from the controls. */
-function toMenu(entity) {
+function menuReturn(entity) {
   entity.state = "menu"
 }
 
@@ -479,7 +502,7 @@ function play(state) {
 }
 
 /** Esc: the menu, over the paused soup, remembering where the game was. */
-function openMenu(entity, _, api) {
+function menuOpen(entity, _, api) {
   entity.returnTo = entity.state
   entity.wasPaused = entity.paused
   entity.state = "menu"
@@ -487,7 +510,7 @@ function openMenu(entity, _, api) {
 }
 
 /** Back from the menu to where the game was, running again if it was running. */
-function resumeGame(entity, _, api) {
+function gameResume(entity, _, api) {
   entity.state = entity.returnTo
   if (!entity.wasPaused) api.notify("resume")
 }

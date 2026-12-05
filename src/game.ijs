@@ -44,7 +44,6 @@ const FIRST = CHAPTERS[Math.max(CHAPTER, 0)]
 const DEBUG = countInAddress("debug", 0) > 0
 
 export default {
-  updateStrategy: "copy-on-dispatch",
   // The world's clock: it turns the soup 30 times a second, carrying leftover time
   // from frame to frame, as many times a frame as the time scale asks for.
   systems: [ticks({ fps: ticksPerSecond })],

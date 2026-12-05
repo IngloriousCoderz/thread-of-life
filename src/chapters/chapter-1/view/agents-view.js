@@ -1,3 +1,6 @@
+import { drawBatched } from "@inglorious/renderer-2d/batch.js"
+import { additively, drawGlow } from "@inglorious/renderer-2d/glow.js"
+
 import { t } from "../../../i18n.js"
 import { BRICK_TYPES } from "../../../sim/environment.js"
 import { BRICK_COLORS } from "../../../view/world-view.js"
@@ -42,13 +45,23 @@ const STRAND_WIDTH = 2.2
 const HALO_WIDTH = 4.5
 const HALO_ALPHA = 0.35
 const PARASITE_ALPHA = 0.6 // a parasite's halo stands out more: it is the threat
+const HALOS = {
+  [WARM]: { stroke: WARM, lineWidth: HALO_WIDTH, alpha: HALO_ALPHA },
+  [RIVAL]: { stroke: RIVAL, lineWidth: HALO_WIDTH, alpha: HALO_ALPHA },
+  [PARASITE]: {
+    stroke: PARASITE,
+    lineWidth: HALO_WIDTH,
+    alpha: PARASITE_ALPHA,
+  },
+}
 const BAR_WIDTH = 14
 const BAR_HEIGHT = 2
 const BAR_ABOVE = 14 // from the replicator's middle to the bar's top edge, clear of the strand
 const BAR_BACK = "rgba(4, 10, 20, 0.8)"
 const BAR_GATHERED = "#7ee0a0" // bricks gathered
 const BAR_COPIED = "#ffffff" // the copy under way
-const READY_GLOW = "rgba(255, 159, 67, 0.22)"
+const READY_REACH = 0.9 // the glow's radius, in strand lengths
+const READY_OPACITY = 0.6
 const TUMBLE = 0.004 // the fastest it turns, in radians per tick
 const WRIGGLE = 0.08 // how fast its bends travel, in radians per tick
 const MAX_EFFECTS = 400
@@ -127,7 +140,9 @@ function describeDoing(state) {
 
 /**
  * Draws every replicator as a strand. Strokes are batched by colour across all of
- * them, a handful of strokes per frame rather than dozens per replicator.
+ * them, a handful of strokes per frame rather than dozens per replicator (halos with
+ * renderer-2d's `drawBatched`); the glow of one ready to copy is a cached sprite
+ * (`drawGlow`).
  */
 export function drawAgents(ctx, soup, highlighted = -1) {
   const { agents } = soup
@@ -141,28 +156,35 @@ export function drawAgents(ctx, soup, highlighted = -1) {
   ctx.lineCap = "round"
   ctx.lineJoin = "round"
 
-  ctx.fillStyle = READY_GLOW
-  states.forEach((state, index) => {
-    if (!state.warmed || !state.full || state.copying) return
-    disc(
-      ctx,
-      agents.x[index],
-      -agents.z[index],
-      strandLength(agents, index) * 0.6,
-    )
+  // a soft orange light under one ready to copy, adding up where several gather
+  additively(ctx, () => {
+    states.forEach((state, index) => {
+      if (!state.warmed || !state.full || state.copying) return
+      drawGlow(
+        ctx,
+        agents.x[index],
+        -agents.z[index],
+        strandLength(agents, index) * READY_REACH,
+        WARM,
+        READY_OPACITY,
+      )
+    })
   })
 
-  ctx.lineWidth = HALO_WIDTH
-  for (const color of [WARM, RIVAL, PARASITE]) {
-    ctx.globalAlpha = color === PARASITE ? PARASITE_ALPHA : HALO_ALPHA
-    ctx.strokeStyle = color
-    ctx.beginPath()
-    states.forEach((state, index) => {
-      if (haloOf(state) !== color) return
-      polyline(ctx, points, index, firstSymbol(agents, index), GENOME_LENGTH, 0)
-    })
-    ctx.stroke()
-  }
+  drawBatched(
+    ctx,
+    states,
+    (state) => HALOS[haloOf(state)],
+    (ctx, state, index) =>
+      polyline(
+        ctx,
+        points,
+        index,
+        firstSymbol(agents, index),
+        GENOME_LENGTH,
+        0,
+      ),
+  )
 
   ctx.lineWidth = STRAND_WIDTH
   for (let type = 0; type < BRICK_TYPES; type++) {
@@ -461,10 +483,4 @@ function sampleTypes(agents, index) {
     types.push(agents.genomes[index * GENOME_LENGTH + position])
   }
   return types
-}
-
-function disc(ctx, x, y, radius) {
-  ctx.beginPath()
-  ctx.arc(x, y, radius, 0, Math.PI * 2)
-  ctx.fill()
 }

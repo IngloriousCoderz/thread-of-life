@@ -60,7 +60,8 @@ export function canQuit() {
  * - "gameOver": the line is lost (the chapter's `isLost`), while playing or playing
  *   on: a card over the paused soup, to try the chapter again from the start, or
  *   go back to the start screen.
- * - "menu": Esc from any of those pauses under a menu: resume, next chapter (once
+ * - "menu": Esc from any of those pauses under a menu (and so does leaving the tab
+ *   while playing or playing on: whoever comes back finds the soup waiting): resume, next chapter (once
  *   this one is complete), restart the chapter, choose another, the language, the
  *   controls, save the recording, back to the start screen. Esc again resumes.
  * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
@@ -239,6 +240,7 @@ export function story(chapters) {
 
         lineLost: gameOver,
         menuOpen,
+        visibilityChange: menuOnLeave,
       },
       spotlight: {
         update(entity, dt) {
@@ -264,6 +266,7 @@ export function story(chapters) {
         },
         lineLost: gameOver,
         menuOpen,
+        visibilityChange: menuOnLeave,
       },
       gameOver: {
         pauseToggle: retry,
@@ -507,6 +510,14 @@ function menuOpen(entity, _, api) {
   entity.wasPaused = entity.paused
   entity.state = "menu"
   api.notify("pause")
+}
+
+/**
+ * The tab was left while playing: the menu, as Esc would, so whoever comes back finds
+ * the soup waiting rather than running on under their eyes before they have looked.
+ */
+function menuOnLeave(entity, visibility, api) {
+  if (visibility === "hidden") menuOpen(entity, null, api)
 }
 
 /** Back from the menu to where the game was, running again if it was running. */

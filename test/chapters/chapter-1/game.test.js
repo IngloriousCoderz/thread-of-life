@@ -439,6 +439,20 @@ describe("game", () => {
     game.check(game.entity("game").state === "menu", "Esc too")
   })
 
+  test("leaving the tab while playing pauses under the menu", () => {
+    game.advance(1)
+    game.notify("visibilityChange", "hidden").advance(0.5)
+    const tick = game.entity("soup").soup.tick
+    game.check(game.entity("game").state === "menu", "the menu")
+    game.notify("visibilityChange", "visible").advance(1)
+    game.check(game.entity("game").state === "menu", "still there on return")
+    game.check(game.entity("soup").soup.tick === tick, "the soup waits")
+
+    game.press("Escape").advance(1)
+    game.check(game.entity("game").state === "playing", "Esc resumes")
+    game.check(game.entity("soup").soup.tick > tick, "the soup turns again")
+  })
+
   test("a soup paused before the menu stays paused after it", () => {
     game.press("Space").press("Escape").press("Escape").advance(1)
     game.check(game.entity("game").state === "playing", "back to playing")

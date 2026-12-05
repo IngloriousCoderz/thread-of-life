@@ -1,47 +1,61 @@
 {
-  "version": 2,
   "skills": {
     "engine": {
+      "computedHash": "93560f1427763347e7a834db20cdfb735ac71e69d286de8d902c1a62bad75722",
       "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
       "sourceType": "well-known",
-      "computedHash": "dfed57f54d0481b74563049dcb2f9edde371c8a2341f38dfe13a4da69ed04bee",
-      "wellKnownDigest": "sha256:7fb8d2e461f4027e2267597b73f3ff79589a801c862e99a890b7346beb38b389"
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:08e591685317c5f37d040c845baa6b01a4550300b5bf1f3ea35ea8a161ad43c4"
     },
     "engine-best-practices": {
+      "computedHash": "5f0a15a1f6523a79457ff8b602e1b245128915b29d98fdc21b8b5aa3147e525b",
       "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
       "sourceType": "well-known",
-      "computedHash": "5252fd99be85678453cfe18502262ca1be5901cd7c1ef8dfb87fb5343026207a",
-      "wellKnownDigest": "sha256:8fe37131531d9b17486f86776eaf23ccb8e36fe0b0c997ab8f75b30e74e6934a"
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:0f09e2efd10d5060633397fefc9a94a1e99af123f127f020d3d2772adc7c6e86"
     },
     "forge": {
+      "computedHash": "a02b9b7228d6981919f27f6656f4f50bdd6c1ff6af08c9529fc90efe287bb205",
       "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
       "sourceType": "well-known",
-      "computedHash": "b69e3fd2dbcd2e7faaab572426c1d61c38c201dfe0f725eb085672fef54f1a9e",
-      "wellKnownDigest": "sha256:20dbced8522ad06f97718f362093cd342456828f491b65ea6ba404c1554a1212"
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:31fcb322ca89d0078b8998961ce637f29500150a2d78ae80d635c71e25093a3a"
     },
     "forge-best-practices": {
+      "computedHash": "fdfbf4e0a6a4b774d60f7fe2d7f8f3f41c65c50d5b7dd549c3e19855da7f5260",
       "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
       "sourceType": "well-known",
-      "computedHash": "822a179df3275b6aec3b6f25876cba66eed2030abf885de77b62acf2cfda04c6",
-      "wellKnownDigest": "sha256:0c786b60dc96e506a47d710c6047875de7d8c092503bc843ec0b354c58fb6ba0"
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:c29d824188cb3bdccc8933252418ab161a4ee1c0306794021721a3e2cb8b3f2e"
+    },
+    "game-recipe": {
+      "computedHash": "6f475f3a02a80989b717e3d9081a58b4dee468a3be12e4635fcb789fab8e645b",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:1bb1e70cd1818cf8400f46e5a2a8c97f8a0838c4e0a4660b0b2ef8b1a51faf1a"
+    },
+    "i18n": {
+      "computedHash": "ef0a6f653bce2f812d0b5701b33b8a9a2ff8a27101ea9444318cc50ef86a345a",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:7ced80fda82fa2098f43f8667c08efab2e1e307a8051eee27667e7923189ecfe"
     },
     "store": {
+      "computedHash": "2444248171af9a907ec8de8cd8271d01c1afd35ca3737fd6ac2ae8613a8cbf29",
       "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
       "sourceType": "well-known",
-      "computedHash": "dad1de3cc063c8de9126f67994f3f843102ddc325fcbd542941c36a38c66b6d1",
-      "wellKnownDigest": "sha256:63cb5711d4d177cb226c8b107742e0514f9872edbacfc966ff5ae72d8946c898"
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:68803d364e790c31e39b6629be9aa9506f0ef4c26d04dd0bb7d9618c3200764a"
     },
     "utils": {
+      "computedHash": "d0acadec12fe46b1da4e93be859c994533e5f54573fe294f78ef2a44389fe70f",
       "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
       "sourceType": "well-known",
-      "computedHash": "6d865c960ce594a59ffcadd843593727a7f6bca23a83acc303477620757ae271",
-      "wellKnownDigest": "sha256:50f136c7e7f8b0d29b438a02421408b8f4b50dba1f47f2d09f5fd589c8c1252b"
+      "sourceUrl": "https://inglorious.dev",
+      "wellKnownDigest": "sha256:e72518014a72f18ec75130984f59302a40610724f5d483472c65205003898f42"
     }
-  }
+  },
+  "version": 2
 }

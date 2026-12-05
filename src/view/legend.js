@@ -1,4 +1,4 @@
-import { wrapLines } from "@inglorious/renderer-2d/text.js"
+import { wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
 import { drawMineral, drawSource, paintLiquid } from "./world-view.js"

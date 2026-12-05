@@ -1,4 +1,4 @@
-import { circle, drawBatched } from "@inglorious/renderer-2d/batch.js"
+import { circle, drawBatched } from "@inglorious/renderer-2d/crowds/batch.js"
 
 import { BRICK_COLORS } from "../../../view/world-view.js"
 import { layOut, reachOf } from "../sim/shape.js"

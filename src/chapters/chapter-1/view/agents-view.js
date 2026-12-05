@@ -1,5 +1,5 @@
-import { drawBatched } from "@inglorious/renderer-2d/batch.js"
-import { additively, drawGlow } from "@inglorious/renderer-2d/glow.js"
+import { drawBatched } from "@inglorious/renderer-2d/crowds/batch.js"
+import { additively, drawGlow } from "@inglorious/renderer-2d/crowds/glow.js"
 
 import { t } from "../../../i18n.js"
 import { BRICK_TYPES } from "../../../sim/environment.js"

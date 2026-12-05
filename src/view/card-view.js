@@ -1,6 +1,6 @@
 import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
 import { renderButton } from "@inglorious/renderer-2d/form/button.js"
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
 

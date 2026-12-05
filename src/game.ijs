@@ -13,7 +13,7 @@ import {
 } from "@inglorious/engine/behaviors/input/touch.js"
 import { countInAddress } from "@inglorious/engine/core/address.js"
 import { ticks } from "@inglorious/engine/systems/ticks.js"
-import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
+import { renderSystemCursor } from "@inglorious/renderer-2d/debug/mouse.js"
 
 import { chapter0 } from "./chapters/chapter-0/chapter.ijs"
 import { chapter1 } from "./chapters/chapter-1/chapter.ijs"

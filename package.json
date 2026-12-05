@@ -38,9 +38,9 @@
   "dependencies": {
     "@capacitor/core": "^8.6.3",
     "@capacitor/haptics": "^8.0.2",
-    "@inglorious/engine": "^24.15.0",
+    "@inglorious/engine": "^24.16.0",
     "@inglorious/i18n": "^2.1.2",
-    "@inglorious/renderer-2d": "^22.5.0",
+    "@inglorious/renderer-2d": "^22.6.0",
     "@inglorious/store": "^12.9.6",
     "@inglorious/utils": "^5.11.0"
   },

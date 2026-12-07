@@ -22,6 +22,11 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 3. **Spotlights (game design document, Showing what happens):** chapter 4's ending is built; next the chapter 1 → 2 handover (chapter 1's strand copying itself, chapter 2 opening on it brick by brick, before the title card), then the other chapters one at a time, each with a screenshot scenario.
 4. **After step 9's playtests:** revisit the split of chapters 2–5 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
 
+## Playtest feedback (7/12/2026)
+
+- **Input lag:** done, on engine 24.19.0 and renderer-2d 22.9.1 (drawing outside the store). Still one copy of the soup per tick (about 12% at 1×, more at 16×): the next step would be a store option to share typed arrays instead of copying them, upstream. To check on the tester's iMac.
+- **Glossary:** the tester forgot what a nucleotide is (the word is only in the legend). Proposal: terms marked in the catalogues, drawn underlined, with their definition on hover (tap on touch), in the legend and on the cards.
+
 ## The look on the game
 
 Done (7/12/2026; journal, The look on the game): the mockup's two themes on the game, switched from Look. To watch:

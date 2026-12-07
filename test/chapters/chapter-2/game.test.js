@@ -94,7 +94,8 @@ describe("game", () => {
     for (let x = 310; x <= 500; x += 10) game.notify("mouseMove", v(x, 0, 300))
     game.advance(0.2)
 
-    const { soup, pointer } = game.entity("soup")
+    const { soup } = game.entity("soup")
+    const { pointer } = game.entity("brush")
     game.check(pointer[0] === 500, "the brush follows the mouse")
     game.check(
       Math.abs(sample(soup.fields.u, soup.grid, 400, 300)) < 1,
@@ -109,7 +110,8 @@ describe("game", () => {
     }
     game.notify("touchEnd", { index: 0 }).advance(0.2)
 
-    const { soup, pointer } = game.entity("soup")
+    const { soup } = game.entity("soup")
+    const { pointer } = game.entity("brush")
     game.check(
       sample(soup.fields.v, soup.grid, 400, 300) > 1,
       "the current flows the way the finger went",
@@ -246,7 +248,7 @@ describe("game", () => {
       fresh.entity("game").state === "intro",
       "a click elsewhere does nothing",
     )
-    fresh.check(!fresh.entity("soup").dragging, "and does not grab the water")
+    fresh.check(!fresh.entity("brush").dragging, "and does not grab the water")
 
     fresh.notify("mouseDown", onIt)
     fresh.notify("mouseUp", onIt)
@@ -390,7 +392,7 @@ describe("game", () => {
     game.check(game.entity("soup").observatory, "O opens it")
     pressButton(game, "observatory-button")
     game.check(!game.entity("soup").observatory, "the button closes it")
-    game.check(!game.entity("soup").dragging, "and does not stir")
+    game.check(!game.entity("brush").dragging, "and does not stir")
 
     game.press("Escape").advance(0.1)
     game.check(!game.entity("observatory-button"), "no button under the menu")
@@ -404,10 +406,40 @@ describe("game", () => {
     game.check(game.entity("soup").legend, "L opens it")
     pressButton(game, "legend-button")
     game.check(!game.entity("soup").legend, "the button closes it")
-    game.check(!game.entity("soup").dragging, "and does not stir")
+    game.check(!game.entity("brush").dragging, "and does not stir")
 
     game.press("Escape").advance(0.1)
     game.check(!game.entity("legend-button"), "no button under the menu")
+  })
+
+  test("the soup waits while the legend or the observatory is open", () => {
+    game.advance(0.1)
+    const tick = () => game.entity("soup").soup.tick
+
+    game.press("KeyL").advance(0.1)
+    const opened = tick()
+    game.advance(1)
+    game.check(tick() === opened, "no ticks while the legend is open")
+
+    game.press("KeyO").press("KeyL").advance(1)
+    game.check(tick() === opened, "nor while the observatory still is")
+
+    game.press("KeyO").advance(1)
+    game.check(tick() > opened, "closing the last one resumes it")
+
+    game.press("Space").press("KeyL").press("KeyL").advance(1)
+    game.check(
+      game.entity("game").paused,
+      "a soup the player paused stays paused",
+    )
+
+    game.press("Space").press("KeyL").press("Space").advance(0.1)
+    const resumed = tick()
+    game.press("KeyL").advance(1)
+    game.check(
+      tick() > resumed,
+      "and one resumed with the legend open runs on once it closes",
+    )
   })
 
   test("the HUD shows how close the goal is, and the pace only when it is not 1×", () => {

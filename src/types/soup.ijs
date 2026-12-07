@@ -1,4 +1,3 @@
-import { sceneDrag } from "@inglorious/engine/behaviors/input/scene-drag.js"
 import { recorded } from "@inglorious/engine/behaviors/recorded.js"
 import {
   choiceInAddress,
@@ -7,11 +6,8 @@ import {
 } from "@inglorious/engine/core/address.js"
 
 import { version } from "../../package.json"
-import { strokesAlong } from "../sim/brush.js"
-import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { shownCard } from "../view/card-view.js"
 
-const { brushRadius } = WORLD_PARAMETERS
 const SMOOTHING = 0.1
 
 // The seed comes from the address, `?seed=3`, and so may the tank, in place of the
@@ -27,6 +23,7 @@ export function startTank(tanks, chapterTank) {
  * The whole simulation in one entity: it turns the soup on each `tick` of the
  * world's clock, with the brush strokes drawn since the last one, and draws it.
  * While a card is up the soup holds still; the card's veil keeps the pointer off it.
+ * The strokes come from the brush (see `brushType`), taken at each tick.
  *
  * What the soup is comes from the chapter: `soups` holds, by key, each simulation
  * the chapters play (how to create it, step it and draw it, and the tanks it can be
@@ -47,6 +44,10 @@ export function startTank(tanks, chapterTank) {
  * The session is also kept in local storage, so a tab closed and opened again
  * carries it on.
  * `replay` says where the replay is, null when there is none.
+ *
+ * Opening the legend or the observatory pauses the soup, so it can be read without
+ * missing anything, and closing the last one open resumes it, unless the player
+ * resumed it meanwhile; only while playing, since the cards hold the soup anyway.
  */
 export function soupType(soups) {
   /** A new soup for the entity's kind, tank and seed, noted in the address so a reload keeps it. */
@@ -108,14 +109,16 @@ export function soupType(soups) {
 
     // O or the observatory's button: the panel of the line's traits, for the
     // soups that have one
-    observatoryToggle(entity) {
+    observatoryToggle(entity, _, api) {
       entity.observatory = !entity.observatory
+      pauseForPanels(entity, api)
     },
 
     // L or the legend's button: what each thing on screen is, for the soups that
     // have one
-    legendToggle(entity) {
+    legendToggle(entity, _, api) {
       entity.legend = !entity.legend
+      pauseForPanels(entity, api)
     },
 
     chapterLeave(entity) {
@@ -149,22 +152,6 @@ export function soupType(soups) {
       entity.strokes = []
       const ms = performance.now() - started
       entity.msPerTick += (ms - entity.msPerTick) * SMOOTHING
-      entity.ticksSinceUpdate += 1
-    },
-
-    update(entity) {
-      entity.ticksPerFrame +=
-        (entity.ticksSinceUpdate - entity.ticksPerFrame) * SMOOTHING
-      entity.ticksSinceUpdate = 0
-    },
-
-    // a drag across the scene (one on a card, or on its veil, is not) draws strokes,
-    // unless the soup is paused, so nothing piles up to be released all at once on resume
-    sceneDrag(entity, { from, to }, api) {
-      if (api.getEntity("game").paused) return
-      for (const stroke of strokesAlong(from, to, brushRadius / 2)) {
-        entity.strokes.push(rounded(stroke))
-      }
     },
 
     render(entity, ctx, api) {
@@ -172,14 +159,33 @@ export function soupType(soups) {
     },
   }
 
-  return [soup, recording, sceneDrag()]
+  return [soup, recording, brushStrokes]
 }
 
-/** A stroke to a hundredth of a unit, which is plenty, and keeps a recording small. */
-function rounded({ x, z, dx, dz }) {
-  return { x: round(x), z: round(z), dx: round(dx), dz: round(dz) }
+/**
+ * Takes the brush's strokes at each tick, before the recording notes them; in a
+ * replay the recording puts the player's in their place.
+ */
+function brushStrokes(type) {
+  return {
+    tick(entity, dt, api) {
+      entity.strokes = api.getEntity("brush")?.strokes ?? []
+      type.tick?.(entity, dt, api)
+    },
+  }
 }
 
-function round(value) {
-  return Math.round(value * 100) / 100
+/** A panel was opened or closed: pause while playing if one is open, resume once none is. */
+function pauseForPanels(entity, api) {
+  const open = entity.legend || entity.observatory
+  const { paused, state } = api.getEntity("game")
+  if (open && !paused && PLAYING.includes(state)) {
+    entity.pausedForPanel = true
+    api.notify("pause")
+  } else if (!open && entity.pausedForPanel) {
+    entity.pausedForPanel = false
+    if (paused) api.notify("resume")
+  }
 }
+
+const PLAYING = ["playing", "sandbox"]

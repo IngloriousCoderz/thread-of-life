@@ -1,0 +1,48 @@
+import { sceneDrag } from "@inglorious/engine/behaviors/input/scene-drag.js"
+
+import { strokesAlong } from "../sim/brush.js"
+import { WORLD_PARAMETERS } from "../sim/parameters.js"
+
+const { brushRadius } = WORLD_PARAMETERS
+
+/**
+ * The player's brush: where the pointer is (`pointer`, null once a finger lifts),
+ * whether it is `dragging`, and the `strokes` drawn since the last turn of the
+ * world's clock, which the soup takes at its `tick` (see `soupType`) while this
+ * clears them.
+ *
+ * It is an entity of its own, apart from the soup, because the store copies an
+ * entity whenever an event reaches it: the soup carries a megabyte of typed arrays,
+ * and copying it at every move of the mouse made the input lag on slower machines.
+ */
+export function brushType() {
+  return [
+    {
+      // a drag across the scene (one on a card, or on its veil, is not) draws
+      // strokes, unless the soup is paused, so nothing piles up to be released all
+      // at once on resume
+      sceneDrag(entity, { from, to }, api) {
+        if (api.getEntity("game").paused) return
+        for (const stroke of strokesAlong(from, to, brushRadius / 2)) {
+          entity.strokes.push(rounded(stroke))
+        }
+      },
+
+      // the soup has taken them in this same turn: each event's handlers see the
+      // state as the previous event left it
+      tick(entity) {
+        entity.strokes = []
+      },
+    },
+    sceneDrag(),
+  ]
+}
+
+/** A stroke to a hundredth of a unit, which is plenty, and keeps a recording small. */
+function rounded({ x, z, dx, dz }) {
+  return { x: round(x), z: round(z), dx: round(dx), dz: round(dz) }
+}
+
+function round(value) {
+  return Math.round(value * 100) / 100
+}

@@ -22,6 +22,7 @@ import { chapter4 } from "./chapters/chapter-4/chapter.ijs"
 import { chapter5 } from "./chapters/chapter-5/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
+import { brushType } from "./types/brush.ijs"
 import { gameControls } from "./types/game-controls.ijs"
 import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
@@ -32,6 +33,10 @@ import { theme } from "./view/theme.js"
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
 const GRAPH_WIDTH = 200 // the population graph, with its margin
+// The most turns of the soup in one frame: 16× takes 8 at 60 frames a second. A
+// machine that cannot keep up slows the soup down rather than piling up turns, each
+// frame longer than the last, until the brush lags far behind the pointer.
+const MAX_TICKS_PER_FRAME = 16
 
 // The chapters, in order, from chapter 1: its own soup of bricks, then chapter 2's
 // soup in different tanks.
@@ -47,7 +52,7 @@ const DEBUG = countInAddress("debug", 0) > 0
 export default {
   // The world's clock: it turns the soup 30 times a second, carrying leftover time
   // from frame to frame, as many times a frame as the time scale asks for.
-  systems: [ticks({ fps: ticksPerSecond })],
+  systems: [ticks({ fps: ticksPerSecond, maxPerFrame: MAX_TICKS_PER_FRAME })],
 
   types: {
     ...controlTypes(),
@@ -62,6 +67,7 @@ export default {
     CardButton,
     Veil,
     Soup: soupType(SOUPS),
+    Brush: brushType(),
     Hud: hud(CHAPTERS),
   },
 
@@ -103,13 +109,17 @@ export default {
       tank: startTank(FIRST.soup.tanks, FIRST.tank),
       seed: START_SEED,
       strokes: [],
-      pointer: null,
-      dragging: false,
       observatory: false, // whether the panel of the line's traits is open
       legend: false, // whether the panel saying what things are is open
+      pausedForPanel: false, // whether the legend or the observatory paused it
       msPerTick: 0,
-      ticksPerFrame: 0,
-      ticksSinceUpdate: 0,
+    },
+
+    brush: {
+      type: "Brush",
+      pointer: null,
+      dragging: false,
+      strokes: [],
     },
 
     hud: {
@@ -122,6 +132,8 @@ export default {
       // wraps short of the population graph at the top right
       maxWidth: WIDTH - 2 * MARGIN - GRAPH_WIDTH,
       fps: 60,
+      ticksPerFrame: 0,
+      ticksSinceUpdate: 0,
     },
   },
 }

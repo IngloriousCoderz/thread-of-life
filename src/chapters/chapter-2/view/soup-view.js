@@ -56,8 +56,9 @@ export function renderSoup(entity, ctx, api) {
   const { soup, founded, founder } = entity
   if (!soup) return
   const spotlight = spotlightOf(api)
-  const pointer = spotlight ? null : entity.pointer
-  const dragging = spotlight ? false : entity.dragging
+  const brush = api.getEntity("brush")
+  const pointer = spotlight ? null : brush.pointer
+  const dragging = spotlight ? false : brush.dragging
   const started = performance.now()
 
   view = prepareView(view, soup, () => ({

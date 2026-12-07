@@ -185,20 +185,20 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@inglorious/engine':
-        specifier: ^24.16.0
-        version: 24.16.0(@inglorious/store@12.9.6(@inglorious/utils@5.11.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+        specifier: ^24.19.0
+        version: 24.19.0(@inglorious/store@12.11.1(@inglorious/utils@5.13.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@inglorious/i18n':
         specifier: ^2.1.2
         version: 2.1.2(@typescript/typescript6@6.0.2)
       '@inglorious/renderer-2d':
-        specifier: ^22.8.0
-        version: 22.8.0(@inglorious/engine@24.16.0(@inglorious/store@12.9.6(@inglorious/utils@5.11.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.11.0)
+        specifier: ^22.9.1
+        version: 22.9.1(@inglorious/engine@24.19.0(@inglorious/store@12.11.1(@inglorious/utils@5.13.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.13.0)
       '@inglorious/store':
-        specifier: ^12.9.6
-        version: 12.9.6(@inglorious/utils@5.11.0)
+        specifier: ^12.11.1
+        version: 12.11.1(@inglorious/utils@5.13.0)
       '@inglorious/utils':
-        specifier: ^5.11.0
-        version: 5.11.0
+        specifier: ^5.13.0
+        version: 5.13.0
     devDependencies:
       '@capacitor/android':
         specifier: ^9.0.0
@@ -1174,11 +1174,11 @@ packages:
     engines: {node: '>= 26'}
     hasBin: true
 
-  '@inglorious/engine@24.16.0':
-    resolution: {integrity: sha512-FN1NnUHCvmtXOERnF2cHMg+TusOJpuFX1Ifad8bf0cEdCRJp9hyyaKgaU8XnUgN9Ph7fyz+mMpWMVmCx3KHWaQ==}
+  '@inglorious/engine@24.19.0':
+    resolution: {integrity: sha512-d3ff8xr5nqkR4exmqxvPrAM6dWojVzol0MqVbRkwdg5ebCWxHS2IPjonX70ScjbmTcqQ/7QRnHEBbd5M4HRkcg==}
     engines: {node: '>= 26'}
     peerDependencies:
-      '@inglorious/store': ^12.9.6
+      '@inglorious/store': ^12.11.1
       vitest: ^5.1.2
     peerDependenciesMeta:
       vitest:
@@ -1208,20 +1208,20 @@ packages:
     resolution: {integrity: sha512-7s1pEzpI+uN3fG0I7+XPV6uZ+H0wu0t7w0MaxYI0wguM1NdC/MR3860NTlItWAXWhjHKZU4FLvdrM6yiK5rkQA==}
     engines: {node: '>= 26'}
 
-  '@inglorious/renderer-2d@22.8.0':
-    resolution: {integrity: sha512-kQlOUgZVejeLv68N4ooTcchcYyycSfX53YwUa27D488Ubda0F5D3yaf8S5hrY6gURcZwgCDSG9jIFijKBRavVw==}
+  '@inglorious/renderer-2d@22.9.1':
+    resolution: {integrity: sha512-0XDOnrmFXQdM1In0W9Q1oHy3fOERIKtUJ8VyyRA67E4Xx6yi9oyhzGCRPt9H3GxLgQJ2aFXmHWZ3Jv58gRJfww==}
     peerDependencies:
-      '@inglorious/engine': ^24.18.0
+      '@inglorious/engine': ^24.19.0
       '@inglorious/utils': ^5.13.0
 
-  '@inglorious/store@12.9.6':
-    resolution: {integrity: sha512-VfD14t9dAe+tqSWCQd7UFR2ydC/1JizUOzE0i5ztq9RGcCwyJFNvZlTbExTAvpdMgGLMWd6oVJFzd3FndgKOBQ==}
+  '@inglorious/store@12.11.1':
+    resolution: {integrity: sha512-Y8+hmhEWziXo1+KhxCrLbQHZeIqG8BnoRgBRIOoRMpDiZ67mVijwxDUfDQBAOq+oNAnlPPt8zjDyOch4PPlIEA==}
     engines: {node: '>= 26'}
     peerDependencies:
-      '@inglorious/utils': ^5.7.0
+      '@inglorious/utils': ^5.13.0
 
-  '@inglorious/utils@5.11.0':
-    resolution: {integrity: sha512-FUv6/3JyZOFGoFmgOT3xiLBBi4b3GeQDCk/TPgP2aCdk9I9BdCiEE3e/TTkSZTjUg/biI8ulFU+Z1aXCo9R1OQ==}
+  '@inglorious/utils@5.13.0':
+    resolution: {integrity: sha512-CO2H91PPM8Qn0jsXmeTkHmC1ms81UlvFR/Lv//uZrMqViYawkSLdnXOr9OPgpso5h87/YaKoAqLxoPX0QLqYSQ==}
     engines: {node: '>= 26'}
 
   '@ionic/cli-framework-output@2.2.8':
@@ -4700,10 +4700,10 @@ snapshots:
       - encoding
       - supports-color
 
-  '@inglorious/engine@24.16.0(@inglorious/store@12.9.6(@inglorious/utils@5.11.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
+  '@inglorious/engine@24.19.0(@inglorious/store@12.11.1(@inglorious/utils@5.13.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
     dependencies:
-      '@inglorious/store': 12.9.6(@inglorious/utils@5.11.0)
-      '@inglorious/utils': 5.11.0
+      '@inglorious/store': 12.11.1(@inglorious/utils@5.13.0)
+      '@inglorious/utils': 5.13.0
     optionalDependencies:
       vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
@@ -4722,17 +4722,17 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@inglorious/renderer-2d@22.8.0(@inglorious/engine@24.16.0(@inglorious/store@12.9.6(@inglorious/utils@5.11.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.11.0)':
+  '@inglorious/renderer-2d@22.9.1(@inglorious/engine@24.19.0(@inglorious/store@12.11.1(@inglorious/utils@5.13.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(@inglorious/utils@5.13.0)':
     dependencies:
-      '@inglorious/engine': 24.16.0(@inglorious/store@12.9.6(@inglorious/utils@5.11.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
-      '@inglorious/utils': 5.11.0
+      '@inglorious/engine': 24.19.0(@inglorious/store@12.11.1(@inglorious/utils@5.13.0))(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+      '@inglorious/utils': 5.13.0
 
-  '@inglorious/store@12.9.6(@inglorious/utils@5.11.0)':
+  '@inglorious/store@12.11.1(@inglorious/utils@5.13.0)':
     dependencies:
-      '@inglorious/utils': 5.11.0
+      '@inglorious/utils': 5.13.0
       mutative: 2.0.2
 
-  '@inglorious/utils@5.11.0': {}
+  '@inglorious/utils@5.13.0': {}
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:

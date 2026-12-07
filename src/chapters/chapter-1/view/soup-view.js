@@ -20,8 +20,9 @@ import { drawStrands } from "./strands-view.js"
 
 let view
 
-export function renderSoup(entity, ctx) {
-  const { soup, pointer, dragging } = entity
+export function renderSoup(entity, ctx, api) {
+  const { soup } = entity
+  const { pointer, dragging } = api.getEntity("brush")
   if (!soup) return
   const started = performance.now()
 

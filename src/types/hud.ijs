@@ -21,6 +21,13 @@ export function hud(chapters) {
   return {
     update(entity, dt) {
       if (dt) entity.fps += (1 / dt - entity.fps) * SMOOTHING
+      entity.ticksPerFrame +=
+        (entity.ticksSinceUpdate - entity.ticksPerFrame) * SMOOTHING
+      entity.ticksSinceUpdate = 0
+    },
+
+    tick(entity) {
+      entity.ticksSinceUpdate += 1
     },
 
     // built as it is drawn: while paused the engine skips `update`
@@ -43,8 +50,8 @@ export function hud(chapters) {
 /** The HUD's lines, from the game and the soup as they are. */
 export function hudText(chapters, entity, api) {
   const { paused, timeScale, chapter, state } = api.getEntity("game")
-  const { soup, kind, tank, seed, msPerTick, ticksPerFrame, replay } =
-    api.getEntity("soup")
+  const { soup, kind, tank, seed, msPerTick, replay } = api.getEntity("soup")
+  const { ticksPerFrame } = entity
   // a spotlight is a cutscene: nothing over it
   if (!soup || state === "spotlight") return ""
 

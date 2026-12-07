@@ -1,6 +1,7 @@
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
+import { familyOf } from "../view/theme.js"
 import { drawStats } from "../view/world-view.js"
 
 const SMOOTHING = 0.1
@@ -23,7 +24,16 @@ export function hud(chapters) {
 
     // built as it is drawn: while paused the engine skips `update`
     render(entity, ctx, api) {
-      renderText({ ...entity, value: hudText(chapters, entity, api) }, ctx)
+      // digits in equal cells, so a counter that changes keeps its width
+      renderText(
+        {
+          ...entity,
+          font: familyOf("text"),
+          tabular: true,
+          value: hudText(chapters, entity, api),
+        },
+        ctx,
+      )
     },
   }
 }

@@ -1,5 +1,5 @@
 import { t } from "../../../i18n.js"
-import { theme, withAlpha } from "../../../view/theme.js"
+import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import { placeAt, WATER } from "../sim/strands.js"
 
 /**
@@ -16,7 +16,7 @@ const MOVE_END = 0.75
 const BEHIND = 50 // how far behind the strand the ghost drag starts, at least
 const MIN_DRAG = 180 // and how long it is, at least, so it reads as a gesture
 const FALLBACK_START = 160 // left of the mineral, when no strand is in open water
-const FONT = "bold 15px sans-serif"
+const FONT_SIZE = 17
 const LABEL_GAP = 14
 const TIP_RADIUS = 4
 
@@ -71,7 +71,7 @@ export function drawHint(ctx, soup, hint, now = performance.now()) {
   ctx.arc(x, -z, TIP_RADIUS, 0, Math.PI * 2)
   ctx.fill()
 
-  ctx.font = FONT
+  ctx.font = fontOf("text", FONT_SIZE, { weight: 700 })
   ctx.textAlign = "center"
   ctx.textBaseline = "bottom"
   ctx.fillText(t("chapter-0.hint"), from.x, -from.z - radius - LABEL_GAP)

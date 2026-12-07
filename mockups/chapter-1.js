@@ -1,3 +1,8 @@
+// by path rather than package name, so the page also works on a plain static server
+import {
+  fillTabular,
+  measureTabular,
+} from "../node_modules/@inglorious/renderer-2d/src/shapes/text.js"
 import { FONT_FAMILIES, THEMES } from "../src/view/theme.js"
 
 /*
@@ -815,9 +820,9 @@ function drawHud(theme) {
   ctx.font = `15px "${fonts.text}"`
   ctx.fillStyle = drop.ink
   const progress = "Protocells free of parasites: 3 of 10"
-  fillTabular(progress, 24, 36)
+  fillTabular(ctx, progress, 24, 36)
   ctx.fillStyle = withAlpha(drop.ink, 0.55)
-  fillTabular("2×", 24 + tabularWidth(progress) + 14, 36)
+  fillTabular(ctx, "2×", 24 + measureTabular(ctx, progress) + 14, 36)
 
   drawGraph(theme)
   drawButton(theme, "Legend", 24, 560, 92, 26)
@@ -862,8 +867,7 @@ function drawGraph({ drop, fonts }) {
     ["parasites 2", drop.parasite],
   ]) {
     ctx.fillStyle = color
-    fillTabular(label, cursor, top + 18)
-    cursor += tabularWidth(label) + 10
+    cursor += fillTabular(ctx, label, cursor, top + 18) + 10
   }
 }
 
@@ -1154,38 +1158,6 @@ function strandPoints({ x, z, angle, phase, genome, length }, offset = 0) {
     })
   }
   return points
-}
-
-/**
- * Text with every digit in a cell as wide as a "0": canvas has no
- * `font-variant-numeric`, so tabular figures are laid out by hand.
- */
-function fillTabular(text, x, y) {
-  const align = ctx.textAlign
-  const start = align === "center" ? x - tabularWidth(text) / 2 : x
-  ctx.textAlign = "left"
-  const digit = ctx.measureText("0").width
-  let cursor = start
-  for (const character of text) {
-    if (/\d/.test(character)) {
-      const width = ctx.measureText(character).width
-      ctx.fillText(character, cursor + (digit - width) / 2, y)
-      cursor += digit
-    } else {
-      ctx.fillText(character, cursor, y)
-      cursor += ctx.measureText(character).width
-    }
-  }
-  ctx.textAlign = align
-}
-
-function tabularWidth(text) {
-  const digit = ctx.measureText("0").width
-  let width = 0
-  for (const character of text) {
-    width += /\d/.test(character) ? digit : ctx.measureText(character).width
-  }
-  return width
 }
 
 function wrap(text, width) {

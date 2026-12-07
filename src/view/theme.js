@@ -18,6 +18,7 @@ export const THEMES = {
     fonts: {
       display: "Playfair Display Variable",
       text: "Source Serif 4 Variable",
+      fallback: "serif", // until they load, or if they never do
     },
     // the desk, and the open book the drop is a plate in
     desk: {
@@ -69,7 +70,11 @@ export const THEMES = {
 
   vent: {
     label: "Vent at night",
-    fonts: { display: "Outfit Variable", text: "IBM Plex Sans" },
+    fonts: {
+      display: "Outfit Variable",
+      text: "IBM Plex Sans",
+      fallback: "sans-serif",
+    },
     desk: { fill: "#01040a", lamp: null, grain: null, margin: 0, book: null },
     drop: {
       water: "#062a3a",
@@ -113,6 +118,36 @@ export const FONT_FAMILIES = [
     Object.values(THEMES).flatMap(({ fonts }) => [fonts.display, fonts.text]),
   ),
 ]
+
+/**
+ * A canvas font in one of the theme's two: `role` is `display` (titles, big
+ * numbers) or `text` (labels and text), `weight` a CSS weight.
+ */
+export function fontOf(role, size, { weight, italic = false } = {}) {
+  return [italic && "italic", weight, `${size}px`, familyOf(role)]
+    .filter(Boolean)
+    .join(" ")
+}
+
+/** The family of one of the theme's fonts with its fallback, for renderer-2d's `font`. */
+export function familyOf(role) {
+  const { fonts } = theme
+  return `"${fonts[role]}", ${fonts.fallback}`
+}
+
+/**
+ * Loads the theme's fonts, upright, italic and bold, so the first frame is drawn in
+ * them: a canvas draws in the fallback a font still loading, and does not draw again
+ * when it arrives. The font files are linked by the page (`src/main.js`).
+ */
+export function loadFonts({ fonts } = theme) {
+  const styles = ["", "italic ", "700 "]
+  return Promise.all(
+    [fonts.display, fonts.text].flatMap((family) =>
+      styles.map((style) => document.fonts.load(`${style}16px "${family}"`)),
+    ),
+  )
+}
 
 /** A colour as `[r, g, b]`, from `#rrggbb` or `rgb(a)(...)`. */
 export function rgbOf(color) {

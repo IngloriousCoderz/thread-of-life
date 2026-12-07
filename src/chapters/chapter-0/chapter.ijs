@@ -19,7 +19,7 @@ import { renderSoup } from "./view/soup-view.js"
 export const chapter0 = {
   key: "chapter-0",
   tank: "grip",
-  heights: { intro: 430, complete: 235 },
+  heights: { intro: 450, complete: 235 },
   isComplete: (soup) => soup.copyingAt !== NOT_YET,
   progress: ({ longest, params }) => ({
     count: longest,

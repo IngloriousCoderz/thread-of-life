@@ -116,7 +116,6 @@ export default {
       type: "Hud",
       position: v(MARGIN, 0, DEPTH - MARGIN),
       layer: 1,
-      font: "sans-serif",
       size: 16,
       lineHeight: 22,
       debug: DEBUG,

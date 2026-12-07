@@ -3,7 +3,7 @@ import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
-import { theme, withAlpha } from "./theme.js"
+import { familyOf, theme, withAlpha } from "./theme.js"
 
 /**
  * The cards of the game's story: a chapter's title card and the card when it is
@@ -21,12 +21,14 @@ const BUTTON_WIDTH = 220
 const BUTTON_HEIGHT = 38
 const PADDING = 28
 const GAP = 12
-const HEADER = 40 // the title, above the text or the buttons
+const HEADER = 48 // the title, above the text or the buttons
 const WIDTH = 520
 const LINE = 22
-const TITLE_SIZE = 22
-const MIN_TITLE_SIZE = 16
-const FULLSCREEN_TITLE_SIZE = 40
+const TITLE_SIZE = 28
+const MIN_TITLE_SIZE = 18
+const FULLSCREEN_TITLE_SIZE = 48
+const TEXT_SIZE = 15
+const BUTTON_TEXT_SIZE = 16
 const FULLSCREEN_TITLE_ABOVE = 50 // the large title stands clear above the buttons
 
 export function renderCard(entity, ctx, api) {
@@ -62,6 +64,7 @@ export function renderCard(entity, ctx, api) {
     {
       value: title,
       size: entity.fullscreen ? FULLSCREEN_TITLE_SIZE : TITLE_SIZE,
+      font: familyOf("display"),
       weight: "bold",
       color: ink,
       textAlign: "center",
@@ -78,7 +81,8 @@ export function renderCard(entity, ctx, api) {
   renderText(
     {
       value: text,
-      size: 15,
+      size: TEXT_SIZE,
+      font: familyOf("text"),
       lineHeight: LINE,
       color: withAlpha(ink, 0.88),
       maxWidth: textWidth,
@@ -159,7 +163,8 @@ export const CardButton = [
           label: t(entity.label),
           color: theme.drop.hand,
           labelColor: theme.drop.ink,
-          labelSize: 15,
+          labelSize: BUTTON_TEXT_SIZE,
+          font: familyOf("text"),
         },
         ctx,
       )

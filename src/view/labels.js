@@ -1,6 +1,6 @@
 import { t } from "../i18n.js"
 import { isFading } from "../sim/environment.js"
-import { theme, withAlpha } from "./theme.js"
+import { fontOf, theme, withAlpha } from "./theme.js"
 
 /**
  * Names of the world's places, shown for the first seconds and then whenever the
@@ -9,7 +9,7 @@ import { theme, withAlpha } from "./theme.js"
 
 const INTRO_TICKS = 600 // names stay up for the first 20 seconds at 1×
 export const HOVER_REACH = 10
-const FONT = "12px sans-serif"
+const FONT_SIZE = 13
 
 /** The places worth naming, each with its `kind`: sources, mineral surfaces and lipid zones. */
 export function placeLabels({ environment, tick }) {
@@ -49,18 +49,27 @@ export function drawPlaceLabels(ctx, soup, places, pointer) {
       Math.hypot(pointer[0] - x, pointer[2] - z) <= radius + HOVER_REACH
     const alpha = over ? 0.95 : always ? 0.85 : 0.85 * intro
     if (alpha <= 0.01) continue
-    drawTag(ctx, soup, name, x, z + radius + 4, alpha)
+    drawTag(ctx, soup, name, x, z + radius + 4, alpha, true)
   }
 }
 
 /**
  * A label above a point of the tank, kept inside it: the instrument's ink, outlined
- * in the water's dark so it still reads over strands.
+ * in the water's dark so it still reads over strands; `italic` for a place's name,
+ * as on a map.
  */
-export function drawTag(ctx, { params }, text, x, z, alpha = 0.95) {
+export function drawTag(
+  ctx,
+  { params },
+  text,
+  x,
+  z,
+  alpha = 0.95,
+  italic = false,
+) {
   const { ink, waterEdge } = theme.drop
   ctx.save()
-  ctx.font = FONT
+  ctx.font = fontOf("text", FONT_SIZE, { italic })
   ctx.textAlign = "center"
   ctx.textBaseline = "bottom"
   const y = -Math.min(z, params.depth - 20)

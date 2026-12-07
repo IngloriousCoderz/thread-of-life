@@ -53,10 +53,10 @@ Colour is never the only cue: a parasite is also a shorter strand, a warmed stra
 
 Both from Google Fonts under the SIL Open Font License (free, also commercially), self-hosted from npm with Fontsource (`@fontsource-variable/...`), not from Google's CDN: the game must work offline and as a native app, and a page that loads fonts from Google sends each player's address to Google (a German court fined a site for it in 2022, a concern for schools in the EU). They carry Italian's accented letters.
 
-- **Display and big numbers: Playfair Display.** High-contrast, Victorian-feeling titles; lining figures (`lnum`) for numbers.
+- **Display and big numbers: Playfair Display.** High-contrast, Victorian-feeling titles; lining figures (`lnum`) for numbers: its default figures are old-style, a 0 that reads as an o. A canvas has no `font-variant-numeric`, but Chrome draws canvas text with the canvas element's `font-feature-settings`, so `lnum` is set on the canvas in CSS (`public/style.css`); still to check in Safari and in the native app's web views.
 - **Labels and text: Source Serif 4.** Readable small, for children and projectors; tabular figures on every number that changes (the HUD's progress, the graph). A canvas has no `font-variant-numeric`, so they are drawn with renderer-2d's `fillTabular` (or `tabular: true` on a text entity), digits in equal cells, rather than with a monospace font.
 
-The instrument uses the same two fonts as the book, in instrument ink.
+The instrument uses the same two fonts as the book, in instrument ink. Drawing code asks the theme for a role and a size (`fontOf("display" | "text", size, { weight, italic })`, or `familyOf` for renderer-2d's `font`), never a family; `src/main.js` loads the files and waits for them before the first frame, since a canvas does not draw again when a font arrives.
 
 ## Tokens
 

@@ -1,7 +1,7 @@
 import { wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
-import { theme, withAlpha } from "./theme.js"
+import { fontOf, theme, withAlpha } from "./theme.js"
 import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
 
 /**
@@ -13,15 +13,15 @@ import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
  * languages still fit. It reads the soup and never changes it.
  */
 
-const PANEL = { width: 260, margin: 16, top: 140 }
-const HEADER = 30
+const PANEL = { width: 300, margin: 16, top: 90 }
+const HEADER = 36
 const PADDING = 10
 const ICON = 56 // the column of samples
-const LINE = 14
+const LINE = 16
 const GAP = 6 // between entries
 const ROW = 30 // a row's least height
-const TITLE_FONT = "bold 14px sans-serif"
-const FONT = "12px sans-serif"
+const TITLE_SIZE = 18
+const FONT_SIZE = 13
 const SWATCH = { width: 40, height: 18 }
 const MINERAL_RADIUS = 14
 const SOURCE_STRENGTH = 1
@@ -42,7 +42,8 @@ export function drawLegend(ctx, { params }, entries) {
 
   const { ink, waterEdge } = theme.drop
   ctx.save()
-  ctx.font = FONT
+  const font = fontOf("text", FONT_SIZE)
+  ctx.font = font
   const rows = entries.map((entry) => {
     const lines = wrapLines(ctx, t(entry.key), textWidth)
     const height = Math.max(entry.height ?? ROW, lines.length * LINE)
@@ -57,7 +58,7 @@ export function drawLegend(ctx, { params }, entries) {
   ctx.textBaseline = "top"
   ctx.textAlign = "left"
   ctx.fillStyle = ink
-  ctx.font = TITLE_FONT
+  ctx.font = fontOf("display", TITLE_SIZE, { weight: 700 })
   ctx.fillText(t("legend.title"), left + PADDING, top + PADDING)
 
   let y = top + HEADER
@@ -66,7 +67,7 @@ export function drawLegend(ctx, { params }, entries) {
     entry.draw(ctx, left + PADDING + ICON / 2, y, rowHeight, params)
     ctx.restore()
 
-    ctx.font = FONT
+    ctx.font = font
     ctx.fillStyle = withAlpha(ink, 0.85)
     ctx.textBaseline = "top"
     const textTop = y + (rowHeight - lines.length * LINE) / 2

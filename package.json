@@ -44,7 +44,7 @@
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@inglorious/engine": "^24.16.0",
     "@inglorious/i18n": "^2.1.2",
-    "@inglorious/renderer-2d": "^22.6.0",
+    "@inglorious/renderer-2d": "^22.8.0",
     "@inglorious/store": "^12.9.6",
     "@inglorious/utils": "^5.11.0"
   },

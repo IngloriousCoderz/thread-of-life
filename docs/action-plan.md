@@ -27,7 +27,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 The mockup's look applied to the game we have, rather than animating the mockup (7/12/2026; art brief). Check each step with `pnpm screenshots`.
 
 1. **Tokens:** done (journal, The look on the game).
-2. **Fonts:** Fontsource, loaded before the first frame; every `FONT` from the theme; numbers with renderer-2d's `fillTabular`, published, so the mockup's copy goes.
+2. **Fonts:** done (journal, The look on the game). Lining figures through the canvas's CSS still to check in Safari and the native app.
 3. **Book pages:** cards, legend and observatory as paper (the mockup's `drawPage`, `drawInset`, `drawButton`). Until then they are dark glass in the instrument's ink.
 4. **Book and desk:** drawn on a layer behind the game's canvas, the canvas placed in the plate, so the world's coordinates stay as they are; the fold's shadow drawn last over the drop.
 5. **Vent at night:** switching themes, now only filling the same roles.

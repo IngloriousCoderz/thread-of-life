@@ -1,5 +1,5 @@
 import { t } from "../../../i18n.js"
-import { theme, withAlpha } from "../../../view/theme.js"
+import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import { GENOME_LENGTH, REGIONS, trait } from "../sim/genome.js"
 import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
 
@@ -23,7 +23,7 @@ const HISTORY = 480 // samples: 8 minutes at 1×
 const ALL_TRAITS = ["speed", "fidelity", "stability", "affinity"]
 const WITHOUT_LIPIDS = ["speed", "fidelity", "stability"]
 const PANEL = { width: 260, margin: 16, top: 140, bottom: 70 }
-const HEADER = 30
+const HEADER = 36
 const LABEL = 18 // a strip's name, above it
 const GAP = 10
 const PADDING = 10
@@ -31,9 +31,9 @@ const EDGE = 3 // the words for high and low, inside the strip's corners
 const INSET = 4 // the band keeps clear of the strip's frame
 const BAND_ALPHA = 0.3
 const MEAN_WIDTH = 2
-const TITLE_FONT = "bold 14px sans-serif"
-const FONT = "12px sans-serif"
-const SMALL_FONT = "10px sans-serif"
+const TITLE_SIZE = 18
+const FONT_SIZE = 13
+const SMALL_SIZE = 11
 
 export function createTraitHistory() {
   const series = () =>
@@ -101,14 +101,14 @@ export function drawObservatory(ctx, soup, history) {
 
   ctx.textBaseline = "top"
   ctx.fillStyle = ink
-  ctx.font = TITLE_FONT
+  ctx.font = fontOf("display", TITLE_SIZE, { weight: 700 })
   ctx.fillText(t("chapter-1.observatory.title"), left + PADDING, top + PADDING)
 
   names.forEach((name, index) => {
     const x = left + PADDING
     const labelTop = top + HEADER + index * slot
     const y = labelTop + LABEL
-    ctx.font = FONT
+    ctx.font = fontOf("text", FONT_SIZE)
     ctx.fillStyle = withAlpha(ink, 0.85)
     ctx.textAlign = "left"
     ctx.fillText(t(`chapter-1.observatory.${name}.name`), x, labelTop)
@@ -124,7 +124,7 @@ export function drawObservatory(ctx, soup, history) {
     })
 
     // what high and low mean, in words, at the strip's left edge
-    ctx.font = SMALL_FONT
+    ctx.font = fontOf("text", SMALL_SIZE, { italic: true })
     ctx.fillStyle = withAlpha(ink, 0.5)
     ctx.textBaseline = "top"
     ctx.fillText(t(`chapter-1.observatory.${name}.high`), x + EDGE, y + EDGE)

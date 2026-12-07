@@ -1,5 +1,7 @@
+import { fillTabular } from "@inglorious/renderer-2d/shapes/text.js"
+
 import { t } from "../../../i18n.js"
-import { theme, withAlpha } from "../../../view/theme.js"
+import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import { countClan, countParasites, PLAYER_CLAN } from "../sim/replicators.js"
 
 /**
@@ -15,7 +17,7 @@ const HISTORY = 240
 const GRAPH = { width: 180, height: 64, margin: 16 }
 const ROW = 15 // each counter's row above the plot
 const LABEL_TOP = 4
-const FONT = "12px sans-serif"
+const FONT_SIZE = 12.5
 const STIRRED_ALPHA = 0.15
 
 export function createHistory() {
@@ -113,11 +115,11 @@ export function drawGraph(ctx, { params }, history) {
   if (parasites.some(Boolean)) plot(parasites, drop.parasite)
   plot(counts, drop.ink)
 
-  ctx.font = FONT
+  ctx.font = fontOf("text", FONT_SIZE)
   ctx.textBaseline = "top"
   rows.forEach(([label, color], row) => {
     ctx.fillStyle = color
-    ctx.fillText(label, left + 6, top + LABEL_TOP + row * ROW)
+    fillTabular(ctx, label, left + 6, top + LABEL_TOP + row * ROW)
   })
   ctx.restore()
 }

@@ -1,3 +1,4 @@
+import { drawGutter } from "../../../view/desk.js"
 import { drawPlaceLabels, placeLabels } from "../../../view/labels.js"
 import {
   drawBrush,
@@ -30,6 +31,7 @@ export function renderSoup(entity, ctx) {
 
   drawWorld(ctx, soup, view, ticks)
   drawStrands(ctx, soup)
+  drawGutter(ctx, soup) // the book's fold, over the drop printed across it
   drawPlaceLabels(ctx, soup, placeLabels(soup), pointer)
   if (showsHint(soup, dragging)) drawHint(ctx, soup, view.hint)
   if (entity.legend) drawLegend(ctx, soup)

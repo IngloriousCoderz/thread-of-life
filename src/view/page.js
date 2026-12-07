@@ -23,19 +23,26 @@ const INSET_RING = 2
 const BUTTON_TINT = { hovered: 0.18, pressed: 0.32 }
 const BUSH_SEED = 1837
 
-/** A page of the book, or a pane of dark glass, with its shadow and rules. */
-export function drawPage(ctx, x, y, width, height) {
+/**
+ * A page of the book, or a pane of dark glass, laid on the plate with its shadow,
+ * shading and rules; `laid` false for the book's own page, plain paper.
+ */
+export function drawPage(ctx, x, y, width, height, { laid = true } = {}) {
   const { page } = theme
   const radius = page.doubleRule ? PAGE_RADIUS : PANE_RADIUS
   ctx.save()
-  ctx.shadowColor = page.shadow
-  ctx.shadowBlur = SHADOW.blur
-  ctx.shadowOffsetY = SHADOW.offset
+  if (laid) {
+    ctx.shadowColor = page.shadow
+    ctx.shadowBlur = SHADOW.blur
+    ctx.shadowOffsetY = SHADOW.offset
+  }
   ctx.fillStyle = page.fill
   ctx.beginPath()
   ctx.roundRect(x, y, width, height, radius)
   ctx.fill()
   ctx.restore()
+  // the book's own page is plain paper, like the rest of the book's
+  if (!laid) return
 
   ctx.save()
   // the paper darker towards its edges

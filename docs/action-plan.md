@@ -29,7 +29,7 @@ The mockup's look applied to the game we have, rather than animating the mockup 
 1. **Tokens:** done (journal, The look on the game).
 2. **Fonts:** done (journal, The look on the game). Lining figures through the canvas's CSS still to check in Safari and the native app.
 3. **Book pages:** done (journal, The look on the game).
-4. **Book and desk:** drawn on a layer behind the game's canvas, the canvas placed in the plate, so the world's coordinates stay as they are; the fold's shadow drawn last over the drop.
+4. **Book and desk:** done (journal, The look on the game). To watch: the desk's 64-pixel margin on small phone screens.
 5. **Vent at night:** switching themes, now only filling the same roles.
 
 ## Open notes

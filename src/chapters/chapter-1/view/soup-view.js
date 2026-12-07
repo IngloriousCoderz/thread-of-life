@@ -1,3 +1,4 @@
+import { drawGutter } from "../../../view/desk.js"
 import { drawSourceTimers } from "../../../view/labels.js"
 import { shotAt, SPOTLIGHT_ZOOM, spotlightOf } from "../../../view/spotlight.js"
 import {
@@ -93,6 +94,8 @@ export function renderSoup(entity, ctx, api) {
   drawCellFlashes(ctx, view.cells)
   drawAgents(ctx, shown, agent)
   ctx.restore()
+  // the book's fold, over the drop printed across it
+  drawGutter(ctx, soup)
   // names and timers keep their size, so they wait for the camera to pull back
   if (closeness === 0) {
     drawSourceTimers(ctx, soup)

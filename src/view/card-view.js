@@ -2,6 +2,7 @@ import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
+import { drawGutter } from "./desk.js"
 import { drawBush, drawButton, drawPage } from "./page.js"
 import { familyOf, theme } from "./theme.js"
 
@@ -46,7 +47,13 @@ export function renderCard(entity, ctx, api) {
   // a fullscreen card is the whole view, with its title larger; others are a
   // page over the veiled scene
   if (entity.fullscreen) {
-    drawPage(ctx, -width / 2, -depth / 2, width, depth)
+    // the plate is the book's own page, with its fold, where the book has one
+    const book = Boolean(theme.desk.book)
+    drawPage(ctx, -width / 2, -depth / 2, width, depth, { laid: !book })
+    ctx.save()
+    ctx.translate(-width / 2, depth / 2)
+    drawGutter(ctx, { params: { width, depth } }, { paper: true })
+    ctx.restore()
     drawBush(ctx, page.sepia, 0, top - EMBLEM.above, EMBLEM.width)
   } else {
     ctx.fillStyle = page.veil

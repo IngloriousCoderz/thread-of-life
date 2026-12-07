@@ -1,6 +1,6 @@
 import { circle, drawBatched } from "@inglorious/renderer-2d/crowds/batch.js"
 
-import { BRICK_COLORS } from "../../../view/world-view.js"
+import { theme, withAlpha } from "../../../view/theme.js"
 import { layOut, reachOf } from "../sim/shape.js"
 import { MAX_LENGTH } from "../sim/strands.js"
 
@@ -13,9 +13,6 @@ const BRICK_RADIUS = 3
 const WAVE = 0.12 // how far the wave turns each bond, at most, in radians
 const WAVE_SPEED = 0.04 // radians per tick: it runs as the soup turns, and stops when paused
 const WAVE_LENGTH = 0.6 // radians of wave from one bond to the next
-const BONDS = { stroke: "rgba(230, 240, 255, 0.6)", lineWidth: 2 }
-const LONGEST = { stroke: "rgba(255, 226, 140, 0.9)", lineWidth: 1 }
-const BRICKS = BRICK_COLORS.map((fill) => ({ fill }))
 let points = new Float64Array(0) // every strand's bricks, laid out, reused between frames
 
 /**
@@ -34,6 +31,7 @@ export function drawStrands(
   ringed = longestOf(strands),
 ) {
   const { count, length, bricks, x, z } = strands
+  const { BONDS, LONGEST, BRICKS } = stylesOf(theme.drop)
   if (points.length < count * MAX_LENGTH * 2) {
     points = new Float64Array(count * MAX_LENGTH * 2 * 2)
   }
@@ -88,6 +86,24 @@ export function drawStrands(
     (ctx, slot) => circle(ctx, xAt(slot), yAt(slot), BRICK_RADIUS),
   )
 }
+
+/**
+ * The strokes and fills in the theme's colours, for `drawBatched`: bonds in faint
+ * ink, the ring in ink, bricks in theirs. Made again only when the theme changes.
+ */
+function stylesOf(drop) {
+  if (styles.drop !== drop) {
+    styles = {
+      drop,
+      BONDS: { stroke: withAlpha(drop.ink, 0.6), lineWidth: 2 },
+      LONGEST: { stroke: withAlpha(drop.ink, 0.9), lineWidth: 1 },
+      BRICKS: drop.bricks.map((fill) => ({ fill })),
+    }
+  }
+  return styles
+}
+
+let styles = {}
 
 /** The longest strand's index. */
 function longestOf(strands) {

@@ -1,6 +1,6 @@
 # Art brief
 
-7/12/2026 · the look in words, before it is drawn: the prompt for agents and image models, and the yardstick for reviewing screens. Every colour, font and curve on screen comes from the tokens below (`src/view/theme.js`, to be written with the mockup).
+7/12/2026 · the look in words, before it is drawn: the prompt for agents and image models, and the yardstick for reviewing screens. Every colour, font and curve on screen comes from the tokens below (`src/view/theme.js`, which the mockup reads too).
 
 ## The frame: a book on a naturalist's desk
 
@@ -43,6 +43,7 @@ Each colour means one thing; players learn the code.
 | Mineral           | `#8c7a66`                                  | Clay surfaces                                                                                                                                                                                                                                                  |
 | Bricks (a set)    | `#4aa8ff`, `#b98cff`, `#59d98e`, `#ff7eb6` | The four kinds of nucleotide and the genome's bands: blue, violet, green, pink, hues a quarter turn apart (the first try, cyan and mint, violet and rose, blurred together on a strand); kept clear of heat's amber, the lipids' yellow and the parasites' red |
 | Parasites         | `#ff3b30`                                  | The only red on screen: the threat                                                                                                                                                                                                                             |
+| Rivals            | `#7fd8c8`                                  | A cold teal, for the rival lines' tanks kept from step 5d (dropped from the game)                                                                                                                                                                              |
 | Instrument ink    | `#dbe7f3`, rules `#3a5266`                 | Labels, the graph, a copy's progress bar (no longer a brick's green)                                                                                                                                                                                           |
 | The player's hand | gilt `#e8c872`                             | The brush ring and the drag hint, the same gilt as the book's buttons: what the player touches                                                                                                                                                                 |
 

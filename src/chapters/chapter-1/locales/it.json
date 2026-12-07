@@ -66,14 +66,14 @@
   },
   "legend": {
     "replicator": "Un replicatore: il suo genoma nei colori dei suoi mattoni",
-    "gathering": "Barra verde: i mattoni raccolti per una copia",
-    "warmed": "Alone arancione: scaldato, il calore lo ha aperto",
+    "gathering": "Barra tenue: i mattoni raccolti per una copia",
+    "warmed": "Alone ambra: scaldato, il calore lo ha aperto",
     "ready": "Luminoso: scaldato e pieno, si copia nell'acqua fresca",
-    "copying": "Barra bianca e un secondo filamento: si sta copiando",
-    "parasite": "Alone magenta: un parassita, non ha la replicasi e ha bisogno degli altri per copiarsi",
+    "copying": "Barra chiara e un secondo filamento: si sta copiando",
+    "parasite": "Alone rosso: un parassita, non ha la replicasi e ha bisogno degli altri per copiarsi",
     "protocell": "Una protocellula: replicatori dentro una membrana; le sue barre, lipidi e replicatori per dividersi",
     "bricks": "Puntini: mattoni, nucleotidi di quattro tipi, portati dalla corrente",
-    "heat": "Acqua arancione: calore",
+    "heat": "Acqua ambra: calore",
     "lipids": "Foschia gialla: lipidi, dove si formano le membrane"
   },
   "progress": "Replicatori: {{count}} su {{goal}}"

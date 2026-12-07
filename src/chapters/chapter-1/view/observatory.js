@@ -1,5 +1,5 @@
 import { t } from "../../../i18n.js"
-import { BRICK_COLORS } from "../../../view/world-view.js"
+import { theme, withAlpha } from "../../../view/theme.js"
 import { GENOME_LENGTH, REGIONS, trait } from "../sim/genome.js"
 import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
 
@@ -31,17 +31,9 @@ const EDGE = 3 // the words for high and low, inside the strip's corners
 const INSET = 4 // the band keeps clear of the strip's frame
 const BAND_ALPHA = 0.3
 const MEAN_WIDTH = 2
-const BACKGROUND = "rgba(4, 10, 20, 0.92)"
-const TITLE = "rgba(255, 240, 200, 1)"
-const TEXT = "rgba(255, 255, 255, 0.85)"
-const DIM = "rgba(255, 255, 255, 0.5)"
-const FRAME = "rgba(255, 255, 255, 0.15)"
 const TITLE_FONT = "bold 14px sans-serif"
 const FONT = "12px sans-serif"
 const SMALL_FONT = "10px sans-serif"
-const RGB = BRICK_COLORS.map((hex) =>
-  [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", "),
-)
 
 export function createTraitHistory() {
   const series = () =>
@@ -102,12 +94,13 @@ export function drawObservatory(ctx, soup, history) {
   const slot = (height - HEADER - PADDING) / names.length
   const stripHeight = slot - LABEL - GAP
 
+  const { ink, rule, waterEdge } = theme.drop
   ctx.save()
-  ctx.fillStyle = BACKGROUND
+  ctx.fillStyle = withAlpha(waterEdge, 0.92)
   ctx.fillRect(left, top, PANEL.width, height)
 
   ctx.textBaseline = "top"
-  ctx.fillStyle = TITLE
+  ctx.fillStyle = ink
   ctx.font = TITLE_FONT
   ctx.fillText(t("chapter-1.observatory.title"), left + PADDING, top + PADDING)
 
@@ -116,11 +109,11 @@ export function drawObservatory(ctx, soup, history) {
     const labelTop = top + HEADER + index * slot
     const y = labelTop + LABEL
     ctx.font = FONT
-    ctx.fillStyle = TEXT
+    ctx.fillStyle = withAlpha(ink, 0.85)
     ctx.textAlign = "left"
     ctx.fillText(t(`chapter-1.observatory.${name}.name`), x, labelTop)
 
-    ctx.strokeStyle = FRAME
+    ctx.strokeStyle = rule
     ctx.lineWidth = 1
     ctx.strokeRect(x, y, stripWidth, stripHeight)
     drawTrait(ctx, history, name, {
@@ -132,7 +125,7 @@ export function drawObservatory(ctx, soup, history) {
 
     // what high and low mean, in words, at the strip's left edge
     ctx.font = SMALL_FONT
-    ctx.fillStyle = DIM
+    ctx.fillStyle = withAlpha(ink, 0.5)
     ctx.textBaseline = "top"
     ctx.fillText(t(`chapter-1.observatory.${name}.high`), x + EDGE, y + EDGE)
     ctx.textBaseline = "bottom"
@@ -159,7 +152,7 @@ function drawTrait(ctx, history, name, { x, y, width, height }) {
   const step = width / Math.max(1, samples - 1)
   const at = (column) => x + (samples > 1 ? (column - first) * step : width)
   const level = (value) => y + height - clamp01(value) * height
-  const color = RGB[REGIONS[name].symbol]
+  const color = theme.drop.bricks[REGIONS[name].symbol]
 
   // runs of samples with replicators, each drawn on its own
   const runs = []
@@ -169,7 +162,7 @@ function drawTrait(ctx, history, name, { x, y, width, height }) {
     runs.at(-1).push(column)
   }
 
-  ctx.fillStyle = `rgba(${color}, ${BAND_ALPHA})`
+  ctx.fillStyle = withAlpha(color, BAND_ALPHA)
   for (const run of runs) {
     ctx.beginPath()
     run.forEach((column, index) => {
@@ -185,7 +178,7 @@ function drawTrait(ctx, history, name, { x, y, width, height }) {
     ctx.fill()
   }
 
-  ctx.strokeStyle = `rgb(${color})`
+  ctx.strokeStyle = color
   ctx.lineWidth = MEAN_WIDTH
   ctx.lineJoin = "round"
   for (const run of runs) {

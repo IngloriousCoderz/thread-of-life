@@ -1,11 +1,11 @@
 import { t } from "../../../i18n.js"
+import { theme, withAlpha } from "../../../view/theme.js"
 import { countClan, countParasites, PLAYER_CLAN } from "../sim/replicators.js"
-import { PARASITE, RIVAL } from "./agents-view.js"
 
 /**
- * A small graph of the population at the top right, shaded where the player was
- * stirring. Above it, one counter per row, each in its line's colour: replicators,
- * protocells once there are any, parasites from the start in a tank where copies can
+ * A small graph of the population at the top right, shaded in the hand's gilt where
+ * the player was stirring. Above it, one counter per row, each in its line's colour:
+ * replicators in the instrument's ink, protocells in the lipids' yellow once there are any, parasites from the start in a tank where copies can
  * make them, rivals once there are any. The chapter's goal is not shown: it is
  * on the title card and in the menu.
  */
@@ -16,8 +16,7 @@ const GRAPH = { width: 180, height: 64, margin: 16 }
 const ROW = 15 // each counter's row above the plot
 const LABEL_TOP = 4
 const FONT = "12px sans-serif"
-const LINE = "#d8ffe0" // the line's replicators
-const TEXT = "rgba(255, 255, 255, 0.85)"
+const STIRRED_ALPHA = 0.15
 
 export function createHistory() {
   return {
@@ -58,20 +57,24 @@ export function drawGraph(ctx, { params }, history) {
   const { counts, rivals, parasites, stirred } = history
   const peak = Math.max(10, ...counts, ...rivals, ...parasites) * 1.15
   const count = counts.at(-1) ?? 0
-  const rows = [[t("chapter-1.graph.replicators", { count }), LINE]]
+  const { drop } = theme
+  const rows = [[t("chapter-1.graph.replicators", { count }), drop.ink]]
   if (history.cells) {
-    rows.push([t("chapter-1.graph.protocells", { count: history.cells }), TEXT])
+    rows.push([
+      t("chapter-1.graph.protocells", { count: history.cells }),
+      drop.lipids,
+    ])
   }
   if (params.replicaseLoss > 0) {
     rows.push([
       t("chapter-1.graph.parasites", { count: parasites.at(-1) ?? 0 }),
-      PARASITE,
+      drop.parasite,
     ])
   }
   if (rivals.some(Boolean)) {
     rows.push([
       t("chapter-1.graph.rivals", { count: rivals.at(-1) ?? 0 }),
-      RIVAL,
+      drop.rival,
     ])
   }
   const labels = LABEL_TOP + rows.length * ROW
@@ -81,10 +84,13 @@ export function drawGraph(ctx, { params }, history) {
   const total = labels + plotHeight
 
   ctx.save()
-  ctx.fillStyle = "rgba(4, 10, 20, 0.6)"
+  ctx.fillStyle = withAlpha(drop.waterEdge, 0.7)
   ctx.fillRect(left, top, width, total)
+  ctx.strokeStyle = withAlpha(drop.rule, 0.9)
+  ctx.lineWidth = 1
+  ctx.strokeRect(left + 0.5, top + 0.5, width - 1, total - 1)
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.12)"
+  ctx.fillStyle = withAlpha(drop.hand, STIRRED_ALPHA)
   stirred.forEach((touched, index) => {
     if (touched) {
       ctx.fillRect(left + index * step, plotTop, step + 0.5, plotHeight)
@@ -103,9 +109,9 @@ export function drawGraph(ctx, { params }, history) {
     })
     ctx.stroke()
   }
-  if (rivals.some(Boolean)) plot(rivals, RIVAL)
-  if (parasites.some(Boolean)) plot(parasites, PARASITE)
-  plot(counts, LINE)
+  if (rivals.some(Boolean)) plot(rivals, drop.rival)
+  if (parasites.some(Boolean)) plot(parasites, drop.parasite)
+  plot(counts, drop.ink)
 
   ctx.font = FONT
   ctx.textBaseline = "top"

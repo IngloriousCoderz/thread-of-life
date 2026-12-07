@@ -1,4 +1,5 @@
 import { t } from "../../../i18n.js"
+import { theme, withAlpha } from "../../../view/theme.js"
 import { placeAt, WATER } from "../sim/strands.js"
 
 /**
@@ -15,7 +16,6 @@ const MOVE_END = 0.75
 const BEHIND = 50 // how far behind the strand the ghost drag starts, at least
 const MIN_DRAG = 180 // and how long it is, at least, so it reads as a gesture
 const FALLBACK_START = 160 // left of the mineral, when no strand is in open water
-const COLOR = "255, 226, 140" // the cards' gold, so it reads as the game talking
 const FONT = "bold 15px sans-serif"
 const LABEL_GAP = 14
 const TIP_RADIUS = 4
@@ -50,8 +50,10 @@ export function drawHint(ctx, soup, hint, now = performance.now()) {
   const z = from.z + (to.z - from.z) * moved
   const radius = soup.params.brushRadius
 
+  // the hand's gilt, as the brush: what the player touches
+  const { hand } = theme.drop
   ctx.save()
-  ctx.strokeStyle = `rgba(${COLOR}, ${0.5 * alpha})`
+  ctx.strokeStyle = withAlpha(hand, 0.5 * alpha)
   ctx.lineWidth = 3
   ctx.lineCap = "round"
   ctx.beginPath()
@@ -59,12 +61,12 @@ export function drawHint(ctx, soup, hint, now = performance.now()) {
   ctx.lineTo(x, -z)
   ctx.stroke()
 
-  ctx.strokeStyle = `rgba(${COLOR}, ${0.9 * alpha})`
+  ctx.strokeStyle = withAlpha(hand, 0.9 * alpha)
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.arc(x, -z, radius, 0, Math.PI * 2)
   ctx.stroke()
-  ctx.fillStyle = `rgba(${COLOR}, ${alpha})`
+  ctx.fillStyle = withAlpha(hand, alpha)
   ctx.beginPath()
   ctx.arc(x, -z, TIP_RADIUS, 0, Math.PI * 2)
   ctx.fill()

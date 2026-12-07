@@ -1,5 +1,6 @@
 import { t } from "../i18n.js"
 import { isFading } from "../sim/environment.js"
+import { theme, withAlpha } from "./theme.js"
 
 /**
  * Names of the world's places, shown for the first seconds and then whenever the
@@ -52,18 +53,23 @@ export function drawPlaceLabels(ctx, soup, places, pointer) {
   }
 }
 
-/** A label above a point of the tank, kept inside it. */
+/**
+ * A label above a point of the tank, kept inside it: the instrument's ink, outlined
+ * in the water's dark so it still reads over strands.
+ */
 export function drawTag(ctx, { params }, text, x, z, alpha = 0.95) {
+  const { ink, waterEdge } = theme.drop
   ctx.save()
   ctx.font = FONT
   ctx.textAlign = "center"
   ctx.textBaseline = "bottom"
   const y = -Math.min(z, params.depth - 20)
-  const width = ctx.measureText(text).width + 10
   ctx.globalAlpha = alpha
-  ctx.fillStyle = "rgba(4, 10, 20, 0.7)"
-  ctx.fillRect(x - width / 2, y - 16, width, 18)
-  ctx.fillStyle = "rgba(255, 255, 255, 0.95)"
+  ctx.lineJoin = "round"
+  ctx.lineWidth = 3
+  ctx.strokeStyle = withAlpha(waterEdge, 0.85)
+  ctx.strokeText(text, x, y)
+  ctx.fillStyle = ink
   ctx.fillText(text, x, y)
   ctx.restore()
 }
@@ -85,7 +91,7 @@ export function sourceNews(source, tick) {
  */
 export function drawSourceTimers(ctx, { environment, tick }) {
   ctx.save()
-  ctx.strokeStyle = "rgba(255, 190, 110, 0.85)"
+  ctx.strokeStyle = withAlpha(theme.drop.heat, 0.85)
   ctx.lineWidth = 2
   for (const source of environment.sources) {
     if (!isFading(source, tick)) continue

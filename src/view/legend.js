@@ -1,6 +1,7 @@
 import { wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
+import { theme, withAlpha } from "./theme.js"
 import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
 
 /**
@@ -19,9 +20,6 @@ const ICON = 56 // the column of samples
 const LINE = 14
 const GAP = 6 // between entries
 const ROW = 30 // a row's least height
-const BACKGROUND = "rgba(4, 10, 20, 0.92)"
-const TITLE = "rgba(255, 240, 200, 1)"
-const TEXT = "rgba(255, 255, 255, 0.85)"
 const TITLE_FONT = "bold 14px sans-serif"
 const FONT = "12px sans-serif"
 const SWATCH = { width: 40, height: 18 }
@@ -42,6 +40,7 @@ export function drawLegend(ctx, { params }, entries) {
   const textLeft = left + PADDING + ICON + PADDING
   const textWidth = PANEL.width - ICON - 3 * PADDING
 
+  const { ink, waterEdge } = theme.drop
   ctx.save()
   ctx.font = FONT
   const rows = entries.map((entry) => {
@@ -52,12 +51,12 @@ export function drawLegend(ctx, { params }, entries) {
   const height =
     HEADER + PADDING + rows.reduce((sum, row) => sum + row.height + GAP, 0)
 
-  ctx.fillStyle = BACKGROUND
+  ctx.fillStyle = withAlpha(waterEdge, 0.92)
   ctx.fillRect(left, top, PANEL.width, height)
 
   ctx.textBaseline = "top"
   ctx.textAlign = "left"
-  ctx.fillStyle = TITLE
+  ctx.fillStyle = ink
   ctx.font = TITLE_FONT
   ctx.fillText(t("legend.title"), left + PADDING, top + PADDING)
 
@@ -68,7 +67,7 @@ export function drawLegend(ctx, { params }, entries) {
     ctx.restore()
 
     ctx.font = FONT
-    ctx.fillStyle = TEXT
+    ctx.fillStyle = withAlpha(ink, 0.85)
     ctx.textBaseline = "top"
     const textTop = y + (rowHeight - lines.length * LINE) / 2
     lines.forEach((line, index) =>

@@ -22,6 +22,16 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 3. **Spotlights (game design document, Showing what happens):** chapter 3's ending is built; next the chapter 0 → 1 handover (chapter 0's strand copying itself, chapter 1 opening on it brick by brick, before the title card), then the other chapters one at a time, each with a screenshot scenario.
 4. **After step 9's playtests:** revisit the split of chapters 1–4 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 2's sources (the second dies about 4 minutes in at 1×).
 
+## The look on the game
+
+The mockup's look applied to the game we have, rather than animating the mockup (7/12/2026; art brief). Check each step with `pnpm screenshots`.
+
+1. **Tokens:** done (journal, The look on the game).
+2. **Fonts:** Fontsource, loaded before the first frame; every `FONT` from the theme; numbers with renderer-2d's `fillTabular`, published, so the mockup's copy goes.
+3. **Book pages:** cards, legend and observatory as paper (the mockup's `drawPage`, `drawInset`, `drawButton`). Until then they are dark glass in the instrument's ink.
+4. **Book and desk:** drawn on a layer behind the game's canvas, the canvas placed in the plate, so the world's coordinates stay as they are; the fold's shadow drawn last over the drop.
+5. **Vent at night:** switching themes, now only filling the same roles.
+
 ## Open notes
 
 - **Screenshot `chapter-4-graph`:** times out waiting for a protocell (120 s at 16× in chapter 4's tank), with the old script too; give it a seed where one forms, or wait for something else.
@@ -30,8 +40,6 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 - **Chapter 3 teaching chapter 4's skill:** chapter 4 needs replicators held in the lipids for a while (journal, Step 9, Chapter 4 by hand); chapter 3 can be won on one lucky division, so it may not teach that. To weigh in the playtests: a goal of a few protocells, or two divisions.
 - **HUD in chapter 3:** "Protocells that have divided: 2 of 1" once a protocell divides, since both halves count (`dividedProtocells`).
-
-- **Tabular figures:** `fillTabular`/`measureTabular` (and `tabular: true` on text entities) are in forge's renderer-2d 22.8.0, not yet published; the mockup keeps its own copy. Once published, adopt them for the HUD's numbers and drop the copy.
 
 ## Forge candidates
 

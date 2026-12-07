@@ -3,6 +3,7 @@ import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
+import { theme, withAlpha } from "./theme.js"
 
 /**
  * The cards of the game's story: a chapter's title card and the card when it is
@@ -16,12 +17,6 @@ import { t } from "../i18n.js"
  * clicks land on the veil and do nothing.
  */
 
-const VEIL = "rgba(4, 10, 20, 0.72)"
-const PANEL = "rgba(8, 22, 38, 0.97)"
-const BORDER = "rgba(255, 226, 140, 0.85)"
-const GOLD = "rgb(255, 226, 140)"
-const TITLE = "rgba(255, 240, 200, 1)"
-const TEXT = "rgba(255, 255, 255, 0.88)"
 const BUTTON_WIDTH = 220
 const BUTTON_HEIGHT = 38
 const PADDING = 28
@@ -39,17 +34,19 @@ export function renderCard(entity, ctx, api) {
   const title = t(entity.title)
   const text = entity.text ? t(entity.text) : ""
   const { left, top, height } = cardLayout(entity)
+  const { ink, hand, waterEdge } = theme.drop
+  const panel = withAlpha(waterEdge, 0.97)
 
   ctx.save()
   // a fullscreen card is the whole view, with its title larger; others are a
   // framed panel over the veiled scene
-  ctx.fillStyle = entity.fullscreen ? PANEL : VEIL
+  ctx.fillStyle = entity.fullscreen ? panel : theme.page.veil
   ctx.fillRect(-width / 2, -depth / 2, width, depth)
 
   if (!entity.fullscreen) {
-    ctx.fillStyle = PANEL
+    ctx.fillStyle = panel
     ctx.fillRect(left, top, WIDTH, height)
-    ctx.strokeStyle = BORDER
+    ctx.strokeStyle = withAlpha(hand, 0.85)
     ctx.lineWidth = 1.5
     ctx.strokeRect(left, top, WIDTH, height)
   }
@@ -66,7 +63,7 @@ export function renderCard(entity, ctx, api) {
       value: title,
       size: entity.fullscreen ? FULLSCREEN_TITLE_SIZE : TITLE_SIZE,
       weight: "bold",
-      color: TITLE,
+      color: ink,
       textAlign: "center",
       maxWidth: textWidth,
       fit: true,
@@ -83,7 +80,7 @@ export function renderCard(entity, ctx, api) {
       value: text,
       size: 15,
       lineHeight: LINE,
-      color: TEXT,
+      color: withAlpha(ink, 0.88),
       maxWidth: textWidth,
       ...(entity.stack && { textAlign: "center" }),
     },
@@ -149,7 +146,7 @@ export function menuHeight(buttons, lines = 0) {
 /**
  * A card's button: the engine's button, which notifies its event (with its payload)
  * when pressed by the mouse or a finger and lights up under the pointer, drawn in the
- * card's gold with its label translated.
+ * hand's gilt, what the player presses, with its label translated.
  */
 export const CardButton = [
   button(),
@@ -160,8 +157,8 @@ export const CardButton = [
         {
           ...entity,
           label: t(entity.label),
-          color: GOLD,
-          labelColor: TITLE,
+          color: theme.drop.hand,
+          labelColor: theme.drop.ink,
           labelSize: 15,
         },
         ctx,

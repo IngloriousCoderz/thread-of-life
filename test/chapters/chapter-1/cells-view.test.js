@@ -5,6 +5,16 @@ import {
   drawCells,
   noticeCells,
 } from "@/chapters/chapter-1/view/cells-view.js"
+import { rgbOf, theme, withAlpha } from "@/view/theme.js"
+
+const { drop } = theme
+
+/** The colour halfway between two, as the membrane is stroked. */
+function halfway(from, to) {
+  const [a, b] = [rgbOf(from), rgbOf(to)]
+  const mixed = a.map((value, i) => Math.round(value + (b[i] - value) / 2))
+  return `rgba(${mixed.join(", ")}, 0.85)`
+}
 
 /**
  * One protocell with a strand inside for each of `melted`, which says which are
@@ -47,21 +57,23 @@ function membraneOf(soup) {
 }
 
 describe("protocells", () => {
-  test("the membrane is pale yellow while its replicators are cold", () => {
-    expect(membraneOf(soupWith([0, 0]))).toBe("rgba(255, 226, 140, 0.85)")
+  test("the membrane is the lipids' colour while its replicators are cold", () => {
+    expect(membraneOf(soupWith([0, 0]))).toBe(withAlpha(drop.lipids, 0.85))
   })
 
-  test("it turns orange as its replicators are warmed", () => {
-    expect(membraneOf(soupWith([1, 0]))).toBe("rgba(255, 193, 104, 0.85)")
-    expect(membraneOf(soupWith([1, 1]))).toBe("rgba(255, 159, 67, 0.85)")
+  test("it turns to heat's colour as its replicators are warmed", () => {
+    expect(membraneOf(soupWith([1, 0]))).toBe(halfway(drop.lipids, drop.heat))
+    expect(membraneOf(soupWith([1, 1]))).toBe(withAlpha(drop.heat, 0.85))
   })
 
-  test("parasites tint it magenta, as much as their share", () => {
-    expect(membraneOf(soupWith([0, 0], 1))).toBe("rgba(255, 153, 178, 0.85)")
-    expect(membraneOf(soupWith([0, 0], 0))).toBe("rgba(255, 79, 216, 0.85)")
+  test("parasites tint it in their colour, as much as their share", () => {
+    expect(membraneOf(soupWith([0, 0], 1))).toBe(
+      halfway(drop.lipids, drop.parasite),
+    )
+    expect(membraneOf(soupWith([0, 0], 0))).toBe(withAlpha(drop.parasite, 0.85))
   })
 
-  test("one that dies overrun bursts in a magenta ring; a healthy one just goes", () => {
+  test("one that dies overrun bursts in a ring of the parasites' colour; a healthy one just goes", () => {
     const events = createCellEvents()
     const cells = (members, replicators) => ({
       cells: {

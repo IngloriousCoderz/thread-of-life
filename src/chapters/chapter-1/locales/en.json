@@ -66,14 +66,14 @@
   },
   "legend": {
     "replicator": "A replicator: its genome in the colours of its bricks",
-    "gathering": "Green bar: the bricks it has gathered for a copy",
-    "warmed": "Orange halo: warmed, the heat has opened it up",
+    "gathering": "Faint bar: the bricks it has gathered for a copy",
+    "warmed": "Amber halo: warmed, the heat has opened it up",
     "ready": "Glowing: warmed and full, it copies itself in cool water",
-    "copying": "White bar and a second strand: copying itself",
-    "parasite": "Magenta halo: a parasite, it has no replicase and needs others to copy it",
+    "copying": "Bright bar and a second strand: copying itself",
+    "parasite": "Red halo: a parasite, it has no replicase and needs others to copy it",
     "protocell": "A protocell: replicators inside a membrane; its bars, lipids and replicators to divide",
     "bricks": "Dots: bricks, nucleotides of four kinds, carried by the current",
-    "heat": "Orange water: heat",
+    "heat": "Amber water: heat",
     "lipids": "Yellow haze: lipids, where membranes form"
   },
   "progress": "Replicators: {{count}} of {{goal}}"

@@ -4,7 +4,7 @@ import {
   swatch,
   SWATCH_HEIGHT,
 } from "../../../view/legend.js"
-import { BRICK_COLORS } from "../../../view/world-view.js"
+import { theme } from "../../../view/theme.js"
 import { dropReplicase, GENOME_LENGTH } from "../sim/genome.js"
 import { addCell, createCells } from "../sim/protocells.js"
 import { addAgent, createAgents } from "../sim/replicators.js"
@@ -164,7 +164,7 @@ function bricks(ctx, x, y, height) {
     [13, 3],
   ]
   OFFSETS.forEach(([dx, dy], type) => {
-    ctx.fillStyle = BRICK_COLORS[type]
+    ctx.fillStyle = theme.drop.bricks[type]
     ctx.fillRect(x + dx - SIZE / 2, y + height / 2 + dy - SIZE / 2, SIZE, SIZE)
   })
 }

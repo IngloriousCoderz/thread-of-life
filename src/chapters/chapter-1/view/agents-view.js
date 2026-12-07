@@ -3,7 +3,7 @@ import { additively, drawGlow } from "@inglorious/renderer-2d/crowds/glow.js"
 
 import { t } from "../../../i18n.js"
 import { BRICK_TYPES } from "../../../sim/environment.js"
-import { BRICK_COLORS } from "../../../view/world-view.js"
+import { theme, withAlpha } from "../../../view/theme.js"
 import { GENOME_LENGTH, REPLICASE } from "../sim/genome.js"
 import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
 
@@ -12,28 +12,25 @@ import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
  * (so a line taking over shows as one pattern spreading, and a mutation as a changed
  * band), slowly tumbling and wriggling. What it is waiting for, at a glance:
  *
- * - A bar over it, like a unit's in a strategy game: green as it gathers the bricks
- *   it needs, then white as its copy gets under way.
- * - An orange halo once warm water has opened it up, like the water around a hot
- *   source; none before. The two strands stand further apart once warmed. An orange
+ * - A bar over it, like a unit's in a strategy game: faint ink as it gathers the
+ *   bricks it needs, then bright ink as its copy gets under way.
+ * - An amber halo once warm water has opened it up, like the water around a hot
+ *   source; none before. The two strands stand further apart once warmed. An amber
  *   one with its second strand complete glows: it copies itself as soon as it
  *   reaches cool water.
  * - A copy under way: a second strand assembles alongside, from one end to the
  *   other, until the child appears.
- * - A parasite: a shorter strand, without the replicase, with a magenta halo (the
+ * - A parasite: a shorter strand, without the replicase, with a red halo (the
  *   colour of its count over the graph). While a neighbour's
  *   replicase copies it, the neighbour's bar fills too, but the second strand
  *   assembles beside the parasite.
- * - A violet halo: a rival, not one of the player's.
+ * - A teal halo: a rival, not one of the player's.
  *
  * Births and deaths are not in the state, so the view notices them by comparing the
  * replicators it sees with the ones it saw before: a new one flashes a ring, one
  * that is gone crumbles into dots of its bricks' colours.
  */
 
-export const WARM = "#ff9f43"
-export const RIVAL = "#c792ea"
-export const PARASITE = "#ff4fd8" // magenta: apart from the warm orange and the rivals' lavender
 const RADIUS = 3.5 // where births and deaths are drawn from
 const STRAND = 18 // a strand's length, free in the water
 const STRAND_INSIDE = 9 // and inside a protocell, where there is less room
@@ -45,21 +42,11 @@ const STRAND_WIDTH = 2.2
 const HALO_WIDTH = 4.5
 const HALO_ALPHA = 0.35
 const PARASITE_ALPHA = 0.6 // a parasite's halo stands out more: it is the threat
-const HALOS = {
-  [WARM]: { stroke: WARM, lineWidth: HALO_WIDTH, alpha: HALO_ALPHA },
-  [RIVAL]: { stroke: RIVAL, lineWidth: HALO_WIDTH, alpha: HALO_ALPHA },
-  [PARASITE]: {
-    stroke: PARASITE,
-    lineWidth: HALO_WIDTH,
-    alpha: PARASITE_ALPHA,
-  },
-}
 const BAR_WIDTH = 14
 const BAR_HEIGHT = 2
 const BAR_ABOVE = 14 // from the replicator's middle to the bar's top edge, clear of the strand
-const BAR_BACK = "rgba(4, 10, 20, 0.8)"
-const BAR_GATHERED = "#7ee0a0" // bricks gathered
-const BAR_COPIED = "#ffffff" // the copy under way
+const BAR_BACK_ALPHA = 0.85
+const BAR_GATHERED_ALPHA = 0.5 // bricks gathered, in faint ink; the copy in full ink
 const READY_REACH = 0.9 // the glow's radius, in strand lengths
 const READY_OPACITY = 0.6
 const TUMBLE = 0.004 // the fastest it turns, in radians per tick
@@ -146,6 +133,8 @@ function describeDoing(state) {
  */
 export function drawAgents(ctx, soup, highlighted = -1) {
   const { agents } = soup
+  const { drop } = theme
+  const halos = halosOf(drop)
   const points = strandPoints(soup)
   const states = []
   for (let index = 0; index < agents.count; index++) {
@@ -156,7 +145,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
   ctx.lineCap = "round"
   ctx.lineJoin = "round"
 
-  // a soft orange light under one ready to copy, adding up where several gather
+  // a soft amber light under one ready to copy, adding up where several gather
   additively(ctx, () => {
     states.forEach((state, index) => {
       if (!state.warmed || !state.full || state.copying) return
@@ -165,7 +154,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
         agents.x[index],
         -agents.z[index],
         strandLength(agents, index) * READY_REACH,
-        WARM,
+        drop.heat,
         READY_OPACITY,
       )
     })
@@ -174,7 +163,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
   drawBatched(
     ctx,
     states,
-    (state) => HALOS[haloOf(state)],
+    (state) => halos[haloOf(state)],
     (ctx, state, index) =>
       polyline(
         ctx,
@@ -188,7 +177,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
 
   ctx.lineWidth = STRAND_WIDTH
   for (let type = 0; type < BRICK_TYPES; type++) {
-    ctx.strokeStyle = BRICK_COLORS[type]
+    ctx.strokeStyle = drop.bricks[type]
     ctx.globalAlpha = 1
     ctx.beginPath()
     for (let index = 0; index < agents.count; index++) {
@@ -212,7 +201,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
   drawBars(ctx, agents, states)
 
   if (highlighted >= 0 && highlighted < agents.count) {
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)"
+    ctx.strokeStyle = withAlpha(drop.ink, 0.9)
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.arc(
@@ -311,7 +300,8 @@ function drawBars(ctx, agents, states) {
     bars.push({ left, top, share, copying: state.copying > 0 })
   })
 
-  ctx.fillStyle = BAR_BACK
+  const { ink, waterEdge } = theme.drop
+  ctx.fillStyle = withAlpha(waterEdge, BAR_BACK_ALPHA)
   ctx.beginPath()
   for (const { left, top } of bars) {
     ctx.rect(left - 0.5, top - 0.5, BAR_WIDTH + 1, BAR_HEIGHT + 1)
@@ -319,8 +309,8 @@ function drawBars(ctx, agents, states) {
   ctx.fill()
 
   for (const [color, copying] of [
-    [BAR_GATHERED, false],
-    [BAR_COPIED, true],
+    [withAlpha(ink, BAR_GATHERED_ALPHA), false],
+    [ink, true],
   ]) {
     ctx.fillStyle = color
     ctx.beginPath()
@@ -334,10 +324,26 @@ function drawBars(ctx, agents, states) {
 
 /** A rival's or a parasite's halo says what it is; a replicator's, that it is warmed. */
 function haloOf(state) {
-  if (state.rival) return RIVAL
-  if (state.parasite) return PARASITE
-  return state.warmed ? WARM : null
+  if (state.rival) return "rival"
+  if (state.parasite) return "parasite"
+  return state.warmed ? "warm" : null
 }
+
+/** The halos' strokes in the theme's colours, for `drawBatched`; made again only when the theme changes. */
+function halosOf(drop) {
+  if (halos.drop !== drop) {
+    const halo = (stroke, alpha) => ({ stroke, lineWidth: HALO_WIDTH, alpha })
+    halos = {
+      drop,
+      warm: halo(drop.heat, HALO_ALPHA),
+      rival: halo(drop.rival, HALO_ALPHA),
+      parasite: halo(drop.parasite, PARASITE_ALPHA),
+    }
+  }
+  return halos
+}
+
+let halos = {}
 
 function gapOf(state) {
   return state.warmed ? GAP_WARMED : GAP
@@ -370,7 +376,8 @@ export function drawSequence(ctx, { agents }, index, x, y) {
   const width = (GENOME_LENGTH - first) * SEQUENCE_CELL
   const left = x - width / 2 - first * SEQUENCE_CELL
   ctx.save()
-  ctx.fillStyle = "rgba(4, 10, 20, 0.7)"
+  const { bricks, waterEdge } = theme.drop
+  ctx.fillStyle = withAlpha(waterEdge, 0.7)
   ctx.fillRect(
     left + first * SEQUENCE_CELL - 3,
     y - SEQUENCE_CELL / 2 - 3,
@@ -378,8 +385,7 @@ export function drawSequence(ctx, { agents }, index, x, y) {
     SEQUENCE_CELL + 6,
   )
   for (let position = first; position < GENOME_LENGTH; position++) {
-    ctx.fillStyle =
-      BRICK_COLORS[agents.genomes[index * GENOME_LENGTH + position]]
+    ctx.fillStyle = bricks[agents.genomes[index * GENOME_LENGTH + position]]
     ctx.fillRect(
       left + position * SEQUENCE_CELL,
       y - SEQUENCE_CELL / 2,
@@ -430,7 +436,8 @@ export function noticeEvents(events, { agents }) {
   events.primed = true
 }
 
-export function drawEffects(ctx, events, brickColors) {
+export function drawEffects(ctx, events) {
+  const { bricks, ink } = theme.drop
   ctx.save()
   const kept = []
   for (const effect of events.effects) {
@@ -443,7 +450,7 @@ export function drawEffects(ctx, events, brickColors) {
 
     if (effect.kind === "birth") {
       ctx.globalAlpha = 1 - progress
-      ctx.strokeStyle = "#d8ffe0"
+      ctx.strokeStyle = ink
       ctx.lineWidth = 2
       ctx.beginPath()
       ctx.arc(effect.x, y, RADIUS + progress * 14, 0, Math.PI * 2)
@@ -455,7 +462,7 @@ export function drawEffects(ctx, events, brickColors) {
     effect.types.forEach((type, crumb) => {
       const angle = (crumb / CRUMBS) * Math.PI * 2 + effect.spin
       const distance = progress * CRUMB_SPREAD
-      ctx.fillStyle = brickColors[type]
+      ctx.fillStyle = bricks[type]
       ctx.fillRect(
         effect.x + Math.cos(angle) * distance - 1,
         y + Math.sin(angle) * distance - 1,

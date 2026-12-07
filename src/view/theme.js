@@ -1,6 +1,14 @@
-// The art brief's themes as tokens (docs/art-brief.md), for the throwaway mockup.
-// Each theme fills the same roles, so drawing code reads `drop.heat` or
-// `page.ink`, never a colour of its own; they become `src/view/theme.js`.
+/**
+ * The look's tokens (docs/art-brief.md): every colour and font on screen comes from
+ * here. Each theme fills the same roles, so drawing code reads `theme.drop.heat` or
+ * `theme.page.ink`, never a colour of its own; another theme only fills in the
+ * same roles. Drawing code reads them as it draws, not when it loads, so the theme
+ * can change while the game runs.
+ *
+ * - `drop`: the instrument, the living drop the player plays in, and its ink (the
+ *   HUD, the graph, the labels).
+ * - `desk`, `page`, `button`: the book round it, what the player reads.
+ */
 
 const EMERALD = "#0f3d2e"
 
@@ -38,6 +46,8 @@ export const THEMES = {
       // amber, the lipids' yellow and the parasites' red
       bricks: ["#4aa8ff", "#b98cff", "#59d98e", "#ff7eb6"],
       parasite: "#ff3b30",
+      // rival lines (step 5d, dropped), kept for their tanks: a cold teal
+      rival: "#7fd8c8",
       ink: "#dbe7f3",
       rule: "#3a5266",
       hand: "#e8c872",
@@ -70,6 +80,7 @@ export const THEMES = {
       mineral: "#4a5560",
       bricks: ["#3dc8ff", "#b68cff", "#6cf08a", "#ff8ad0"],
       parasite: "#ff2e63",
+      rival: "#6fe3d6",
       ink: "#cfe9f2",
       rule: "#1d4656",
       hand: "#f2d27a",
@@ -93,8 +104,29 @@ export const THEMES = {
   },
 }
 
+/** The theme on screen. */
+export const theme = THEMES.book
+
+/** Every font family the themes use, for loading them before the first frame. */
 export const FONT_FAMILIES = [
   ...new Set(
     Object.values(THEMES).flatMap(({ fonts }) => [fonts.display, fonts.text]),
   ),
 ]
+
+/** A colour as `[r, g, b]`, from `#rrggbb` or `rgb(a)(...)`. */
+export function rgbOf(color) {
+  if (color.startsWith("#")) {
+    const value = parseInt(color.slice(1), 16)
+    return [value >> 16, (value >> 8) & 255, value & 255]
+  }
+  return color
+    .match(/[\d.]+/g)
+    .slice(0, 3)
+    .map(Number)
+}
+
+/** A colour as `rgba()` with `alpha`, from `#rrggbb` or `rgb(a)(...)`. */
+export function withAlpha(color, alpha) {
+  return `rgba(${rgbOf(color).join(", ")}, ${alpha})`
+}

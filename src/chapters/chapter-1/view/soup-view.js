@@ -1,7 +1,6 @@
 import { drawSourceTimers } from "../../../view/labels.js"
 import { shotAt, SPOTLIGHT_ZOOM, spotlightOf } from "../../../view/spotlight.js"
 import {
-  BRICK_COLORS,
   drawBrush,
   drawStats,
   drawWorld,
@@ -86,7 +85,7 @@ export function renderSoup(entity, ctx, api) {
     from: soup.params.lipidThreshold,
     to: soup.params.membraneLipids,
   })
-  drawEffects(ctx, view.events, BRICK_COLORS)
+  drawEffects(ctx, view.events)
   const agent = pointer ? agentUnder(soup, pointer) : -1
   drawCells(ctx, shown, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
   // the division being shown would flash where it ends up before it happens

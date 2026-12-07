@@ -2,6 +2,7 @@ import { sample } from "@inglorious/utils/data-structures/field.js"
 import { smoothstep } from "@inglorious/utils/math/easing.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
+import { rgbOf, theme, withAlpha } from "./theme.js"
 
 /**
  * How the world looks: liquid, bricks, places and the brush. A chapter's soup view
@@ -20,8 +21,14 @@ import { BRICK_TYPES } from "../sim/environment.js"
  * brightest cell, as they vary far more from tank to tank.
  */
 
-export const BRICK_COLORS = ["#4fc3f7", "#f06292", "#ffd54f", "#81c784"]
-const WATER = [8, 22, 38]
+// how strongly each field tints the water: heat adds its light, lipids haze it,
+// bricks light it a little in the instrument's ink
+const HEAT_LIGHT = 0.6
+const LIPID_HAZE = 0.3
+const BRICK_GLOW = 0.12
+const VIGNETTE = { from: 0.4, to: 0.9, alpha: 0.85 } // shares of the tank's half-diagonal
+const MINERAL_TINT = 0.14
+const MINERAL_RIM = 0.75
 const MOTE_COUNT = 1500
 const MOTE_SIZE = 1.5 // smaller and fainter than replicators, so the two never mix up
 const MOTE_ALPHA = 0.55
@@ -73,13 +80,14 @@ export function prepareView(current, soup, createExtra = () => ({})) {
  */
 export function drawWorld(ctx, soup, view, ticks, lipids = NO_LIPIDS) {
   drawFields(ctx, soup, view, lipids)
+  drawVignette(ctx, soup)
   drawPlaces(ctx, soup)
   if (ticks > 0) updateMotes(view.motes, soup, ticks, Math.random)
   drawMotes(ctx, view.motes)
 }
 
 /**
- * Paints each cell: dark water, warmed towards orange by heat, hazed yellow by lipids,
+ * Paints each cell: dark water, warmed amber by heat, hazed yellow by lipids,
  * lit up a little by bricks. The image is one pixel per cell, flipped so that z grows
  * upwards; drawn stretched with smoothing on, it reads as a liquid rather than a grid.
  *
@@ -91,6 +99,7 @@ export function paintFields({ fields, grid }, pixels, scale, haze = NO_LIPIDS) {
   const { columns, rows } = grid
   const { temperature, lipids, bricks } = fields
   const hazeSpan = haze.to - haze.from
+  const mix = liquidMix()
   let brickPeak = 0
 
   for (let row = 0; row < rows; row++) {
@@ -106,11 +115,12 @@ export function paintFields({ fields, grid }, pixels, scale, haze = NO_LIPIDS) {
       const thick = clamp01((lipids[index] - haze.from) / hazeSpan)
       const glow = scale.bricks ? clamp01(brickTotal / scale.bricks) : 0
 
-      paintLiquid(pixels, ((rows - 1 - row) * columns + column) * 4, {
-        heat,
-        thick,
-        glow,
-      })
+      paintLiquid(
+        pixels,
+        ((rows - 1 - row) * columns + column) * 4,
+        { heat, thick, glow },
+        mix,
+      )
     }
   }
 
@@ -118,15 +128,40 @@ export function paintFields({ fields, grid }, pixels, scale, haze = NO_LIPIDS) {
 }
 
 /**
- * One pixel of liquid, at `pixel` in `pixels` (RGBA): dark water, warmed towards
- * orange by `heat`, hazed yellow by lipids (`thick`), lit up by bricks (`glow`),
- * each from 0 to 1.
+ * One pixel of liquid, at `pixel` in `pixels` (RGBA): the theme's water, lit by
+ * `heat`, hazed by lipids (`thick`), lit up a little by bricks (`glow`), each from 0
+ * to 1. `mix` is `liquidMix()`, worked out once for a whole image.
  */
-export function paintLiquid(pixels, pixel, { heat = 0, thick = 0, glow = 0 }) {
-  pixels[pixel] = WATER[0] + heat * 170 + thick * 70 + glow * 25
-  pixels[pixel + 1] = WATER[1] + heat * 60 + thick * 60 + glow * 30
-  pixels[pixel + 2] = WATER[2] - heat * 10 + glow * 40
+export function paintLiquid(
+  pixels,
+  pixel,
+  { heat = 0, thick = 0, glow = 0 },
+  mix = liquidMix(),
+) {
+  const { water, warm, hazy, lit } = mix
+  for (let channel = 0; channel < 3; channel++) {
+    pixels[pixel + channel] =
+      water[channel] +
+      heat * warm[channel] +
+      thick * hazy[channel] +
+      glow * lit[channel]
+  }
   pixels[pixel + 3] = 255
+}
+
+/**
+ * What each field adds to the water, from the theme: heat its light, lipids a haze
+ * towards their colour, bricks a little of the instrument's ink.
+ */
+export function liquidMix({ drop } = theme) {
+  const water = rgbOf(drop.water)
+  const lipids = rgbOf(drop.lipids)
+  return {
+    water,
+    warm: rgbOf(drop.heat).map((value) => value * HEAT_LIGHT),
+    hazy: lipids.map((value, channel) => (value - water[channel]) * LIPID_HAZE),
+    lit: rgbOf(drop.ink).map((value) => value * BRICK_GLOW),
+  }
 }
 
 export function createMotes(count = MOTE_COUNT) {
@@ -191,6 +226,26 @@ function drawFields(ctx, soup, current, lipids) {
   ctx.restore()
 }
 
+/** Darker towards the rim, like an eyepiece. */
+function drawVignette(ctx, { params }) {
+  const { width, depth } = params
+  const reach = Math.hypot(width, depth) / 2
+  const vignette = ctx.createRadialGradient(
+    width / 2,
+    -depth / 2,
+    reach * VIGNETTE.from,
+    width / 2,
+    -depth / 2,
+    reach * VIGNETTE.to,
+  )
+  vignette.addColorStop(0, withAlpha(theme.drop.waterEdge, 0))
+  vignette.addColorStop(1, withAlpha(theme.drop.waterEdge, VIGNETTE.alpha))
+  ctx.save()
+  ctx.fillStyle = vignette
+  ctx.fillRect(0, -depth, width, depth)
+  ctx.restore()
+}
+
 function drawPlaces(ctx, { environment }) {
   for (const { x, z, radius } of environment.minerals) {
     drawMineral(ctx, x, z, radius)
@@ -200,13 +255,19 @@ function drawPlaces(ctx, { environment }) {
   }
 }
 
-/** A mineral surface: a dashed circle, the colour of clay. */
+/** A mineral surface: a faint patch of clay inside a dashed circle. */
 export function drawMineral(ctx, x, z, radius) {
+  const { mineral } = theme.drop
   ctx.save()
-  ctx.setLineDash([4, 4])
-  ctx.strokeStyle = "rgba(190, 160, 120, 0.6)"
+  const tint = ctx.createRadialGradient(x, -z, 0, x, -z, radius)
+  tint.addColorStop(0, withAlpha(mineral, MINERAL_TINT))
+  tint.addColorStop(1, withAlpha(mineral, 0))
+  ctx.fillStyle = tint
   ctx.beginPath()
   ctx.arc(x, -z, radius, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.setLineDash([4, 4])
+  ctx.strokeStyle = withAlpha(mineral, MINERAL_RIM)
   ctx.stroke()
   ctx.restore()
 }
@@ -217,7 +278,7 @@ export function drawMineral(ctx, x, z, radius) {
  */
 export function drawSource(ctx, x, z, strength) {
   ctx.save()
-  ctx.fillStyle = `rgba(255, 200, 120, ${0.3 + 0.6 * strength})`
+  ctx.fillStyle = withAlpha(theme.drop.heatCore, 0.35 + 0.65 * strength)
   ctx.beginPath()
   ctx.arc(x, -z, 2 + 4 * strength, 0, Math.PI * 2)
   ctx.fill()
@@ -225,9 +286,10 @@ export function drawSource(ctx, x, z, strength) {
 }
 
 function drawMotes(ctx, motes) {
+  const { bricks } = theme.drop
   ctx.save()
   for (let type = 0; type < BRICK_TYPES; type++) {
-    ctx.fillStyle = BRICK_COLORS[type]
+    ctx.fillStyle = bricks[type]
     for (let mote = 0; mote < motes.count; mote++) {
       if (!motes.life[mote] || motes.type[mote] !== type) continue
       const progress = motes.age[mote] / motes.life[mote]
@@ -259,14 +321,24 @@ export function zoomOn(ctx, { params }, [x, , z], zoom, closeness) {
   ctx.translate(-x, z)
 }
 
+/**
+ * The player's hand: a gilt ring, brighter and with a soft glow round it while
+ * dragging.
+ */
 export function drawBrush(ctx, { params }, [x, , z], dragging) {
+  const { hand } = theme.drop
   ctx.save()
-  ctx.strokeStyle = dragging
-    ? "rgba(255, 255, 255, 0.7)"
-    : "rgba(255, 255, 255, 0.3)"
-  ctx.lineWidth = dragging ? 2 : 1
   ctx.beginPath()
   ctx.arc(x, -z, params.brushRadius, 0, Math.PI * 2)
+  if (dragging) {
+    ctx.globalCompositeOperation = "lighter"
+    ctx.strokeStyle = withAlpha(hand, 0.25)
+    ctx.lineWidth = 6
+    ctx.stroke()
+    ctx.globalCompositeOperation = "source-over"
+  }
+  ctx.strokeStyle = withAlpha(hand, dragging ? 0.9 : 0.5)
+  ctx.lineWidth = dragging ? 1.6 : 1
   ctx.stroke()
   ctx.restore()
 }

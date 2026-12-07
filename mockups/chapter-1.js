@@ -1,4 +1,4 @@
-import { FONT_FAMILIES, THEMES } from "./themes.js"
+import { FONT_FAMILIES, THEMES } from "../src/view/theme.js"
 
 /*
  * A throwaway mockup (post-hackathon plan, Out of the Goo step 2): one frozen

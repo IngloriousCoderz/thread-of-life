@@ -1,31 +1,29 @@
 import { t } from "../../../i18n.js"
+import { rgbOf, theme, withAlpha } from "../../../view/theme.js"
 import { cellRadius } from "../sim/protocells.js"
 
 /**
  * How protocells look: a pale yellow membrane, the colour of the lipids it is made
  * of, around the replicators inside. The membrane thickens as it takes up lipids, so
- * a thick one with many replicators inside is about to divide. It turns orange as its
- * replicators are warmed, like a free replicator's halo: all orange, and they all
+ * a thick one with many replicators inside is about to divide. It turns amber as its
+ * replicators are warmed, like a free replicator's halo: all amber, and they all
  * copy in cool water. Two bars over it, like a replicator's, show how near it is to
  * dividing: lipids for a second membrane, and replicators enough to share out. A protocell that has
  * just appeared, by forming or dividing, flashes.
  *
- * Parasites tint it magenta, their colour, as much as their share of what is inside:
- * a protocell turning magenta is being overrun. One that dies overrun, with no
- * replicator left, bursts in a magenta ring, wider and slower than a birth's.
+ * Parasites tint it red, their colour, as much as their share of what is inside:
+ * a protocell turning red is being overrun. One that dies overrun, with no
+ * replicator left, bursts in a red ring, wider and slower than a birth's.
  */
 
-const MEMBRANE = [255, 226, 140] // the lipids' pale yellow
-const WARMED = [255, 159, 67] // a warmed replicator's orange
-const OVERRUN = [255, 79, 216] // the parasites' magenta
 const PADDING = 4
 const FLASH_FRAMES = 40
 const BURST_FRAMES = 70
 const BURST_REACH = 36 // how far an overrun protocell's ring spreads
 const BAR_WIDTH = 18
 const BAR_HEIGHT = 2
-const BAR_BACK = "rgba(4, 10, 20, 0.8)"
-const BAR_MEMBERS = "#7ee0a0" // the green of a replicator's bar
+const BAR_BACK_ALPHA = 0.85
+const BAR_MEMBERS_ALPHA = 0.5 // the faint ink of a replicator's bar
 
 export function createCellEvents() {
   return {
@@ -68,13 +66,17 @@ export function noticeCells(events, { cells }) {
 
 export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
   const warmed = warmedShares(agents, cells)
+  const { drop } = theme
+  const membrane = rgbOf(drop.lipids)
+  const warm = rgbOf(drop.heat)
+  const overrun = rgbOf(drop.parasite)
   ctx.save()
   for (let cell = 0; cell < cells.count; cell++) {
     const members = cells.members[cell]
     const infested = members ? 1 - cells.replicators[cell] / members : 0
     const color = mix(
-      mix(MEMBRANE, WARMED, warmed[cell]),
-      OVERRUN,
+      mix(membrane, warm, warmed[cell]),
+      overrun,
       infested,
     ).join(", ")
     const x = cells.x[cell]
@@ -94,7 +96,7 @@ export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
     drawDivisionBars(ctx, cells, params, cell, x, y - radius - thickness - 4)
 
     if (cell === highlighted) {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)"
+      ctx.strokeStyle = withAlpha(drop.ink, 0.9)
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.arc(x, y, radius + 4, 0, Math.PI * 2)
@@ -106,7 +108,7 @@ export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
 
 /**
  * Two bars over a protocell, for the two things it needs to divide: lipids for a
- * second membrane (yellow, on top) and more than `cellSplit` replicators (green),
+ * second membrane (yellow, on top) and more than `cellSplit` replicators (ink),
  * parasites left out.
  * When both are full it divides. `bottom` is where the lower bar ends.
  */
@@ -115,11 +117,12 @@ function drawDivisionBars(ctx, cells, params, cell, x, bottom) {
   const members = Math.min(1, cells.replicators[cell] / (params.cellSplit + 1))
   const left = x - BAR_WIDTH / 2
   const top = bottom - 2 * BAR_HEIGHT - 1
-  ctx.fillStyle = BAR_BACK
+  const { ink, lipids: yellow, waterEdge } = theme.drop
+  ctx.fillStyle = withAlpha(waterEdge, BAR_BACK_ALPHA)
   ctx.fillRect(left - 0.5, top - 0.5, BAR_WIDTH + 1, 2 * BAR_HEIGHT + 2)
-  ctx.fillStyle = `rgb(${MEMBRANE})`
+  ctx.fillStyle = yellow
   ctx.fillRect(left, top, BAR_WIDTH * lipids, BAR_HEIGHT)
-  ctx.fillStyle = BAR_MEMBERS
+  ctx.fillStyle = withAlpha(ink, BAR_MEMBERS_ALPHA)
   ctx.fillRect(left, top + BAR_HEIGHT + 1, BAR_WIDTH * members, BAR_HEIGHT)
 }
 
@@ -145,6 +148,7 @@ function mix(from, to, share) {
 }
 
 export function drawCellFlashes(ctx, events) {
+  const { lipids, parasite } = theme.drop
   ctx.save()
   events.flashes = events.flashes.filter(
     (flash) => ++flash.age <= framesOf(flash),
@@ -153,7 +157,7 @@ export function drawCellFlashes(ctx, events) {
     const progress = flash.age / framesOf(flash)
     const overrun = flash.kind === "overrun"
     ctx.globalAlpha = 1 - progress
-    ctx.strokeStyle = `rgb(${overrun ? OVERRUN : MEMBRANE})`
+    ctx.strokeStyle = overrun ? parasite : lipids
     ctx.lineWidth = overrun ? 3 : 2
     ctx.beginPath()
     const reach = overrun ? BURST_REACH : 20

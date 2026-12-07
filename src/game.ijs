@@ -27,6 +27,7 @@ import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
 import { startChapter, story } from "./types/story.ijs"
 import { CardButton, renderCard, shownCard, Veil } from "./view/card-view.js"
+import { theme, withAlpha } from "./view/theme.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
@@ -85,7 +86,7 @@ export default {
       type: "Game",
       devMode: false,
       size: v(WIDTH, DEPTH),
-      backgroundColor: "#08162a",
+      backgroundColor: theme.drop.waterEdge,
       timeScale: 1,
       state: CHAPTER >= 0 ? "intro" : "title",
       chapter: Math.max(CHAPTER, 0), // the number of the chapter being played
@@ -121,7 +122,7 @@ export default {
       debug: DEBUG,
       // wraps short of the population graph at the top right
       maxWidth: WIDTH - 2 * MARGIN - GRAPH_WIDTH,
-      color: "rgba(255, 255, 255, 0.8)",
+      color: withAlpha(theme.drop.ink, 0.9),
       fps: 60,
     },
   },

@@ -13,7 +13,7 @@
   "legend": {
     "brick": "A brick: a nucleotide, four kinds, one colour each",
     "strand": "A strand: bricks bonded end to end; in open water it falls apart",
-    "longest": "Gold ring: your longest strand",
+    "longest": "Bright ring: your longest strand",
     "mineral": "Dashed circle: the mineral surface, where bricks cling and bond",
     "pore": "The source's warm pore: bricks bond here too"
   },

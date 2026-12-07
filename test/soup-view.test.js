@@ -46,8 +46,8 @@ describe("soup view", () => {
     const [, half] = pixelAt(soup, pixels, 1, 0)
     const [, full] = pixelAt(soup, pixels, 2, 0)
     const [, burst] = pixelAt(soup, pixels, 3, 0)
-    expect(half - none).toBeCloseTo(30, 0)
-    expect(full - none).toBeCloseTo(60, 0)
+    expect(full - none).toBeGreaterThan(40)
+    expect(Math.abs(2 * (half - none) - (full - none))).toBeLessThanOrEqual(2)
     expect(burst).toBe(full)
   })
 

@@ -1,6 +1,6 @@
 # Action plan – Primordial soup prototype
 
-Notes to pick up the work between sessions: where we are and what comes next. The design is in the [game design document](game-design-document.md) and the [technical design](primordial-soup-technical-design.md); what was built step by step, batch results and the decision log are in the [journal](journal.md).
+Notes to pick up the work between sessions: where we are and what comes next. The design is in the [game design document](game-design-document.md), the [technical design](primordial-soup-technical-design.md) and the [art brief](art-brief.md); what was built step by step, batch results and the decision log are in the [journal](journal.md).
 
 ## Steps
 
@@ -26,10 +26,12 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 - **Screenshot `chapter-4-graph`:** times out waiting for a protocell (120 s at 16× in chapter 4's tank), with the old script too; give it a seed where one forms, or wait for something else.
 - **`devMode`:** it can now be turned on (store 12.9.5), but stays off by default: Redux DevTools might slow down serialising the fields at every event. To try once the fields exist.
-- **Title:** _Out of the Goo_ (game design document, Vision); before publishing, check itch.io, Steam, trademarks and domains. _The Selfish Gene_ was ruled out: an HTML5 game with that name appeared on itch.io in mid-November 2026, and it is also Dawkins's book title.
+- **Title:** _Out of the Goo_ (game design document, Vision); before publishing, check itch.io, Steam, trademarks and domains. _The Selfish Gene_ was ruled out: an HTML5 game with that name appeared on itch.io in mid-November 2026, and it is also Dawkins's book title. The whole game is _Thread of Life_ (7/12/2026), _Out of the Goo_ its first part: check it too before publishing.
 
 - **Chapter 3 teaching chapter 4's skill:** chapter 4 needs replicators held in the lipids for a while (journal, Step 9, Chapter 4 by hand); chapter 3 can be won on one lucky division, so it may not teach that. To weigh in the playtests: a goal of a few protocells, or two divisions.
 - **HUD in chapter 3:** "Protocells that have divided: 2 of 1" once a protocell divides, since both halves count (`dividedProtocells`).
+
+- **Tabular figures:** `fillTabular`/`measureTabular` (and `tabular: true` on text entities) are in forge's renderer-2d 22.8.0, not yet published; the mockup keeps its own copy. Once published, adopt them for the HUD's numbers and drop the copy.
 
 ## Forge candidates
 

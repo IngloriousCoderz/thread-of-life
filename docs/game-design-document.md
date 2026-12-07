@@ -10,6 +10,7 @@ A game where you learn evolution by living it: you start as a molecule that copi
 - **Formula:** the system of SimCity, the pace of Civilization ("one more generation"), the first-person action of E.V.O. and the role of Dungeon Keeper, where you are the one who sets the trials.
 - **Audience:** to be defined. Kids from 11 up and curious adults; also usable in schools and museums.
 - **Title:** _Out of the Goo_ (chosen 30/11/2026): the player starts in the primordial goo as a molecule that copies itself, and the title promises the whole way out of it. No game with this exact title was found. The intro should keep "out of" from reading as a ladder of progress (principle 4).
+- **_Thread of Life_ (7/12/2026):** the whole game is _Thread of Life_, a book of life whose first part is _Out of the Goo_, the soup phase; each later phase is another part. The thread is the strand the game starts from and the unbroken line from it to every living thing. The look is a Victorian naturalist's book and desk, the soup seen through a microscope ([art brief](art-brief.md)). Ruled out: _The Book of Life_ (Gould's 1993 illustrated history of evolution, a 2014 film), _From Goo to You_ (a creationist jibe, and a ladder ending in "you"), _Evolve or Else_ and _The Great Unfolding_ (evolution by choice, or towards a goal).
 
 ## Scientific principles
 
@@ -165,7 +166,7 @@ Years and details of the older titles are from memory, to check.
 ## Open questions and next steps
 
 - [x] Choose the title: _Out of the Goo_
-- [ ] Define the platform (PC, mobile, both) and the art style (2D or 3D)
+- [ ] Define the platform (PC, mobile, both) and the art style (2D or 3D); the soup phase's look is in the [art brief](art-brief.md), its theme to be chosen on the mockup
 - [ ] Decide how long a game is and how many eras it covers
 - [ ] Settle which traits to simulate and how they map to the controls
 - [ ] Choose the list of real species to include in the tree

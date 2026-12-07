@@ -64,6 +64,12 @@ const CHAPTER_4 = [
   "legend-it",
 ]
 const AT_ROOT = ["title", "title-it", "languages"]
+// The throwaway mockup of the target look (docs/art-brief.md), one scenario per
+// theme: its page, not the game.
+const MOCKUPS = {
+  "mockup-book": "book",
+  "mockup-vent": "vent",
+}
 // Scenarios that start on a title card, instead of past it.
 const ON_CARD = [
   ...CHAPTER_0,
@@ -78,8 +84,17 @@ const ON_CARD = [
   ...AT_ROOT,
 ]
 
+// The mockup's frame with the legend open, then with the title card laid over it.
+async function mockup({ page, shoot, name }) {
+  await shoot(name)
+  await page.keyboard.press("KeyC")
+  await page.waitForTimeout(200)
+  await shoot(`${name}-card`)
+}
+
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
+  ...Object.fromEntries(Object.keys(MOCKUPS).map((name) => [name, mockup])),
   // The chapter's title card, before playing, with the pointer on its button,
   // which must show a hand cursor.
   async intro({ page, at, shoot }) {
@@ -806,10 +821,12 @@ export default {
   viewport: { width: 900, height: 700 },
   settle: LOAD_SETTLE_MS,
   scenarios: SCENARIOS,
-  scale: (name) => SCALES[name],
+  scale: (name) => SCALES[name] ?? (MOCKUPS[name] ? 2 : undefined),
 
   // the chapter, language, seed and tank each scenario opens in
   address(name) {
+    if (MOCKUPS[name])
+      return `mockups/chapter-1.html?shot&theme=${MOCKUPS[name]}`
     const extra =
       (SEEDS[name] ? `&seed=${SEEDS[name]}` : "") +
       (TANKS[name] ? `&tank=${TANKS[name]}` : "")
@@ -828,7 +845,7 @@ export default {
 
   // every scenario but the title cards' starts past them
   async before({ page, name }) {
-    if (ON_CARD.includes(name)) return
+    if (ON_CARD.includes(name) || MOCKUPS[name]) return
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
   },

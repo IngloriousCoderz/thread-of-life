@@ -1,44 +1,36 @@
-import { countClan } from "./sim/replicators.js"
 import { createSoup, stepSoup } from "./sim/soup.js"
+import { NOT_YET } from "./sim/strands.js"
 import { TANKS } from "./sim/tanks.js"
 import { renderSoup } from "./view/soup-view.js"
 
-const GOAL = 100
-
 /**
- * The line is lost when none of its replicators is left: parasites cannot copy
- * themselves, so a line of parasites alone is lost too. Every chapter playing this
- * soup ends the same way.
- */
-export const isLineLost = (soup) => countClan(soup.agents) === 0
-
-/**
- * Chapter 1, "It's getting hot in here": the hot-cold cycle by hand, in the
- * `by-hand` tank (one source for ever, no convection ring), from 10 replicators to
- * 100 replicators. It is `founded` on
- * chapter 0's strand: once built, its first replicators are copies of it.
+ * Chapter 1, "Waiter, there's a replicator in my soup!": zoomed in on single bricks,
+ * the player herds them onto the mineral surface or into the source's warm pore,
+ * where they bond into strands; in open water strands break. Won when a strand grows
+ * long enough to start copying itself: 32 bricks, a chapter 2 genome. A prototype: see the game design document,
+ * Chapter 1's design.
  *
- * `key` is where its texts sit in the catalogues (`locales/`, under the folder's
- * name); `heights` are its cards'. `soup` is what the `Soup` type plays: this
- * chapter's simulation, its tanks and its drawing, which chapters 2–4 play too, and
- * whether it has an observatory, the panel of the line's traits, and a legend, the
- * panel saying what each thing on screen is.
+ * Its soup is its own (`sim/`): bricks as particles, not chapter 2's replicators.
+ * Nothing is ever lost, so there is no game over.
+ *
+ * `progress` is how close the soup is to the goal, as a `count` out of a `goal`, for
+ * the line under the HUD (`${key}.progress` in the catalogue), as in every chapter.
  */
 export const chapter1 = {
   key: "chapter-1",
-  tank: "by-hand",
-  founded: true,
-  heights: { intro: 460, complete: 255 },
-  isComplete: (soup) => countClan(soup.agents) >= GOAL,
-  progress: (soup) => ({ count: countClan(soup.agents), goal: GOAL }),
-  isLost: isLineLost,
+  tank: "grip",
+  heights: { intro: 526, complete: 235 },
+  isComplete: (soup) => soup.copyingAt !== NOT_YET,
+  progress: ({ longest, params }) => ({
+    count: longest,
+    goal: params.goalLength,
+  }),
   soup: {
     key: "chapter-1",
     createSoup,
     stepSoup,
     tanks: TANKS,
     render: renderSoup,
-    observatory: true,
     legend: true,
   },
 }

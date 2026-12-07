@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { createSoup, runSoup } from "@/chapters/chapter-2/sim/soup.js"
 import { createMotes, paintFields, updateMotes } from "@/view/world-view.js"
 
 function pixelAt({ grid }, pixels, column, row) {

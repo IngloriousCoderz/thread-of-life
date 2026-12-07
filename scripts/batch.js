@@ -2,7 +2,7 @@
 // to batches/ for the report (scripts/batch-report.js prints it at the end).
 //
 // Usage: pnpm batch [options]
-//   --chapter chapter-1   whose soup, players and tanks: chapter-0 or chapter-1
+//   --chapter chapter-2   whose soup, players and tanks: chapter-1 or chapter-2
 //   --seeds 10            how many seeds (1..n), or a range like 5-12
 //   --ticks 100000        ticks per game
 //   --every 1000          ticks between samples
@@ -20,7 +20,7 @@ import { isMainThread, parentPort, Worker } from "node:worker_threads"
 import { printReport } from "./batch-report.js"
 
 const OUTPUT = "batches"
-const CHAPTERS = ["chapter-0", "chapter-1"]
+const CHAPTERS = ["chapter-1", "chapter-2"]
 
 /** A chapter's experiment, players and tanks. */
 async function loadChapter(chapter) {
@@ -55,7 +55,7 @@ if (isMainThread) {
 async function main() {
   const { values } = parseArgs({
     options: {
-      chapter: { type: "string", default: "chapter-1" },
+      chapter: { type: "string", default: "chapter-2" },
       seeds: { type: "string", default: "10" },
       ticks: { type: "string", default: "100000" },
       every: { type: "string", default: "1000" },

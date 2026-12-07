@@ -4,7 +4,7 @@ import { createI18n } from "@inglorious/i18n"
  * Every text the player reads goes through `t`. Interface texts are in
  * `locales/<locale>.json`; each chapter keeps its own in
  * `chapters/<chapter>/locales/<locale>.json`, under a key named after its folder
- * (`t("chapter-1.intro.title")`). All catalogues are bundled, so switching language
+ * (`t("chapter-2.intro.title")`). All catalogues are bundled, so switching language
  * is immediate.
  */
 const FILES = import.meta.glob(
@@ -29,6 +29,6 @@ export const { I18n, t, ready } = createI18n({
   resources,
   locales: LOCALES,
   defaultLocale: "en",
-  storageKey: "out-of-the-goo-locale",
+  storageKey: "thread-of-life-locale",
   queryParam: "lang",
 })

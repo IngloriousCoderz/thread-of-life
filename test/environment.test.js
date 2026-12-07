@@ -1,8 +1,8 @@
 import { sample, total } from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
-import { DEFAULT_PARAMETERS } from "@/chapters/chapter-1/sim/parameters.js"
-import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { DEFAULT_PARAMETERS } from "@/chapters/chapter-2/sim/parameters.js"
+import { createSoup, runSoup } from "@/chapters/chapter-2/sim/soup.js"
 import { isFading, sourceStrength } from "@/sim/environment.js"
 
 describe("environment", () => {

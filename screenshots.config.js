@@ -21,22 +21,22 @@ const LANGUAGES = {
   "intro-it": "it",
   "complete-it": "it",
   "start-it": "it",
-  "chapter-2-it": "it",
-  "menu-it": "it",
   "chapter-3-it": "it",
+  "menu-it": "it",
   "chapter-4-it": "it",
+  "chapter-5-it": "it",
   "title-it": "it",
   "game-over-it": "it",
-  "chapter-0-it": "it",
+  "chapter-1-it": "it",
   "legend-it": "it",
-  "legend-0-it": "it",
+  "legend-1-it": "it",
 }
-// The chapter each scenario opens in: chapter 1's cards and menus, otherwise chapter
+// The chapter each scenario opens in: chapter 2's cards and menus, otherwise chapter
 // 3, the game with its sources that come and go, lipids and protocells.
-const CHAPTER_1 = [
-  "observatory-1",
+const CHAPTER_2 = [
+  "observatory-2",
   "observatory-vent",
-  "legend-1",
+  "legend-2",
   "intro",
   "intro-it",
   "complete",
@@ -44,29 +44,29 @@ const CHAPTER_1 = [
   "menu",
   "menu-it",
 ]
-// Chapter 0's scenarios, with bricks.
-const CHAPTER_0 = [
-  "chapter-0",
-  "chapter-0-it",
+// Chapter 1's scenarios, with bricks.
+const CHAPTER_1 = [
+  "chapter-1",
+  "chapter-1-it",
   "drag-hint",
-  "legend-0",
-  "legend-0-it",
+  "legend-1",
+  "legend-1-it",
 ]
-// Chapter 2's scenarios, sources without lipids; chapter 4's, with parasites; the
+// Chapter 3's scenarios, sources without lipids; chapter 5's, with parasites; the
 // start screen's open at the root.
-const CHAPTER_2 = ["chapter-2", "chapter-2-it"]
-const CHAPTER_4 = [
+const CHAPTER_3 = ["chapter-3", "chapter-3-it"]
+const CHAPTER_5 = [
   "parasite",
-  "chapter-4",
-  "chapter-4-it",
-  "chapter-4-graph",
+  "chapter-5",
+  "chapter-5-it",
+  "chapter-5-graph",
   "infected",
   "legend",
   "legend-it",
   "legend-vent",
 ]
 // Scenarios in the vent theme, the others are forced to the book.
-const VENT = ["legend-vent", "observatory-vent", "chapter-3-vent"]
+const VENT = ["legend-vent", "observatory-vent", "chapter-4-vent"]
 const AT_ROOT = ["title", "title-it", "languages", "themes"]
 // The throwaway mockup of the target look (docs/art-brief.md), one scenario per
 // theme: its page, not the game.
@@ -76,16 +76,16 @@ const MOCKUPS = {
 }
 // Scenarios that start on a title card, instead of past it.
 const ON_CARD = [
-  ...CHAPTER_0,
+  ...CHAPTER_1,
   "intro",
   "intro-it",
-  "chapter-2",
-  "chapter-2-it",
   "chapter-3",
   "chapter-3-it",
-  "chapter-3-vent",
   "chapter-4",
   "chapter-4-it",
+  "chapter-4-vent",
+  "chapter-5",
+  "chapter-5-it",
   ...AT_ROOT,
 ]
 
@@ -136,7 +136,7 @@ const SCENARIOS = {
       throw new Error(`A cursor while playing: "${playing}"`)
   },
 
-  // The card that closes chapter 1, called up directly, with its two buttons.
+  // The card that closes chapter 2, called up directly, with its two buttons.
   async complete({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
@@ -198,11 +198,11 @@ const SCENARIOS = {
     })
   },
 
-  // Chapter 0's title card; bricks herded onto the mineral at 4×, whole and close
+  // Chapter 1's title card; bricks herded onto the mineral at 4×, whole and close
   // up; then its closing card.
-  async "chapter-0"({ page, at, shoot }) {
+  async "chapter-1"({ page, at, shoot }) {
     const it = page.url().includes("lang=it") ? "-it" : ""
-    await shoot(`chapter-0-intro${it}`)
+    await shoot(`chapter-1-intro${it}`)
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
     await page.keyboard.press("ArrowRight")
@@ -223,10 +223,10 @@ const SCENARIOS = {
     }
     await page.waitForTimeout(6000)
     await page.mouse.move(...at(20, 20))
-    await shoot(`chapter-0-play${it}`)
+    await shoot(`chapter-1-play${it}`)
     const [left, top] = at(480, 420)
     const [right, bottom] = at(720, 180)
-    await shoot(`chapter-0-close${it}`, {
+    await shoot(`chapter-1-close${it}`, {
       x: left,
       y: top,
       width: right - left,
@@ -234,10 +234,10 @@ const SCENARIOS = {
     })
     await page.evaluate(() => window.engine._store.notify("chapterComplete"))
     await page.waitForTimeout(500)
-    await shoot(`chapter-0-complete${it}`)
+    await shoot(`chapter-1-complete${it}`)
     if (it) return
 
-    // chapter 1 founded on a finished strand (the digits of pi, four by four): it
+    // chapter 2 founded on a finished strand (the digits of pi, four by four): it
     // opens close on its first replicator, and pulls back once play begins
     await page.evaluate(() => {
       const store = window.engine._store
@@ -256,11 +256,11 @@ const SCENARIOS = {
     await shoot("pull-back-done")
   },
 
-  async "chapter-0-it"(context) {
-    await SCENARIOS["chapter-0"](context)
+  async "chapter-1-it"(context) {
+    await SCENARIOS["chapter-1"](context)
   },
 
-  // Chapter 0 left alone: after 5 seconds the hint shows how to drag.
+  // Chapter 1 left alone: after 5 seconds the hint shows how to drag.
   async "drag-hint"({ page, shoot }) {
     await page.keyboard.press("Space")
     await page.waitForTimeout(6500)
@@ -269,7 +269,7 @@ const SCENARIOS = {
     await shoot("drag-hint-later")
   },
 
-  // Chapter 3 played at 16× for a while, nobody stirring, then the observatory opened with O.
+  // Chapter 4 played at 16× for a while, nobody stirring, then the observatory opened with O.
   async observatory({ page, shoot, name }) {
     for (let press = 0; press < 3; press++) {
       await page.keyboard.press("ArrowRight")
@@ -280,7 +280,7 @@ const SCENARIOS = {
     await shoot(name)
   },
 
-  // Chapter 4 sped up for a few seconds, then the legend opened with L: every
+  // Chapter 5 sped up for a few seconds, then the legend opened with L: every
   // entry, parasites and protocells included.
   async legend({ page, shoot, name }) {
     for (let press = 0; press < 2; press++) {
@@ -302,9 +302,9 @@ const SCENARIOS = {
     await SCENARIOS.legend(context)
   },
 
-  // Chapter 3's title card in the vent theme.
-  async "chapter-3-vent"({ shoot }) {
-    await shoot("chapter-3-vent")
+  // Chapter 4's title card in the vent theme.
+  async "chapter-4-vent"({ shoot }) {
+    await shoot("chapter-4-vent")
   },
 
   // The look selector from the start screen; choosing the vent goes back to it, in
@@ -324,8 +324,8 @@ const SCENARIOS = {
     await shoot("themes-chosen")
   },
 
-  // Chapter 0, past its title card, with the legend opened with L.
-  async "legend-0"({ page, shoot, name }) {
+  // Chapter 1, past its title card, with the legend opened with L.
+  async "legend-1"({ page, shoot, name }) {
     await page.keyboard.press("Space")
     await page.waitForTimeout(1000)
     await page.keyboard.press("KeyL")
@@ -334,17 +334,17 @@ const SCENARIOS = {
   },
 
   // The same in Italian.
-  async "legend-0-it"(context) {
-    await SCENARIOS["legend-0"](context)
+  async "legend-1-it"(context) {
+    await SCENARIOS["legend-1"](context)
   },
 
-  // The same in chapter 1, without lipids or parasites.
-  async "legend-1"(context) {
+  // The same in chapter 2, without lipids or parasites.
+  async "legend-2"(context) {
     await SCENARIOS.legend(context)
   },
 
-  // The same in chapter 1, without lipids, so without affinity.
-  async "observatory-1"(context) {
+  // The same in chapter 2, without lipids, so without affinity.
+  async "observatory-2"(context) {
     await SCENARIOS.observatory(context)
   },
 
@@ -353,14 +353,14 @@ const SCENARIOS = {
     await SCENARIOS.observatory(context)
   },
 
-  // Chapter 2's title card, then its closing card.
-  async "chapter-2"({ page, shoot }) {
-    await shoot("chapter-2-intro")
+  // Chapter 3's title card, then its closing card.
+  async "chapter-3"({ page, shoot }) {
+    await shoot("chapter-3-intro")
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
     await page.evaluate(() => window.engine._store.notify("chapterComplete"))
     await page.waitForTimeout(500)
-    await shoot("chapter-2-complete")
+    await shoot("chapter-3-complete")
   },
 
   // The start screen, at the address's root: the game's title and its buttons.
@@ -389,16 +389,7 @@ const SCENARIOS = {
     await shoot("languages-chosen")
   },
 
-  // Chapter 3's title card, then its closing card.
-  async "chapter-3"({ page, shoot }) {
-    await shoot("chapter-3-intro")
-    await page.keyboard.press("Space")
-    await page.waitForTimeout(300)
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
-    await shoot("chapter-3-complete")
-  },
-
+  // Chapter 4's title card, then its closing card.
   async "chapter-4"({ page, shoot }) {
     await shoot("chapter-4-intro")
     await page.keyboard.press("Space")
@@ -408,8 +399,17 @@ const SCENARIOS = {
     await shoot("chapter-4-complete")
   },
 
-  // Chapter 4 a while in at 16×: the graph with its counters, parasites included.
-  async "chapter-4-graph"({ page, shoot }) {
+  async "chapter-5"({ page, shoot }) {
+    await shoot("chapter-5-intro")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(500)
+    await shoot("chapter-5-complete")
+  },
+
+  // Chapter 5 a while in at 16×: the graph with its counters, parasites included.
+  async "chapter-5-graph"({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
     await page.waitForFunction(
@@ -419,7 +419,7 @@ const SCENARIOS = {
     )
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
-    await shoot("chapter-4-graph", { x: 0, y: 0, width: 900, height: 160 })
+    await shoot("chapter-5-graph", { x: 0, y: 0, width: 900, height: 160 })
   },
 
   // At 16× until a protocell holds parasites, paused and close up: its membrane
@@ -456,18 +456,18 @@ const SCENARIOS = {
     })
   },
 
-  // Chapter 3's spotlight: a protocell of the line, full, is made to divide in the
+  // Chapter 4's spotlight: a protocell of the line, full, is made to divide in the
   // middle of the tank, and the goal is reached: the camera closes in, the protocell
   // splits, the camera pulls back, then the card.
   async division({ page, shoot }) {
     await page.waitForTimeout(500)
     await page.evaluate(async () => {
       const { addCell, divide } =
-        await import("/src/chapters/chapter-1/sim/protocells.js")
+        await import("/src/chapters/chapter-2/sim/protocells.js")
       const { addAgent } =
-        await import("/src/chapters/chapter-1/sim/replicators.js")
+        await import("/src/chapters/chapter-2/sim/replicators.js")
       const { GENOME_LENGTH } =
-        await import("/src/chapters/chapter-1/sim/genome.js")
+        await import("/src/chapters/chapter-2/sim/genome.js")
       const { soup } = window.engine._store.getEntity("soup")
       const { params } = soup
       const members = params.cellSplit + 3
@@ -509,6 +509,13 @@ const SCENARIOS = {
     await SCENARIOS["game-over"](context)
   },
 
+  async "chapter-5-it"(context) {
+    await SCENARIOS["chapter-5"]({
+      ...context,
+      shoot: (label, clip) => context.shoot(`${label}-it`, clip),
+    })
+  },
+
   async "chapter-4-it"(context) {
     await SCENARIOS["chapter-4"]({
       ...context,
@@ -518,13 +525,6 @@ const SCENARIOS = {
 
   async "chapter-3-it"(context) {
     await SCENARIOS["chapter-3"]({
-      ...context,
-      shoot: (label, clip) => context.shoot(`${label}-it`, clip),
-    })
-  },
-
-  async "chapter-2-it"(context) {
-    await SCENARIOS["chapter-2"]({
       ...context,
       shoot: (label) => context.shoot(`${label}-it`),
     })
@@ -863,19 +863,19 @@ export default {
   // the chapter, language, seed and tank each scenario opens in
   address(name) {
     if (MOCKUPS[name])
-      return `mockups/chapter-1.html?shot&theme=${MOCKUPS[name]}`
+      return `mockups/chapter-2.html?shot&theme=${MOCKUPS[name]}`
     const extra =
       (SEEDS[name] ? `&seed=${SEEDS[name]}` : "") +
       (TANKS[name] ? `&tank=${TANKS[name]}` : "")
-    const chapter = CHAPTER_0.includes(name)
-      ? 0
-      : CHAPTER_1.includes(name)
-        ? 1
-        : CHAPTER_2.includes(name)
-          ? 2
-          : CHAPTER_4.includes(name)
-            ? 4
-            : 3
+    const chapter = CHAPTER_1.includes(name)
+      ? 1
+      : CHAPTER_2.includes(name)
+        ? 2
+        : CHAPTER_3.includes(name)
+          ? 3
+          : CHAPTER_5.includes(name)
+            ? 5
+            : 4
     const path = AT_ROOT.includes(name) ? "" : `chapter-${chapter}`
     const theme = VENT.includes(name) ? "vent" : "book"
     return `${path}?lang=${LANGUAGES[name] ?? "en"}&theme=${theme}${extra}`

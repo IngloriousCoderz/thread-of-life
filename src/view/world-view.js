@@ -6,7 +6,7 @@ import { rgbOf, theme, withAlpha } from "./theme.js"
 
 /**
  * How the world looks: liquid, bricks, places and the brush. A chapter's soup view
- * draws its life on top (see `src/chapters/chapter-1/view/soup-view.js`). It reads
+ * draws its life on top (see `src/chapters/chapter-2/view/soup-view.js`). It reads
  * the soup and never changes it.
  *
  * Plain JavaScript like the simulation, because it loops over every cell and every
@@ -36,6 +36,9 @@ const MOTE_LIFE = [60, 180] // ticks
 const RESPAWN_TRIES = 8
 const FADE = 0.995 // how slowly the brightest cell of bricks is forgotten
 const NO_LIPIDS = { from: 0, to: 1 }
+const TRAIL_LENGTH = 14 // frames of the drag the brush's tail remembers
+const TRAIL_WIDTH = 6
+const TRAIL_ALPHA = 0.35
 
 /** Time the last frame took to draw, for the HUD. */
 export const drawStats = { ms: 0 }
@@ -70,6 +73,7 @@ export function prepareView(current, soup, createExtra = () => ({})) {
     image: context.createImageData(columns, rows),
     scale: { bricks: 0 },
     motes: createMotes(),
+    trail: [], // the brush's last places, x and y in turn (`drawBrush`)
     ...createExtra(),
   }
 }
@@ -333,11 +337,29 @@ export function zoomOn(ctx, { params }, [x, , z], zoom, closeness) {
 
 /**
  * The player's hand: a gilt ring, brighter and with a soft glow round it while
- * dragging.
+ * dragging, the tail of the drag fading behind it. The tail is the ring's last
+ * places, kept in `trail` (the view's) from frame to frame: it grows while dragging
+ * and draws back into the ring once the drag ends.
  */
-export function drawBrush(ctx, { params }, [x, , z], dragging) {
+export function drawBrush(ctx, { params }, [x, , z], dragging, trail = []) {
   const { hand } = theme.drop
+  if (dragging) {
+    trail.unshift(x, -z)
+    if (trail.length > TRAIL_LENGTH * 2) trail.length = TRAIL_LENGTH * 2
+  } else trail.length = Math.max(0, trail.length - 2)
+
   ctx.save()
+  ctx.lineCap = "round"
+  for (let step = 1; step < trail.length / 2; step++) {
+    const fade = 1 - step / TRAIL_LENGTH
+    ctx.strokeStyle = withAlpha(hand, TRAIL_ALPHA * fade)
+    ctx.lineWidth = TRAIL_WIDTH * fade
+    ctx.beginPath()
+    ctx.moveTo(trail[step * 2 - 2], trail[step * 2 - 1])
+    ctx.lineTo(trail[step * 2], trail[step * 2 + 1])
+    ctx.stroke()
+  }
+
   ctx.beginPath()
   ctx.arc(x, -z, params.brushRadius, 0, Math.PI * 2)
   if (dragging) {

@@ -1,13 +1,81 @@
 {
-  "name": "Chapter 2: Get a room!",
+  "name": "Chapter 2: It's getting hot in here",
   "intro": {
-    "title": "CHAPTER 2: Get a room!",
-    "text": "The water now turns by itself: around each hot source warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: when one dies down, a new one appears somewhere else. Carry some of your replicators to another source before their home goes cold. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nNew goal: keep your line alive until two sources have died down. It need not reach 100 replicators this time."
+    "title": "It's getting hot in here",
+    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of replicators. You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: the warmth that helped your bricks bond now wears the strands down. On the mineral surface, the dashed circle, copies are made twice as fast.",
+    "goal": "New goal: grow your line from 10 to 100 replicators."
   },
   "complete": {
-    "title": "A new home",
-    "text": "Two sources have died down, and your line lives on. The few replicators you carried away founded each new colony: whatever they happened to carry, the whole colony carries now, and its source's bricks decide which variants thrive there. Chapter 2 is complete."
+    "title": "100 replicators",
+    "text": "Your line has taken hold around the source. Every copy carries a few errors, so no two strands are quite alike: look at their colours. Those that copy faster or last longer leave more copies, and nobody chose them: the heat and the water did. Chapter 2 is complete."
   },
-  "goal": "Goal: keep your line alive while two sources die down.",
-  "progress": "Sources died down: {{count}} of {{goal}}"
+  "graph": {
+    "replicators": "replicators {{count}}",
+    "protocells": "protocells {{count}}",
+    "rivals": "rivals {{count}}",
+    "parasites": "parasites {{count}}"
+  },
+  "replicator": {
+    "rival": "rival: {{doing}}",
+    "copying": "copying itself, {{percent}}%",
+    "gathering": "gathering bricks, {{gathered}} of {{needed}}",
+    "gatheringWarmed": "gathering bricks, {{gathered}} of {{needed}}, already warmed",
+    "ready": "warmed and full: copies itself in cool water",
+    "notWarmed": "full of bricks, not warmed yet",
+    "inCell": "{{replicator}}, inside a protocell",
+    "parasite": "parasite, no replicase: {{doing}}",
+    "lending": "copying a parasite instead of itself, {{percent}}%",
+    "beingCopied": "being copied by a neighbour, {{percent}}%",
+    "waiting": "warmed and full: waits for a replicator nearby to copy it"
+  },
+  "protocell": {
+    "inside_one": "protocell, {{count}} replicator inside",
+    "inside_other": "protocell, {{count}} replicators inside",
+    "needsLipids": "{{inside}}, needs lipids to divide",
+    "dividesAt": "{{inside}}, divides at {{members}}",
+    "dividing": "{{inside}}, dividing",
+    "withParasites_one": "{{inside}} and {{count}} parasite",
+    "withParasites_other": "{{inside}} and {{count}} parasites"
+  },
+  "places": {
+    "rivalColony": "{{place}}, rival colony"
+  },
+  "goal": "Goal: grow your line to 100 replicators.",
+  "observatory": {
+    "title": "Your line's traits",
+    "button": "Traits",
+    "speed": {
+      "name": "Copying speed",
+      "high": "fast",
+      "low": "slow"
+    },
+    "fidelity": {
+      "name": "Copying accuracy",
+      "high": "accurate",
+      "low": "sloppy"
+    },
+    "stability": {
+      "name": "Stability",
+      "high": "lasts long",
+      "low": "breaks down soon"
+    },
+    "affinity": {
+      "name": "Affinity for lipids",
+      "high": "strong",
+      "low": "weak"
+    }
+  },
+  "legend": {
+    "replicator": "A replicator: its genome in the colours of its bricks",
+    "gathering": "Faint bar: the bricks it has gathered for a copy",
+    "warmed": "Amber halo: warmed, the heat has opened it up",
+    "ready": "Glowing: warmed and full, it copies itself in cool water",
+    "copying": "Bright bar and a second strand: copying itself",
+    "parasite": "Red halo: a parasite, it has no replicase and needs others to copy it",
+    "protocell": "A protocell: replicators inside a membrane; its bars, lipids and replicators to divide",
+    "bricks": "Dots: bricks, nucleotides of four kinds, carried by the current",
+    "heat": "Amber water: heat",
+    "lipids": "Yellow haze: lipids, where membranes form"
+  },
+  "progress": "Replicators: {{count}} of {{goal}}"
 }

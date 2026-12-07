@@ -4,7 +4,7 @@ import {
 } from "@inglorious/utils/data-structures/field.js"
 import { describe, expect, test } from "vitest"
 
-import { createSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { createSoup } from "@/chapters/chapter-2/sim/soup.js"
 import { divergence, pushCurrent, stepCurrent } from "@/sim/fluid.js"
 
 const STILL = {

@@ -17,6 +17,8 @@ The look has two layers:
 
 **The emblem is a bush, never a ladder.** Victorian pictures of evolution are often ladders of progress, with man at the top, which breaks principle 4 (game design document, Scientific principles). The book's emblem is Darwin's "I think" sketch from Notebook B (1837): a branching bush, in the public domain.
 
+**Title page and title cards.** The start screen is the book's title page, laid out as a real book's: the left-hand page is the frontispiece, the bush with Darwin's "I think" over it and its source under it; the right-hand page has the title, _Thread of Life_, a short rule, "PART I" in spaced small capitals, _Out of the Goo_, a line in sepia italic on what this part is about, and the buttons. A chapter's title card heads its page the same way: "CHAPTER N" in spaced small capitals, the chapter's name, the bush, the text, and the goal in sepia italic.
+
 ## Palette
 
 Each colour means one thing; players learn the code.
@@ -45,7 +47,7 @@ Each colour means one thing; players learn the code.
 | Parasites         | `#ff3b30`                                  | The only red on screen: the threat                                                                                                                                                                                                                             |
 | Rivals            | `#7fd8c8`                                  | A cold teal, for the rival lines' tanks kept from step 5d (dropped from the game)                                                                                                                                                                              |
 | Instrument ink    | `#dbe7f3`, rules `#3a5266`                 | Labels, the graph, a copy's progress bar (no longer a brick's green)                                                                                                                                                                                           |
-| The player's hand | gilt `#e8c872`                             | The brush ring and the drag hint, the same gilt as the book's buttons: what the player touches                                                                                                                                                                 |
+| The player's hand | gilt `#e8c872`                             | The brush ring and its fading tail, and the drag hint, the same gilt as the book's buttons: what the player touches                                                                                                                                            |
 
 Colour is never the only cue: a parasite is also a shorter strand, a warmed strand also stands open (and step 4 of the post-hackathon plan puts traits in the shape).
 

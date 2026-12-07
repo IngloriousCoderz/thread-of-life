@@ -34,8 +34,8 @@ export function startTank(tanks, chapterTank) {
  * (`chapterStart`) gives it a fresh soup of the chapter's kind in the chapter's
  * tank.
  *
- * A soup that reached its goal may leave a `founder` (chapter 0's finished strand):
- * the entity keeps it, and a chapter `founded` on it (chapter 1) starts its soup
+ * A soup that reached its goal may leave a `founder` (chapter 1's finished strand):
+ * the entity keeps it, and a chapter `founded` on it (chapter 2) starts its soup
  * from it, every time it starts, until a new one is built.
  *
  * Outside the chapters, on the start screen, there is no soup: `kind` is null, and
@@ -87,10 +87,10 @@ export function soupType(soups) {
     // soups and tanks the game still has
     isPlayable: ({ runs }) =>
       runs.every(({ about }) => Boolean(soups[about?.kind]?.tanks[about.tank])),
-    format: "out-of-the-goo/recording",
+    format: "thread-of-life/recording",
     build: version,
-    name: "out-of-the-goo",
-    storageKey: "out-of-the-goo/session",
+    name: "thread-of-life",
+    storageKey: "thread-of-life/session",
   })
 
   const soup = {

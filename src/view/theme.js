@@ -108,7 +108,7 @@ export const THEMES = {
   },
 }
 
-const STORAGE_KEY = "out-of-the-goo-theme"
+const STORAGE_KEY = "thread-of-life-theme"
 const DEFAULT_THEME = "book"
 
 /** The themes' names, in the order the Look selector lists them. */

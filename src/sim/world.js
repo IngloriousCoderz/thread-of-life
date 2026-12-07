@@ -17,7 +17,7 @@ import { measureFlow, transport } from "./transport.js"
 /**
  * The world every chapter plays in: the tank, its current, heat, bricks and lipids,
  * the hot sources and the player's brush. A chapter builds its soup on top of it,
- * adding its own life (see `src/chapters/chapter-1/sim/soup.js`), and shares one
+ * adding its own life (see `src/chapters/chapter-2/sim/soup.js`), and shares one
  * random generator with it within a tick.
  *
  * @param {{ seed: number, params: Object }} options - `params` complete, as a chapter's defaults merged with a tank's.

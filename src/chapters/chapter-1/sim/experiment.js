@@ -1,51 +1,57 @@
-import { createTracker, outcome, record } from "./metrics.js"
 import { createPlayer, playerInput } from "./players.js"
-import { countClan } from "./replicators.js"
 import { createSoup, stepSoup } from "./soup.js"
+import { MINERAL, NOT_YET, placeAt, PORE } from "./strands.js"
 
 /**
- * One automatic game: a soup, a simulated player and a tracker taking a sample every
- * `every` ticks. It stops early if the player's replicators die out, since nothing
- * can bring them back. Same arguments, same result.
+ * One automatic game of chapter 1: a soup and a simulated player, sampled every
+ * `every` ticks, until the goal is reached or `ticks` run out. Same arguments, same
+ * result.
  *
- * @returns {{ seed, player, ticks, extinctAt, firstProtocellAt, firstDivisionAt, outcome, dragged, samples, fixations, extinctLines, lineCount }}
+ * @returns {{ seed, player, ticks, copyingAt, longest, dragged, samples }}
  */
 export function runExperiment({
   seed = 0,
   player = "none",
   parameters = {},
   playerOptions = {},
-  ticks = 100_000,
-  every = 1000,
-  tracking = {},
+  ticks = 7200,
+  every = 600,
 }) {
   const soup = createSoup({ seed, parameters })
   const simulated = createPlayer(player, seed, playerOptions)
-  const tracker = createTracker(tracking)
-  const lineCount = countClan(soup.agents)
-  record(tracker, soup)
+  const samples = [sample(soup)]
 
-  while (soup.tick < ticks) {
+  while (soup.tick < ticks && soup.copyingAt === NOT_YET) {
     stepSoup(soup, playerInput(simulated, soup))
-    const extinct = countClan(soup.agents) === 0
-    if (soup.tick % every === 0 || extinct || soup.tick === ticks) {
-      record(tracker, soup)
-    }
-    if (extinct) break
+    if (soup.tick % every === 0) samples.push(sample(soup))
   }
 
   return {
     seed,
     player,
     ticks: soup.tick,
-    extinctAt: tracker.extinctAt,
-    firstProtocellAt: soup.cells.firstFormedAt,
-    firstDivisionAt: soup.cells.firstDividedAt,
-    outcome: outcome(soup),
+    copyingAt: soup.copyingAt === NOT_YET ? null : soup.copyingAt,
+    longest: soup.longest,
     dragged: simulated.dragged,
-    lineCount,
-    samples: tracker.samples,
-    fixations: tracker.fixations,
-    extinctLines: tracker.extinctLines,
+    samples,
+  }
+}
+
+/** The longest strand, how many strands there are, and how many bricks are sheltered. */
+function sample(soup) {
+  const { strands } = soup
+  let onMineral = 0
+  let inPore = 0
+  for (let strand = 0; strand < strands.count; strand++) {
+    const place = placeAt(soup, strands.x[strand], strands.z[strand])
+    if (place === MINERAL) onMineral += strands.length[strand]
+    if (place === PORE) inPore += strands.length[strand]
+  }
+  return {
+    tick: soup.tick,
+    longest: soup.longest,
+    strands: strands.count,
+    onMineral,
+    inPore,
   }
 }

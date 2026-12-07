@@ -17,7 +17,8 @@
   "story": {
     "begin": "Comincia",
     "keepPlaying": "Continua a giocare",
-    "nextChapter": "Capitolo successivo"
+    "nextChapter": "Capitolo successivo",
+    "chapter": "Capitolo {{number}}"
   },
   "menu": {
     "title": "In pausa",
@@ -45,7 +46,12 @@
     "title": "Capitoli"
   },
   "title": {
-    "name": "Out of the Goo",
+    "name": "Thread of Life",
+    "part": "Parte prima",
+    "partName": "Out of the Goo",
+    "description": "In cui i mattoni vagano nell’acqua calda, un filamento impara a copiare se stesso, e la sua linea trova la strada fuori dal brodo.",
+    "quote": "“I think”",
+    "sketch": "Dal Taccuino B di Darwin, 1837",
     "play": "Gioca",
     "quit": "Esci"
   },

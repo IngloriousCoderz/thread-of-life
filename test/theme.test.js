@@ -23,7 +23,7 @@ describe("themes", () => {
     pressButton(game, "theme-vent")
     expect(theme).toBe(THEMES.vent)
     expect(changes).toEqual([THEMES.vent])
-    expect(localStorage.getItem("out-of-the-goo-theme")).toBe("vent")
+    expect(localStorage.getItem("thread-of-life-theme")).toBe("vent")
     expect(game.entity("game").backgroundColor).toBe(THEMES.vent.drop.waterEdge)
     expect(game.entity("game").state).toBe("title")
 

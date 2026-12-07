@@ -43,7 +43,7 @@ describe("i18n", () => {
     expect(game.entity("i18n").locale).toBe("it")
     expect(game.entity("game").state).toBe("title")
     expect(t("story.begin")).toBe("Comincia")
-    expect(t("chapter-1.protocell.inside", { count: 1 })).toBe(
+    expect(t("chapter-2.protocell.inside", { count: 1 })).toBe(
       "protocellula, 1 replicatore dentro",
     )
 

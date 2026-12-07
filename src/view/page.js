@@ -22,6 +22,7 @@ const SHADE = { from: 0.3, to: 0.75 } // where the paper starts and ends darkeni
 const INSET_RING = 2
 const BUTTON_TINT = { hovered: 0.18, pressed: 0.32 }
 const BUSH_SEED = 1837
+const BUSH_REACH = 0.34 // the trunk's share of the width: its branches span the rest
 
 /**
  * A page of the book, or a pane of dark glass, laid on the plate with its shadow,
@@ -161,8 +162,8 @@ export function drawButton(
 
 /**
  * The book's emblem, after Darwin's "I think" sketch (Notebook B, 1837): a bush
- * branching from one root, `width` wide, its root at `x - width / 2`; tips with a
- * bar live on, tips without one are gone. Never a ladder (art brief). The same bush
+ * branching from one root, about `width` wide and centred on `x`, its root at
+ * `x - width / 2`; tips with a bar live on, tips without one are gone. Never a ladder (art brief). The same bush
  * every time: its branching comes from a fixed seed.
  */
 export function drawBush(ctx, color, x, y, width) {
@@ -202,6 +203,6 @@ export function drawBush(ctx, color, x, y, width) {
       branch(toX, toY, turned, length * 0.75, depth - 1)
     }
   }
-  branch(x - width / 2, y, 0, width * 0.26, 4)
+  branch(x - width / 2, y, 0, width * BUSH_REACH, 4)
   ctx.restore()
 }

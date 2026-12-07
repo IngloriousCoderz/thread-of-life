@@ -28,7 +28,7 @@ const CARD = {
 }
 
 /**
- * The number of the chapter named in the address (`/chapter-2`), so a link lands on
+ * The number of the chapter named in the address (`/chapter-3`), so a link lands on
  * it; -1 if there is none, for the start screen.
  */
 export function startChapter(chapters) {
@@ -47,7 +47,7 @@ export function canQuit() {
  * The game's story, as behaviours of the `Game` entity: a state machine over the
  * `chapters`, each a tank with cards and a goal of its own (see
  * `chapters/<chapter>/chapter.ijs`). The entity's `chapter` is the number of the one
- * being played, its place in `chapters`: they start from chapter 0.
+ * being played, its place in `chapters`, from 0 for chapter 1.
  *
  * - "title": the start screen, at the address's root, a card over the whole view with
  *   no soup behind it (the soup entity's `chapterLeave`): play from the first
@@ -161,9 +161,10 @@ export function story(chapters) {
           "title",
           "title.name",
           [PLAY, CHOOSE, LANGUAGE, LOOK, ...(canQuit() ? [QUIT] : [])],
-          { fullscreen: true },
+          { fullscreen: true, column: TITLE_COLUMN },
         ),
-      intro: (game) => storyCards(chapterOf(game), "intro", [BEGIN]),
+      intro: (game) =>
+        storyCards(chapterOf(game), "intro", [BEGIN], game.chapter + 1),
       complete: (game) =>
         storyCards(
           chapterOf(game),
@@ -421,6 +422,8 @@ const CONTROLS = {
   event: "controlsOpen",
 }
 const CONTROLS_HEIGHT = 312
+// the title page's buttons, on its right page, under the title (`renderTitlePage`)
+const TITLE_COLUMN = { x: TANK[0] / 4, y: 150, width: 240 }
 
 /**
  * The buttons that open and close the soup's panels: the observatory at the bottom
@@ -446,7 +449,7 @@ function panelButtons({ soup }) {
       ? [
           button(
             "observatory-button",
-            "chapter-1.observatory.button",
+            "chapter-2.observatory.button",
             "observatoryToggle",
             TANK[0] - margin - width / 2,
           ),
@@ -465,14 +468,18 @@ function panelButtons({ soup }) {
   ]
 }
 
-/** A chapter's title or closing card, with its buttons side by side. */
-export function storyCards({ key, heights }, which, buttons) {
+/**
+ * A chapter's title or closing card, with its buttons side by side; a title card
+ * also has the chapter's `number`, counted from 1, and its goal.
+ */
+export function storyCards({ key, heights }, which, buttons, number) {
   const card = {
     ...CARD,
     id: which,
     title: `${key}.${which}.title`,
     text: `${key}.${which}.text`,
     height: heights[which],
+    ...(number && { number, goal: `${key}.${which}.goal` }),
   }
   return [card, ...cardButtons(card, buttons)]
 }
@@ -492,15 +499,21 @@ function gameOverCards(buttons) {
 /**
  * A menu: a title, a line of `text` if given (the pause menu's is the chapter's
  * goal, for whoever forgot it), and its buttons stacked; `fullscreen` covers the
- * whole view.
+ * whole view, the book's title page, its buttons in a `column` on the right page.
  */
-function menuCards(id, title, buttons, { text, fullscreen = false } = {}) {
+function menuCards(
+  id,
+  title,
+  buttons,
+  { text, fullscreen = false, column } = {},
+) {
   const card = {
     ...CARD,
     id,
     title,
     stack: true,
     fullscreen,
+    column,
     text,
     height: menuHeight(buttons.length, text ? 1 : 0),
   }

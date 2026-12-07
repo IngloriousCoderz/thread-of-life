@@ -1,8 +1,8 @@
-# Out of the Goo
+# Thread of Life
 
 A game made with the [Inglorious Engine](https://inglorious.dev/engine/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
 
-An educational game about evolution: you start as the environment of a primordial soup, stirring currents so replicating molecules meet what they need, and selection takes it from there. The design and the plan are in [`docs/`](docs/): start from [`docs/action-plan.md`](docs/action-plan.md).
+An educational game about evolution, told as a book: _Out of the Goo_ is its first part. You start as the environment of a primordial soup, stirring currents so replicating molecules meet what they need, and selection takes it from there. The design and the plan are in [`docs/`](docs/): start from [`docs/action-plan.md`](docs/action-plan.md).
 
 Space pauses, the right and left arrows speed the soup up and down (1×, 4×, 16×).
 
@@ -32,7 +32,7 @@ With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.c
 - `src/sim/` is the world every chapter shares, as plain JavaScript with no engine: tank, current, heat, bricks, lipids, sources and brush (`createWorld`, `stepWorld`).
 - `src/game.ijs` hosts it in the engine, putting together the types in `src/types/` (the `soup` entity holds the whole simulation in typed arrays, runs it at a fixed tick rate and draws it; the HUD; pause, speed and language) and the current chapter.
 - `src/view/` draws the world, the place names and the chapter cards.
-- `src/chapters/chapter-1/` is the first chapter: in `sim/` its soup (`createSoup({ seed })` makes the state, `stepSoup(soup)` moves it on one tick, the same seed always gives the same soup) with replicators, protocells, metrics, simulated players and tanks; in `view/` how they look, the tooltips and the population graph; in `chapter.ijs` its title card, goal (the first stable protocell) and closing card; in `locales/` its texts.
+- `src/chapters/chapter-1/` is the first chapter, bricks bonding into the first replicator, with a soup of its own. `src/chapters/chapter-2/` is the replicators' chapter, whose soup chapters 3 to 5 play too: in `sim/` its soup (`createSoup({ seed })` makes the state, `stepSoup(soup)` moves it on one tick, the same seed always gives the same soup) with replicators, protocells, metrics, simulated players and tanks; in `view/` how they look, the tooltips and the population graph; in `chapter.ijs` its title card, goal (the first stable protocell) and closing card; in `locales/` its texts.
 - `src/i18n.js` translates every text the player reads with [@inglorious/i18n](https://www.npmjs.com/package/@inglorious/i18n): interface texts in `src/locales/`, each chapter's in its own `locales/`. English and Italian; L switches language, `?lang=it` picks it from the address.
 - `test/` checks the simulation directly and the game frame by frame with `createGame`.
 - `scripts/simulate.js` runs the simulation in Node, for timing and, later, batch runs.

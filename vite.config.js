@@ -21,8 +21,8 @@ export default defineConfig({
         preset: "minimal-2023",
       },
       manifest: {
-        name: "Out of the Goo",
-        short_name: "Out of the Goo",
+        name: "Thread of Life",
+        short_name: "Thread of Life",
         description: "An Inglorious Engine game.",
         theme_color: "#1d1f33",
         background_color: "#1d1f33",

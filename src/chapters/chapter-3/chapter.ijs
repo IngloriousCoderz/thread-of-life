@@ -1,74 +1,24 @@
-import { chapter1, isLineLost } from "../chapter-1/chapter.ijs"
-import { NO_HOST } from "../chapter-1/sim/protocells.js"
-import { isReplicator, PLAYER_CLAN } from "../chapter-1/sim/replicators.js"
+import { chapter2, isLineLost } from "../chapter-2/chapter.ijs"
 
-const GOAL = 1
+const GOAL = 2
 
-/**
- * How many protocells holding the player's line were born of a division: stable
- * protocells, which have grown and split in two at least once.
- */
-export function dividedProtocells({ agents, cells }) {
-  const counted = new Set()
-  for (let agent = 0; agent < agents.count; agent++) {
-    if (agents.clan[agent] !== PLAYER_CLAN || !isReplicator(agents, agent))
-      continue
-    const host = agents.host[agent]
-    if (host !== NO_HOST && cells.generation[host] > 0) counted.add(host)
-  }
-  return counted.size
-}
+/** How many hot sources have died down since the soup began. */
+export const deadSources = ({ environment }) =>
+  environment.nextSourceId - environment.sources.length
 
 /**
- * The protocell division that reached the goal, for the spotlight: the newest
- * protocell holding the player's line that was born of a division, and its twin, the
- * nearest one of the same generation. Null if there is none.
- */
-export function latestDivision({ agents, cells }) {
-  let newest = NO_HOST
-  for (let agent = 0; agent < agents.count; agent++) {
-    if (agents.clan[agent] !== PLAYER_CLAN || !isReplicator(agents, agent))
-      continue
-    const host = agents.host[agent]
-    if (host === NO_HOST || cells.generation[host] === 0) continue
-    if (newest === NO_HOST || cells.born[host] > cells.born[newest])
-      newest = host
-  }
-  if (newest === NO_HOST) return null
-
-  let twin = NO_HOST
-  let nearest = Infinity
-  for (let cell = 0; cell < cells.count; cell++) {
-    if (cell === newest) continue
-    if (cells.generation[cell] !== cells.generation[newest]) continue
-    const distance = Math.hypot(
-      cells.x[cell] - cells.x[newest],
-      cells.z[cell] - cells.z[newest],
-    )
-    if (distance < nearest) {
-      nearest = distance
-      twin = cell
-    }
-  }
-  if (twin === NO_HOST) return null
-  return { kind: "division", cells: [cells.id[newest], cells.id[twin]] }
-}
-
-/**
- * Chapter 3, "Am I getting fat?": the game's `base` tank, chapter 2's with lipids,
- * the fat membranes are made of; won when the player's line lives in a protocell
- * born of a division, the first stable protocell. Its spotlight shows that division.
+ * Chapter 3, "Get a room!": the `migration` tank, the game's without lipids, where
+ * convection rings run the cycle and hot sources come and go. Won when the line has
+ * outlived `GOAL` sources: it has had to find a new home at least once.
  *
- * It plays chapter 1's soup, which already has protocells: only the tank and the
- * texts differ.
+ * It plays chapter 2's soup: only the tank and the texts differ.
  */
 export const chapter3 = {
   key: "chapter-3",
-  tank: "base",
-  heights: { intro: 470, complete: 235 },
-  isComplete: (soup) => dividedProtocells(soup) >= GOAL,
-  progress: (soup) => ({ count: dividedProtocells(soup), goal: GOAL }),
-  spotlight: latestDivision,
+  tank: "migration",
+  heights: { intro: 496, complete: 255 },
+  isComplete: (soup) => deadSources(soup) >= GOAL,
+  progress: (soup) => ({ count: deadSources(soup), goal: GOAL }),
   isLost: isLineLost,
-  soup: chapter1.soup,
+  soup: chapter2.soup,
 }

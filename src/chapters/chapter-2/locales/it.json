@@ -1,13 +1,81 @@
 {
-  "name": "Capitolo 2: Prendetevi una stanza!",
+  "name": "Capitolo 2: Fa caldo qui dentro",
   "intro": {
-    "title": "CAPITOLO 2: Prendetevi una stanza!",
-    "text": "Ora l'acqua gira da sola: attorno a ogni sorgente calda l'acqua calda sale e quella fresca scende, e porta i tuoi replicatori attraverso il ciclo che facevi a mano.\n\nMa le sorgenti calde non durano per sempre: quando una si spegne, ne compare una nuova da un'altra parte. Porta alcuni dei tuoi replicatori a un'altra sorgente prima che la loro casa si raffreddi. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.\n\nNuovo obiettivo: tieni in vita la tua linea finché due sorgenti non si saranno spente. Stavolta non serve arrivare a 100 replicatori."
+    "title": "Fa caldo qui dentro",
+    "text": "Il tuo filamento ha cominciato a copiare se stesso, e le sue copie copiano se stesse a loro volta: una linea di replicatori. Tu sei ancora l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della sorgente lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: il calore che aiutava i tuoi mattoni a legarsi ora consuma i filamenti. Sulla superficie minerale, il cerchio tratteggiato, le copie si fanno due volte più in fretta.",
+    "goal": "Nuovo obiettivo: porta la tua linea da 10 a 100 replicatori."
   },
   "complete": {
-    "title": "Una nuova casa",
-    "text": "Due sorgenti si sono spente, e la tua linea vive ancora. I pochi replicatori che hai portato via hanno fondato ogni nuova colonia: quello che avevano per caso, ora lo ha tutta la colonia, e i mattoni della sua sorgente decidono quali varianti ci prosperano. Il capitolo 2 è completo."
+    "title": "100 replicatori",
+    "text": "La tua linea ha messo radici attorno alla sorgente. Ogni copia porta qualche errore, così non ci sono due filamenti del tutto uguali: guarda i loro colori. Quelli che si copiano più in fretta o durano di più lasciano più copie, e nessuno li ha scelti: l'hanno fatto il caldo e l'acqua. Il capitolo 2 è completo."
   },
-  "goal": "Obiettivo: sopravvivi a due sorgenti che si spengono.",
-  "progress": "Sorgenti spente: {{count}} su {{goal}}"
+  "graph": {
+    "replicators": "replicatori {{count}}",
+    "protocells": "protocellule {{count}}",
+    "rivals": "rivali {{count}}",
+    "parasites": "parassiti {{count}}"
+  },
+  "replicator": {
+    "rival": "rivale: {{doing}}",
+    "copying": "si sta copiando, {{percent}}%",
+    "gathering": "raccoglie mattoni, {{gathered}} di {{needed}}",
+    "gatheringWarmed": "raccoglie mattoni, {{gathered}} di {{needed}}, già scaldato",
+    "ready": "scaldato e pieno: si copia in acqua fresca",
+    "notWarmed": "pieno di mattoni, non ancora scaldato",
+    "inCell": "{{replicator}}, dentro una protocellula",
+    "parasite": "parassita, senza replicasi: {{doing}}",
+    "lending": "copia un parassita invece di sé, {{percent}}%",
+    "beingCopied": "un vicino lo sta copiando, {{percent}}%",
+    "waiting": "scaldato e pieno: aspetta un replicatore vicino che lo copi"
+  },
+  "protocell": {
+    "inside_one": "protocellula, {{count}} replicatore dentro",
+    "inside_other": "protocellula, {{count}} replicatori dentro",
+    "needsLipids": "{{inside}}, le servono lipidi per dividersi",
+    "dividesAt": "{{inside}}, si divide a {{members}}",
+    "dividing": "{{inside}}, si sta dividendo",
+    "withParasites_one": "{{inside}} e {{count}} parassita",
+    "withParasites_other": "{{inside}} e {{count}} parassiti"
+  },
+  "places": {
+    "rivalColony": "{{place}}, colonia rivale"
+  },
+  "goal": "Obiettivo: porta la tua linea a 100 replicatori.",
+  "observatory": {
+    "title": "I caratteri della tua linea",
+    "button": "Caratteri",
+    "speed": {
+      "name": "Velocità di copia",
+      "high": "veloce",
+      "low": "lenta"
+    },
+    "fidelity": {
+      "name": "Precisione della copia",
+      "high": "precisa",
+      "low": "approssimativa"
+    },
+    "stability": {
+      "name": "Stabilità",
+      "high": "dura a lungo",
+      "low": "si rompe presto"
+    },
+    "affinity": {
+      "name": "Affinità per i lipidi",
+      "high": "forte",
+      "low": "debole"
+    }
+  },
+  "legend": {
+    "replicator": "Un replicatore: il suo genoma nei colori dei suoi mattoni",
+    "gathering": "Barra tenue: i mattoni raccolti per una copia",
+    "warmed": "Alone ambra: scaldato, il calore lo ha aperto",
+    "ready": "Luminoso: scaldato e pieno, si copia nell'acqua fresca",
+    "copying": "Barra chiara e un secondo filamento: si sta copiando",
+    "parasite": "Alone rosso: un parassita, non ha la replicasi e ha bisogno degli altri per copiarsi",
+    "protocell": "Una protocellula: replicatori dentro una membrana; le sue barre, lipidi e replicatori per dividersi",
+    "bricks": "Puntini: mattoni, nucleotidi di quattro tipi, portati dalla corrente",
+    "heat": "Acqua ambra: calore",
+    "lipids": "Foschia gialla: lipidi, dove si formano le membrane"
+  },
+  "progress": "Replicatori: {{count}} su {{goal}}"
 }

@@ -1,7 +1,7 @@
 /**
  * Starting values for the world every chapter plays in: tank, current, heat, bricks,
  * lipids, sources and brush. Each chapter adds the parameters of its own life (see
- * `src/chapters/chapter-1/sim/parameters.js`).
+ * `src/chapters/chapter-2/sim/parameters.js`).
  * The tank lies flat, as the engine's top-down games do:
  * `width` along x, `depth` along z, so a position is `v(x, 0, z)`.
  *

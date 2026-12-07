@@ -17,7 +17,8 @@
   "story": {
     "begin": "Begin",
     "keepPlaying": "Keep playing",
-    "nextChapter": "Next chapter"
+    "nextChapter": "Next chapter",
+    "chapter": "Chapter {{number}}"
   },
   "menu": {
     "title": "Paused",
@@ -45,7 +46,12 @@
     "title": "Chapters"
   },
   "title": {
-    "name": "Out of the Goo",
+    "name": "Thread of Life",
+    "part": "Part I",
+    "partName": "Out of the Goo",
+    "description": "In which bricks drift in warm water, one strand learns to copy itself, and its line finds its way out of the goo.",
+    "quote": "“I think”",
+    "sketch": "After Darwin’s Notebook B, 1837",
     "play": "Play",
     "quit": "Quit"
   },

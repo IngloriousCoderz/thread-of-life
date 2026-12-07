@@ -1,80 +1,22 @@
 {
-  "name": "Chapter 1: It's getting hot in here",
+  "name": "Chapter 1: Waiter, there's a replicator in my soup!",
   "intro": {
-    "title": "CHAPTER 1: It's getting hot in here",
-    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of replicators. You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: the warmth that helped your bricks bond now wears the strands down. On the mineral surface, the dashed circle, copies are made twice as fast.\n\nNew goal: grow your line from 10 to 100 replicators."
+    "title": "Waiter, there's a replicator in my soup!",
+    "text": "Four billion years ago, in the warm water around a volcanic vent, the bricks of life drifted about on their own: no molecule could copy itself yet. You are not one of them: you are the water.\n\nDrag to stir currents. Bricks that meet bond into strands, but only on the mineral surface, the dashed circle, where they also cling, or in the warm pore of the source. In open water strands fall apart. You bring the bricks together; chance decides which one bonds where.",
+    "goal": "Goal: build a strand 32 bricks long, long enough to start copying itself."
   },
   "complete": {
-    "title": "100 replicators",
-    "text": "Your line has taken hold around the source. Every copy carries a few errors, so no two strands are quite alike: look at their colours. Those that copy faster or last longer leave more copies, and nobody chose them: the heat and the water did. Chapter 1 is complete."
+    "title": "The first replicator",
+    "text": "A strand 32 bricks long has started copying itself. Nobody designed it: bricks met in the right place, often enough, and chance did the rest. This is one of the hypotheses on how life began. Chapter 1 is complete."
   },
-  "graph": {
-    "replicators": "replicators {{count}}",
-    "protocells": "protocells {{count}}",
-    "rivals": "rivals {{count}}",
-    "parasites": "parasites {{count}}"
-  },
-  "replicator": {
-    "rival": "rival: {{doing}}",
-    "copying": "copying itself, {{percent}}%",
-    "gathering": "gathering bricks, {{gathered}} of {{needed}}",
-    "gatheringWarmed": "gathering bricks, {{gathered}} of {{needed}}, already warmed",
-    "ready": "warmed and full: copies itself in cool water",
-    "notWarmed": "full of bricks, not warmed yet",
-    "inCell": "{{replicator}}, inside a protocell",
-    "parasite": "parasite, no replicase: {{doing}}",
-    "lending": "copying a parasite instead of itself, {{percent}}%",
-    "beingCopied": "being copied by a neighbour, {{percent}}%",
-    "waiting": "warmed and full: waits for a replicator nearby to copy it"
-  },
-  "protocell": {
-    "inside_one": "protocell, {{count}} replicator inside",
-    "inside_other": "protocell, {{count}} replicators inside",
-    "needsLipids": "{{inside}}, needs lipids to divide",
-    "dividesAt": "{{inside}}, divides at {{members}}",
-    "dividing": "{{inside}}, dividing",
-    "withParasites_one": "{{inside}} and {{count}} parasite",
-    "withParasites_other": "{{inside}} and {{count}} parasites"
-  },
-  "places": {
-    "rivalColony": "{{place}}, rival colony"
-  },
-  "goal": "Goal: grow your line to 100 replicators.",
-  "observatory": {
-    "title": "Your line's traits",
-    "button": "Traits",
-    "speed": {
-      "name": "Copying speed",
-      "high": "fast",
-      "low": "slow"
-    },
-    "fidelity": {
-      "name": "Copying accuracy",
-      "high": "accurate",
-      "low": "sloppy"
-    },
-    "stability": {
-      "name": "Stability",
-      "high": "lasts long",
-      "low": "breaks down soon"
-    },
-    "affinity": {
-      "name": "Affinity for lipids",
-      "high": "strong",
-      "low": "weak"
-    }
-  },
+  "goal": "Goal: build a strand 32 bricks long.",
+  "hint": "Drag",
   "legend": {
-    "replicator": "A replicator: its genome in the colours of its bricks",
-    "gathering": "Faint bar: the bricks it has gathered for a copy",
-    "warmed": "Amber halo: warmed, the heat has opened it up",
-    "ready": "Glowing: warmed and full, it copies itself in cool water",
-    "copying": "Bright bar and a second strand: copying itself",
-    "parasite": "Red halo: a parasite, it has no replicase and needs others to copy it",
-    "protocell": "A protocell: replicators inside a membrane; its bars, lipids and replicators to divide",
-    "bricks": "Dots: bricks, nucleotides of four kinds, carried by the current",
-    "heat": "Amber water: heat",
-    "lipids": "Yellow haze: lipids, where membranes form"
+    "brick": "A brick: a nucleotide, four kinds, one colour each",
+    "strand": "A strand: bricks bonded end to end; in open water it falls apart",
+    "longest": "Bright ring: your longest strand",
+    "mineral": "Dashed circle: the mineral surface, where bricks cling and bond",
+    "pore": "The source's warm pore: bricks bond here too"
   },
-  "progress": "Replicators: {{count}} of {{goal}}"
+  "progress": "Longest strand: {{count}} of {{goal}} bricks"
 }

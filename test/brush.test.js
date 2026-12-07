@@ -2,7 +2,7 @@ import { sample } from "@inglorious/utils/data-structures/field.js"
 import { v } from "@inglorious/utils/v.js"
 import { describe, expect, test } from "vitest"
 
-import { createSoup, runSoup, stepSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { createSoup, runSoup, stepSoup } from "@/chapters/chapter-2/sim/soup.js"
 import { strokesAlong } from "@/sim/brush.js"
 
 const STILL = {

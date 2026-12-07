@@ -3,8 +3,8 @@ import { fingerprint } from "@inglorious/utils/data-structures/object.js"
 import { v } from "@inglorious/utils/v.js"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-import { createSoup, runSoup } from "@/chapters/chapter-0/sim/soup.js"
-import { TANKS } from "@/chapters/chapter-0/sim/tanks.js"
+import { createSoup, runSoup } from "@/chapters/chapter-1/sim/soup.js"
+import { TANKS } from "@/chapters/chapter-1/sim/tanks.js"
 import gameConfig from "@/game.ijs"
 
 // the files R saves are caught here, not downloaded
@@ -44,7 +44,7 @@ describe("recording", () => {
     expect(session.runs).toHaveLength(2)
     const [first, second] = session.runs
     expect(first.about).toMatchObject({
-      kind: "chapter-0",
+      kind: "chapter-1",
       tank: "grip",
       seed: 1,
     })
@@ -164,7 +164,7 @@ describe("replay", () => {
   })
 })
 
-/** Chapter 0 played with a drag, then again with the next seed, and saved with R, in another browser. */
+/** Chapter 1 played with a drag, then again with the next seed, and saved with R, in another browser. */
 async function recordSession() {
   const game = createGame(gameConfig)
   game.advance(0.1)

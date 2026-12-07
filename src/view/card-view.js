@@ -1,10 +1,10 @@
 import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
-import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
+import { renderText, wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
 import { drawGutter } from "./desk.js"
 import { drawBush, drawButton, drawPage } from "./page.js"
-import { familyOf, theme } from "./theme.js"
+import { familyOf, fontOf, theme } from "./theme.js"
 
 /**
  * The cards of the game's story: a chapter's title card and the card when it is
@@ -17,8 +17,11 @@ import { familyOf, theme } from "./theme.js"
  * tank (`veilOver`), so while it is up only its button (or Space) goes on: other
  * clicks land on the veil and do nothing.
  *
- * A card is a page of the book laid over the veiled drop (`page.js`); the start
- * screen, a fullscreen card, is a whole page, with the book's emblem under its title.
+ * A card is a page of the book laid over the veiled drop (`page.js`). A chapter's
+ * title card heads its page as the mockup's does: the chapter's number in small
+ * spaced capitals, its name, the book's emblem, the text, and the goal in italics.
+ * The start screen (`fullscreen`) is the book's title page, laid out as a real
+ * book's (`renderTitlePage`).
  */
 
 /**
@@ -37,48 +40,77 @@ const WIDTH = 520
 const LINE = 22
 const TITLE_SIZE = 28
 const MIN_TITLE_SIZE = 18
-const FULLSCREEN_TITLE_SIZE = 48
 const TEXT_SIZE = 15
 const BUTTON_TEXT_SIZE = 16
-const FULLSCREEN_TITLE_ABOVE = 130 // the large title stands clear above the buttons
-const EMBLEM = { width: 170, above: 36 } // the bush, between the title and the buttons
+// a chapter's title card: the chapter's number, its name, the emblem, then the text
+const INTRO = {
+  number: 0,
+  title: 22,
+  emblem: 88,
+  text: 124,
+  numberSize: 12,
+  spacing: "3px",
+  emblemWidth: 100,
+}
+// the title page: the frontispiece on the left page, the title on the right one
+const TITLE_PAGE = {
+  quote: -125,
+  emblem: -30,
+  emblemWidth: 230,
+  sketch: 75,
+  name: -215,
+  nameSize: 46,
+  rule: -142,
+  ruleWidth: 60,
+  part: -124,
+  partName: -100,
+  partNameSize: 28,
+  description: -50,
+  columnWidth: 290,
+  smallSize: 13,
+}
 
 export function renderCard(entity, ctx, api) {
   const [width, depth] = api.getEntity("game").size
+  if (entity.fullscreen) {
+    renderTitlePage(entity, ctx, width, depth)
+    return
+  }
   const title = t(entity.title)
   const text = entity.text ? t(entity.text) : ""
   const { left, top, height } = cardLayout(entity)
   const { page } = theme
+  const intro = entity.number != null
+  const textWidth = WIDTH - 2 * PADDING
 
   ctx.save()
-  // a fullscreen card is the whole view, with its title larger; others are a
-  // page over the veiled scene
-  if (entity.fullscreen) {
-    // the plate is the book's own page, with its fold, where the book has one
-    const book = Boolean(theme.desk.book)
-    drawPage(ctx, -width / 2, -depth / 2, width, depth, { laid: !book })
-    ctx.save()
-    ctx.translate(-width / 2, depth / 2)
-    drawGutter(ctx, { params: { width, depth } }, { paper: true })
-    ctx.restore()
-    drawBush(ctx, page.sepia, 0, top - EMBLEM.above, EMBLEM.width)
-  } else {
-    ctx.fillStyle = page.veil
-    ctx.fillRect(-width / 2, -depth / 2, width, depth)
-    drawPage(ctx, left, top, WIDTH, height)
+  ctx.fillStyle = page.veil
+  ctx.fillRect(-width / 2, -depth / 2, width, depth)
+  drawPage(ctx, left, top, WIDTH, height)
+
+  if (intro) {
+    drawSpaced(
+      ctx,
+      t("story.chapter", { number: entity.number }),
+      0,
+      top + PADDING + INTRO.number,
+    )
+    drawBush(
+      ctx,
+      page.sepia,
+      0,
+      top + PADDING + INTRO.emblem,
+      INTRO.emblemWidth,
+    )
   }
 
-  const textWidth = WIDTH - 2 * PADDING
   ctx.save()
-  ctx.translate(
-    0,
-    entity.fullscreen ? top - FULLSCREEN_TITLE_ABOVE : top + PADDING,
-  )
+  ctx.translate(0, top + PADDING + (intro ? INTRO.title : 0))
   // a title too long in some language shrinks to fit the card
   renderText(
     {
       value: title,
-      size: entity.fullscreen ? FULLSCREEN_TITLE_SIZE : TITLE_SIZE,
+      size: TITLE_SIZE,
       font: familyOf("display"),
       weight: "bold",
       color: page.ink,
@@ -92,20 +124,144 @@ export function renderCard(entity, ctx, api) {
   ctx.restore()
 
   // a menu's line of text is centred, as its title and buttons are
-  ctx.translate(entity.stack ? 0 : left + PADDING, top + PADDING + HEADER)
+  const textTop = top + PADDING + (intro ? INTRO.text : HEADER)
+  const lines = drawLines(ctx, text, {
+    x: entity.stack ? 0 : left + PADDING,
+    y: textTop,
+    width: textWidth,
+    font: fontOf("text", TEXT_SIZE),
+    color: page.ink,
+    align: entity.stack ? "center" : "left",
+  })
+  if (entity.goal) {
+    drawLines(ctx, t(entity.goal), {
+      x: 0,
+      y: textTop + lines * LINE + GAP,
+      width: textWidth,
+      font: fontOf("text", TEXT_SIZE, { italic: true }),
+      color: page.sepia,
+      align: "center",
+    })
+  }
+  ctx.restore()
+}
+
+/**
+ * The start screen, the book's title page, laid out as a real book's: the left page
+ * a frontispiece, Darwin's "I think" bush with its caption; the right page the
+ * title, the part of the book this is and what it is about, with the buttons
+ * (placed by the card's `column`) under them.
+ */
+export function renderTitlePage(entity, ctx, width, depth) {
+  const { page } = theme
+  const left = -width / 4
+  const right = width / 4
+  const T = TITLE_PAGE
+
+  ctx.save()
+  // the plate is the book's own page, with its fold, where the book has one
+  const book = Boolean(theme.desk.book)
+  drawPage(ctx, -width / 2, -depth / 2, width, depth, { laid: !book })
+  ctx.save()
+  ctx.translate(-width / 2, depth / 2)
+  drawGutter(ctx, { params: { width, depth } }, { paper: true })
+  ctx.restore()
+
+  // the frontispiece
+  ctx.textAlign = "center"
+  ctx.textBaseline = "top"
+  ctx.fillStyle = page.sepia
+  ctx.font = fontOf("text", 18, { italic: true })
+  ctx.fillText(t("title.quote"), left, T.quote)
+  drawBush(ctx, page.sepia, left, T.emblem, T.emblemWidth)
+  ctx.font = fontOf("text", T.smallSize, { italic: true })
+  ctx.fillText(t("title.sketch"), left, T.sketch)
+
+  // the title
+  ctx.save()
+  ctx.translate(right, T.name)
   renderText(
     {
-      value: text,
-      size: TEXT_SIZE,
-      font: familyOf("text"),
-      lineHeight: LINE,
+      value: t(entity.title),
+      size: T.nameSize,
+      font: familyOf("display"),
+      weight: "bold",
       color: page.ink,
-      maxWidth: textWidth,
-      ...(entity.stack && { textAlign: "center" }),
+      textAlign: "center",
+      maxWidth: T.columnWidth,
+      fit: true,
+      minSize: MIN_TITLE_SIZE,
     },
     ctx,
   )
   ctx.restore()
+  ctx.strokeStyle = page.sepia
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(right - T.ruleWidth / 2, T.rule)
+  ctx.lineTo(right + T.ruleWidth / 2, T.rule)
+  ctx.stroke()
+  drawSpaced(ctx, t("title.part"), right, T.part)
+  ctx.save()
+  ctx.translate(right, T.partName)
+  renderText(
+    {
+      value: t("title.partName"),
+      size: T.partNameSize,
+      font: familyOf("display"),
+      weight: "bold",
+      color: page.ink,
+      textAlign: "center",
+      maxWidth: T.columnWidth,
+      fit: true,
+      minSize: MIN_TITLE_SIZE,
+    },
+    ctx,
+  )
+  ctx.restore()
+  drawLines(ctx, t("title.description"), {
+    x: right,
+    y: T.description,
+    width: T.columnWidth,
+    font: fontOf("text", TEXT_SIZE - 1, { italic: true }),
+    color: page.sepia,
+    align: "center",
+    line: LINE - 2,
+  })
+  ctx.restore()
+}
+
+/** Small capitals spaced apart, in sepia, centred on `x` from `y` down. */
+function drawSpaced(ctx, text, x, y) {
+  ctx.save()
+  ctx.fillStyle = theme.page.sepia
+  ctx.font = fontOf("text", INTRO.numberSize, { weight: 600 })
+  ctx.letterSpacing = INTRO.spacing
+  ctx.textAlign = "center"
+  ctx.textBaseline = "top"
+  ctx.fillText(text.toLocaleUpperCase(), x, y)
+  ctx.restore()
+}
+
+/**
+ * Text wrapped to `width`, from `y` down, aligned on `x` as `align` says.
+ * @returns {number} How many lines it took, blank lines between paragraphs too.
+ */
+function drawLines(
+  ctx,
+  text,
+  { x, y, width, font, color, align, line = LINE },
+) {
+  if (!text) return 0
+  ctx.save()
+  ctx.font = font
+  ctx.fillStyle = color
+  ctx.textAlign = align
+  ctx.textBaseline = "top"
+  const lines = wrapLines(ctx, text, width)
+  lines.forEach((value, index) => ctx.fillText(value, x, y + index * line))
+  ctx.restore()
+  return lines.length
 }
 
 /**
@@ -202,12 +358,19 @@ export function shownCard(api) {
  * Where a card's panel and buttons go, from its centre, in canvas coordinates (y
  * grows downwards): the panel is as tall as the card's `height`, its `buttons` (one
  * if not said) at the bottom, side by side, or stacked as wide as the text if the
- * card is a menu (`stack`).
+ * card is a menu (`stack`). A `column` (`{ x, y, width }`) stacks them that wide,
+ * centred on its point instead: the title page's, on its right page.
  */
-export function cardLayout({ height, buttons = 1, stack = false }) {
+export function cardLayout({ height, buttons = 1, stack = false, column }) {
   const top = -height / 2
-  const bottom = top + height - PADDING
-  const width = stack ? WIDTH - 2 * PADDING : BUTTON_WIDTH
+  const stacked = buttons * (BUTTON_HEIGHT + GAP) - GAP
+  const bottom = column ? column.y + stacked / 2 : top + height - PADDING
+  const middle = column ? column.x : 0
+  const width = column
+    ? column.width
+    : stack
+      ? WIDTH - 2 * PADDING
+      : BUTTON_WIDTH
   const row = buttons * (BUTTON_WIDTH + GAP) - GAP
   return {
     left: -WIDTH / 2,
@@ -216,7 +379,7 @@ export function cardLayout({ height, buttons = 1, stack = false }) {
     buttons: Array.from({ length: buttons }, (_, index) =>
       stack
         ? {
-            x: -width / 2,
+            x: middle - width / 2,
             y: bottom - (buttons - index) * (BUTTON_HEIGHT + GAP) + GAP,
             width,
             height: BUTTON_HEIGHT,

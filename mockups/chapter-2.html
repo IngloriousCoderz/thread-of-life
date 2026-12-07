@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mockup – a frame of the soup at the target look</title>
+    <!-- fonts self-hosted from npm (Fontsource), linked by path rather than
+         imported, so the page also works on a plain static server, not only Vite -->
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/playfair-display/wght.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/source-serif-4/opsz.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/source-serif-4/opsz-italic.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/outfit/wght.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource/ibm-plex-sans/400.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource/ibm-plex-sans/600.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource/ibm-plex-sans/400-italic.css"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      canvas {
+        font-feature-settings: "lnum";
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      nav {
+        position: fixed;
+        right: 8px;
+        bottom: 8px;
+        display: flex;
+        gap: 4px;
+        font:
+          12px system-ui,
+          sans-serif;
+        opacity: 0.85;
+      }
+      nav[hidden] {
+        display: none;
+      }
+      nav button {
+        font: inherit;
+        padding: 3px 8px;
+        cursor: pointer;
+      }
+      nav button[aria-pressed="true"] {
+        background: #e8c872;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <!-- hidden with ?shot, for screenshots; keys 1 2, L, C do the same -->
+    <nav>
+      <button data-theme="book">1 Book</button>
+      <button data-theme="vent">2 Vent</button>
+      <button data-toggle="legend">L Legend</button>
+      <button data-toggle="card">C Card</button>
+    </nav>
+    <script type="module" src="./chapter-2.js"></script>
+  </body>
+</html>

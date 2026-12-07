@@ -1,6 +1,6 @@
 // Prints what a batch says about the success criteria: emergence of protocells (1),
 // selection (2), drift (3) and agency (4), plus the error threshold and parasites.
-// For a chapter 0 batch: how often and how soon each player reaches the goal strand.
+// For a chapter 1 batch: how often and how soon each player reaches the goal strand.
 //
 // Usage: pnpm batch:report batches/<name>.json
 import { readFile } from "node:fs/promises"
@@ -18,7 +18,7 @@ if (argv[1] === fileURLToPath(import.meta.url)) {
 
 /** @param {{ chapter?: string, runs: Object[], ticks?: number }} batch */
 export function printReport({ chapter, runs, ticks }) {
-  if (chapter === "chapter-0") return firstStrand(runs, ticks)
+  if (chapter === "chapter-1") return firstStrand(runs, ticks)
   const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
   const length = ticks ?? Math.max(...runs.map((run) => run.ticks))
 
@@ -642,7 +642,7 @@ function last(run) {
 const TICKS_PER_SECOND = 30
 
 /**
- * Chapter 0: does herding make the first replicator, and does it happen without a
+ * Chapter 1: does herding make the first replicator, and does it happen without a
  * player? For each tank and player, how many runs reach the goal, when (median, in
  * seconds at 1×, over those that do), the longest strand at the end, and how many
  * bricks sit on the mineral and in the pore at the end.

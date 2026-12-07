@@ -28,12 +28,18 @@
     "back": "Back",
     "toTitle": "Title screen",
     "controls": "Controls",
-    "language": "Language"
+    "language": "Language",
+    "look": "Look"
   },
   "languages": {
     "title": "Language",
     "en": "English",
     "it": "Italiano"
+  },
+  "themes": {
+    "title": "Look",
+    "book": "The book and the microscope",
+    "vent": "Vent at night"
   },
   "chapters": {
     "title": "Chapters"

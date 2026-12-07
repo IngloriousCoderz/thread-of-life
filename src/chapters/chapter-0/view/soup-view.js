@@ -29,9 +29,9 @@ export function renderSoup(entity, ctx) {
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
 
-  drawWorld(ctx, soup, view, ticks)
+  // the book's fold shades the water, under the strands, so they stay bright
+  drawWorld(ctx, soup, view, ticks, undefined, () => drawGutter(ctx, soup))
   drawStrands(ctx, soup)
-  drawGutter(ctx, soup) // the book's fold, over the drop printed across it
   drawPlaceLabels(ctx, soup, placeLabels(soup), pointer)
   if (showsHint(soup, dragging)) drawHint(ctx, soup, view.hint)
   if (entity.legend) drawLegend(ctx, soup)

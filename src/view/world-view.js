@@ -76,11 +76,21 @@ export function prepareView(current, soup, createExtra = () => ({})) {
 
 /**
  * The water, its heat and lipids, the places, and the bricks as motes moved on by
- * `ticks`. `lipids` is the range of amounts the lipid haze spans, `{ from, to }`.
+ * `ticks`. `lipids` is the range of amounts the lipid haze spans, `{ from, to }`;
+ * `onWater(ctx)` draws what shades the water but not what is in it, such as the
+ * book's fold, which would otherwise dim the life in the middle of the tank.
  */
-export function drawWorld(ctx, soup, view, ticks, lipids = NO_LIPIDS) {
+export function drawWorld(
+  ctx,
+  soup,
+  view,
+  ticks,
+  lipids = NO_LIPIDS,
+  onWater = () => {},
+) {
   drawFields(ctx, soup, view, lipids)
   drawVignette(ctx, soup)
+  onWater(ctx)
   drawPlaces(ctx, soup)
   if (ticks > 0) updateMotes(view.motes, soup, ticks, Math.random)
   drawMotes(ctx, view.motes)

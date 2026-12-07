@@ -35,6 +35,7 @@ const LANGUAGES = {
 // 3, the game with its sources that come and go, lipids and protocells.
 const CHAPTER_1 = [
   "observatory-1",
+  "observatory-vent",
   "legend-1",
   "intro",
   "intro-it",
@@ -62,8 +63,11 @@ const CHAPTER_4 = [
   "infected",
   "legend",
   "legend-it",
+  "legend-vent",
 ]
-const AT_ROOT = ["title", "title-it", "languages"]
+// Scenarios in the vent theme, the others are forced to the book.
+const VENT = ["legend-vent", "observatory-vent", "chapter-3-vent"]
+const AT_ROOT = ["title", "title-it", "languages", "themes"]
 // The throwaway mockup of the target look (docs/art-brief.md), one scenario per
 // theme: its page, not the game.
 const MOCKUPS = {
@@ -79,6 +83,7 @@ const ON_CARD = [
   "chapter-2-it",
   "chapter-3",
   "chapter-3-it",
+  "chapter-3-vent",
   "chapter-4",
   "chapter-4-it",
   ...AT_ROOT,
@@ -292,6 +297,33 @@ const SCENARIOS = {
     await SCENARIOS.legend(context)
   },
 
+  // The same in the vent theme: panels of dark glass instead of paper.
+  async "legend-vent"(context) {
+    await SCENARIOS.legend(context)
+  },
+
+  // Chapter 3's title card in the vent theme.
+  async "chapter-3-vent"({ shoot }) {
+    await shoot("chapter-3-vent")
+  },
+
+  // The look selector from the start screen; choosing the vent goes back to it, in
+  // the vent theme.
+  async themes({ page, at, shoot }) {
+    const press = async (id) => {
+      const [x, , z] = await page.evaluate(
+        (entity) => window.engine._store.getEntity(entity).position,
+        id,
+      )
+      await page.mouse.click(...at(x, z))
+      await page.waitForTimeout(300)
+    }
+    await press("look")
+    await shoot("themes")
+    await press("theme-vent")
+    await shoot("themes-chosen")
+  },
+
   // Chapter 0, past its title card, with the legend opened with L.
   async "legend-0"({ page, shoot, name }) {
     await page.keyboard.press("Space")
@@ -313,6 +345,11 @@ const SCENARIOS = {
 
   // The same in chapter 1, without lipids, so without affinity.
   async "observatory-1"(context) {
+    await SCENARIOS.observatory(context)
+  },
+
+  // The same in the vent theme.
+  async "observatory-vent"(context) {
     await SCENARIOS.observatory(context)
   },
 
@@ -840,7 +877,8 @@ export default {
             ? 4
             : 3
     const path = AT_ROOT.includes(name) ? "" : `chapter-${chapter}`
-    return `${path}?lang=${LANGUAGES[name] ?? "en"}${extra}`
+    const theme = VENT.includes(name) ? "vent" : "book"
+    return `${path}?lang=${LANGUAGES[name] ?? "en"}&theme=${theme}${extra}`
   },
 
   // every scenario but the title cards' starts past them

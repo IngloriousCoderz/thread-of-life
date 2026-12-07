@@ -28,12 +28,18 @@
     "back": "Indietro",
     "toTitle": "Schermata iniziale",
     "controls": "Comandi",
-    "language": "Lingua"
+    "language": "Lingua",
+    "look": "Aspetto"
   },
   "languages": {
     "title": "Lingua",
     "en": "English",
     "it": "Italiano"
+  },
+  "themes": {
+    "title": "Aspetto",
+    "book": "Il libro e il microscopio",
+    "vent": "Sorgente idrotermale di notte"
   },
   "chapters": {
     "title": "Capitoli"

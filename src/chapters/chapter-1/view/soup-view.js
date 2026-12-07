@@ -77,15 +77,27 @@ export function renderSoup(entity, ctx, api) {
   const { shown, focus, zoom, closeness } = spotlight
     ? spotlightShot(soup, spotlight)
     : pullBackShot(soup, founded && founder)
+  const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
   if (closeness > 0) zoomOn(ctx, soup, focus, zoom, closeness)
 
   // lipids show where membranes can form: none below the threshold, full haze at a
-  // membrane's worth
-  drawWorld(ctx, soup, view, ticks, {
-    from: soup.params.lipidThreshold,
-    to: soup.params.membraneLipids,
-  })
+  // membrane's worth; the book's fold shades the water, under the life, so the
+  // middle of the tank stays as bright as the rest, and stays put on the page
+  // whatever the camera does
+  drawWorld(
+    ctx,
+    soup,
+    view,
+    ticks,
+    { from: soup.params.lipidThreshold, to: soup.params.membraneLipids },
+    () => {
+      ctx.save()
+      ctx.setTransform(page)
+      drawGutter(ctx, soup)
+      ctx.restore()
+    },
+  )
   drawEffects(ctx, view.events)
   const agent = pointer ? agentUnder(soup, pointer) : -1
   drawCells(ctx, shown, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
@@ -94,8 +106,6 @@ export function renderSoup(entity, ctx, api) {
   drawCellFlashes(ctx, view.cells)
   drawAgents(ctx, shown, agent)
   ctx.restore()
-  // the book's fold, over the drop printed across it
-  drawGutter(ctx, soup)
   // names and timers keep their size, so they wait for the camera to pull back
   if (closeness === 0) {
     drawSourceTimers(ctx, soup)

@@ -27,7 +27,7 @@ import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
 import { startChapter, story } from "./types/story.ijs"
 import { CardButton, renderCard, shownCard, Veil } from "./view/card-view.js"
-import { theme, withAlpha } from "./view/theme.js"
+import { theme } from "./view/theme.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
 const MARGIN = 20
@@ -121,7 +121,6 @@ export default {
       debug: DEBUG,
       // wraps short of the population graph at the top right
       maxWidth: WIDTH - 2 * MARGIN - GRAPH_WIDTH,
-      color: withAlpha(theme.drop.ink, 0.9),
       fps: 60,
     },
   },

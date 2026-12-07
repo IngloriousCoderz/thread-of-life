@@ -24,13 +24,11 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 ## The look on the game
 
-The mockup's look applied to the game we have, rather than animating the mockup (7/12/2026; art brief). Check each step with `pnpm screenshots`.
+Done (7/12/2026; journal, The look on the game): the mockup's two themes on the game, switched from Look. To watch:
 
-1. **Tokens:** done (journal, The look on the game).
-2. **Fonts:** done (journal, The look on the game). Lining figures through the canvas's CSS still to check in Safari and the native app.
-3. **Book pages:** done (journal, The look on the game).
-4. **Book and desk:** done (journal, The look on the game). To watch: the desk's 64-pixel margin on small phone screens.
-5. **Vent at night:** switching themes, now only filling the same roles.
+- Lining figures through the canvas's CSS, still to check in Safari and the native app.
+- The desk's 64-pixel margin on small phone screens.
+- The legend names colours (amber halo, amber water, yellow haze) that are the book's; in the vent, heat is orange-red.
 
 ## Open notes
 

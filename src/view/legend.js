@@ -1,13 +1,14 @@
 import { wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
+import { PANEL_BUTTON } from "./card-view.js"
 import { drawInset, drawPage, PAGE_PADDING } from "./page.js"
 import { fontOf, theme } from "./theme.js"
 import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
 
 /**
- * The legend: a page of the book on the left (`page.js`), opened and closed with L
- * or its button, saying what each thing on screen is. Each chapter's view gives its
+ * The legend: a page of the book opening upwards from its button at the bottom
+ * left, like a menu (`page.js`), opened and closed with L or the button, saying what each thing on screen is. Each chapter's view gives its
  * entries, each with the catalogue key of its text and how to draw its sample; the
  * samples are drawn by the same code that draws the soup, each seen through a little
  * round eyepiece, so the legend always looks like the tank. Each row is as tall as
@@ -15,16 +16,16 @@ import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
  * reads the soup and never changes it.
  */
 
-const PANEL = { width: 340, margin: 16, top: 80 }
+const PANEL = { width: 380, above: 8 } // `above` its button
 const HEADER = 32 // the title, above the first row
-const INSET = 16 // an eyepiece's radius
+const INSET = 15 // an eyepiece's radius
 const GAP = 12 // between the eyepiece and the text
 const LINE = 16
-const ROW_GAP = 2 // between entries
-const ROW = 2 * INSET + ROW_GAP // a row's least height
+const ROW_GAP = 8 // between entries
+const ROW = 2 * INSET // a row's least height
 const TITLE_SIZE = 20
 const FONT_SIZE = 13
-const MINERAL_RADIUS = 13
+const MINERAL_RADIUS = 11
 const SOURCE_STRENGTH = 1
 
 /**
@@ -33,8 +34,8 @@ const SOURCE_STRENGTH = 1
  * middle of a row from `y`, `height` tall, clipped to its eyepiece.
  */
 export function drawLegend(ctx, { params }, entries) {
-  const left = PANEL.margin
-  const top = -params.depth + PANEL.top
+  const left = PANEL_BUTTON.margin
+  const bottom = -(PANEL_BUTTON.margin + PANEL_BUTTON.height + PANEL.above)
   const insetX = left + PAGE_PADDING + INSET
   const textLeft = insetX + INSET + GAP
   const textWidth = left + PANEL.width - PAGE_PADDING - textLeft
@@ -50,7 +51,9 @@ export function drawLegend(ctx, { params }, entries) {
   const height =
     HEADER +
     2 * PAGE_PADDING +
-    rows.reduce((sum, row) => sum + row.height + ROW_GAP, 0)
+    rows.reduce((sum, row) => sum + row.height + ROW_GAP, 0) -
+    ROW_GAP
+  const top = bottom - height
 
   drawPage(ctx, left, top, PANEL.width, height)
 

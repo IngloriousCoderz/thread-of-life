@@ -21,6 +21,13 @@ import { familyOf, theme } from "./theme.js"
  * screen, a fullscreen card, is a whole page, with the book's emblem under its title.
  */
 
+/**
+ * The buttons that open the soup's panels, at the bottom corners of the tank: the
+ * Legend's at the left, the Traits' at the right; each panel opens just above its
+ * button.
+ */
+export const PANEL_BUTTON = { width: 110, height: 32, margin: 16 }
+
 const BUTTON_WIDTH = 220
 const BUTTON_HEIGHT = 38
 const PADDING = 28

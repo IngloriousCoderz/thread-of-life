@@ -7,8 +7,14 @@ import { scenes } from "@inglorious/store/scenes"
 
 import { LOCALES } from "../i18n.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
-import { cardButtons, menuHeight, veilOver } from "../view/card-view.js"
+import {
+  cardButtons,
+  menuHeight,
+  PANEL_BUTTON,
+  veilOver,
+} from "../view/card-view.js"
 import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
+import { theme, THEME_NAMES, themeSet } from "../view/theme.js"
 
 // The cards of the story, shown by the game's state machine over the soup. Texts are
 // catalogue keys, translated when drawn: a chapter's under its folder's name (see
@@ -45,8 +51,8 @@ export function canQuit() {
  *
  * - "title": the start screen, at the address's root, a card over the whole view with
  *   no soup behind it (the soup entity's `chapterLeave`): play from the first
- *   chapter, choose one, choose the language, or quit where the game can close
- *   itself (`canQuit`).
+ *   chapter, choose one, choose the language or the look, or quit where the game
+ *   can close itself (`canQuit`).
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
  * - "spotlight": the goal is reached and the soup stops there: the camera closes in on
@@ -63,7 +69,8 @@ export function canQuit() {
  * - "menu": Esc from any of those pauses under a menu (and so does leaving the tab
  *   while playing or playing on: whoever comes back finds the soup waiting): resume, next chapter (once
  *   this one is complete), restart the chapter, choose another, the language, the
- *   controls, save the recording, back to the start screen. Esc again resumes.
+ *   look, the controls, save the recording, back to the start screen. Esc again
+ *   resumes.
  * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
  * - "chapters": the chapter selector, every chapter open (for now, also a tool for
  *   testing); Esc goes back to where it was opened from, the menu or the start
@@ -71,6 +78,7 @@ export function canQuit() {
  * - "languages": the language selector, each language named in itself; choosing
  *   one, Esc or Back go back to where it was opened from, the menu or the start
  *   screen.
+ * - "themes": the look selector (`view/theme.js`), the same way.
  * - "replay": a recorded session playing back, entered from any state once the soup
  *   has loaded it (`replayStart`): no cards and no goals, only the soup; Esc leaves it
  *   for the start screen.
@@ -136,6 +144,11 @@ export function story(chapters) {
     entity.state = "languages"
   }
 
+  function themesOpen(entity) {
+    entity.openedFrom = entity.state
+    entity.state = "themes"
+  }
+
   /** Back from a selector to where it was opened from, the menu or the start screen. */
   function back(entity) {
     entity.state = entity.openedFrom ?? "menu"
@@ -147,7 +160,7 @@ export function story(chapters) {
         menuCards(
           "title",
           "title.name",
-          [PLAY, CHOOSE, LANGUAGE, ...(canQuit() ? [QUIT] : [])],
+          [PLAY, CHOOSE, LANGUAGE, LOOK, ...(canQuit() ? [QUIT] : [])],
           { fullscreen: true },
         ),
       intro: (game) => storyCards(chapterOf(game), "intro", [BEGIN]),
@@ -167,6 +180,7 @@ export function story(chapters) {
             RESTART,
             CHOOSE,
             LANGUAGE,
+            LOOK,
             CONTROLS,
             SAVE,
             TO_TITLE,
@@ -198,6 +212,16 @@ export function story(chapters) {
           })),
           BACK,
         ]),
+      themes: () =>
+        menuCards("themes", "themes.title", [
+          ...THEME_NAMES.map((name) => ({
+            id: `theme-${name}`,
+            label: `themes.${name}`,
+            event: "themeChoose",
+            payload: name,
+          })),
+          BACK,
+        ]),
     }),
     // for every state without a handler of its own
     { replayStart },
@@ -207,6 +231,7 @@ export function story(chapters) {
         gameStart,
         chaptersOpen,
         languagesOpen,
+        themesOpen,
         gameQuit() {
           globalThis.close?.()
         },
@@ -285,6 +310,7 @@ export function story(chapters) {
         },
         chaptersOpen,
         languagesOpen,
+        themesOpen,
         controlsOpen(entity) {
           entity.state = "controls"
         },
@@ -306,6 +332,15 @@ export function story(chapters) {
         back,
         languageSet(entity, locale, api) {
           api.notify("#i18n:localeChange", locale)
+          back(entity)
+        },
+      },
+      themes: {
+        menuOpen: back,
+        back,
+        themeChoose(entity, name) {
+          themeSet(name)
+          entity.backgroundColor = theme.drop.waterEdge
           back(entity)
         },
       },
@@ -378,6 +413,7 @@ const LANGUAGE = {
   label: "menu.language",
   event: "languagesOpen",
 }
+const LOOK = { id: "look", label: "menu.look", event: "themesOpen" }
 const BACK = { id: "back", label: "menu.back", event: "back" }
 const CONTROLS = {
   id: "controls",
@@ -385,8 +421,6 @@ const CONTROLS = {
   event: "controlsOpen",
 }
 const CONTROLS_HEIGHT = 312
-
-const PANEL_BUTTON = { width: 110, height: 32, margin: 16 }
 
 /**
  * The buttons that open and close the soup's panels: the observatory at the bottom

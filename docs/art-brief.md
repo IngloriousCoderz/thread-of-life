@@ -68,7 +68,7 @@ The instrument uses the same two fonts as the book, in instrument ink. Drawing c
 
 ## Themes
 
-The game keeps two themes filling the same roles, switchable (decided 7/12/2026 on the mockup, post-hackathon plan, Out of the Goo step 2):
+The game keeps two themes filling the same roles, switchable (decided 7/12/2026 on the mockup, post-hackathon plan, Out of the Goo step 2) from Look, on the start screen and in the pause menu; the choice is kept between visits, and `?theme=vent` picks one for a visit:
 
 1. **The book and the microscope** (above).
 2. **Vent at night**: panels of dark glass instead of paper, Outfit and IBM Plex Sans, the sea floor beside a smoking chimney, ink-blue going black, red-hot vents under shimmering water, life with its own cold glow (water `#020812` to `#062a3a`, heat `#ff5a1f`, lipids `#b8f06a`, mineral `#4a5560`). It leans on the vent hypothesis, which the game presents as one of several.

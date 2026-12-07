@@ -1,4 +1,5 @@
 import { t } from "../../../i18n.js"
+import { PANEL_BUTTON } from "../../../view/card-view.js"
 import { drawInsetRect, drawPage, PAGE_PADDING } from "../../../view/page.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import { GENOME_LENGTH, REGIONS, trait } from "../sim/genome.js"
@@ -24,7 +25,8 @@ const SAMPLE_EVERY = 30 // ticks: one sample a second at 1×, as the population 
 const HISTORY = 480 // samples: 8 minutes at 1×
 const ALL_TRAITS = ["speed", "fidelity", "stability", "affinity"]
 const WITHOUT_LIPIDS = ["speed", "fidelity", "stability"]
-const PANEL = { width: 280, margin: 16, top: 136, bottom: 64 }
+// under the graph, down to just above its button, as the legend opens above its own
+const PANEL = { width: 280, top: 136, above: 8 }
 const HEADER = 34
 const LABEL = 20 // a strip's name, above it
 const GAP = 8
@@ -89,9 +91,10 @@ export function recordTraits(history, { agents, tick }) {
 export function drawObservatory(ctx, soup, history) {
   const { params } = soup
   const names = shownTraits(soup)
-  const left = params.width - PANEL.width - PANEL.margin
+  const left = params.width - PANEL.width - PANEL_BUTTON.margin
   const top = -params.depth + PANEL.top
-  const height = params.depth - PANEL.top - PANEL.bottom
+  const bottom = PANEL_BUTTON.margin + PANEL_BUTTON.height + PANEL.above
+  const height = params.depth - PANEL.top - bottom
   const stripWidth = PANEL.width - 2 * PADDING
   const slot = (height - HEADER - 2 * PADDING) / names.length
   const stripHeight = slot - LABEL - GAP

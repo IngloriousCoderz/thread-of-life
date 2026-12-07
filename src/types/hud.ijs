@@ -1,11 +1,12 @@
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
-import { familyOf } from "../view/theme.js"
+import { familyOf, theme, withAlpha } from "../view/theme.js"
 import { drawStats } from "../view/world-view.js"
 
 const SMOOTHING = 0.1
 const NORMAL_PACE = 1
+const INK_ALPHA = 0.9
 
 /**
  * What the player needs at the top left: how close the chapter's goal is (its
@@ -29,6 +30,7 @@ export function hud(chapters) {
         {
           ...entity,
           font: familyOf("text"),
+          color: withAlpha(theme.drop.ink, INK_ALPHA),
           tabular: true,
           value: hudText(chapters, entity, api),
         },

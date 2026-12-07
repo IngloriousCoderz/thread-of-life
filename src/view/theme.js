@@ -3,7 +3,8 @@
  * here. Each theme fills the same roles, so drawing code reads `theme.drop.heat` or
  * `theme.page.ink`, never a colour of its own; another theme only fills in the
  * same roles. Drawing code reads them as it draws, not when it loads, so the theme
- * can change while the game runs.
+ * can change while the game runs (`themeSet`, from the Look selector). The choice
+ * is kept in local storage; `?theme=vent` in the address picks one for this visit.
  *
  * - `drop`: the instrument, the living drop the player plays in, and its ink (the
  *   HUD, the graph, the labels).
@@ -14,7 +15,6 @@ const EMERALD = "#0f3d2e"
 
 export const THEMES = {
   book: {
-    label: "The book and the microscope",
     fonts: {
       display: "Playfair Display Variable",
       text: "Source Serif 4 Variable",
@@ -69,7 +69,6 @@ export const THEMES = {
   },
 
   vent: {
-    label: "Vent at night",
     fonts: {
       display: "Outfit Variable",
       text: "IBM Plex Sans",
@@ -109,8 +108,44 @@ export const THEMES = {
   },
 }
 
+const STORAGE_KEY = "out-of-the-goo-theme"
+const DEFAULT_THEME = "book"
+
+/** The themes' names, in the order the Look selector lists them. */
+export const THEME_NAMES = Object.keys(THEMES)
+
 /** The theme on screen. */
-export const theme = THEMES.book
+export let theme = THEMES[startingTheme()]
+
+const listeners = new Set()
+
+/**
+ * Puts the theme named `name` on screen, keeps the choice for the next visit, loads
+ * its fonts and tells whoever asked (`onThemeChange`), such as the desk, which is
+ * painted once rather than every frame.
+ */
+export function themeSet(name) {
+  if (!THEMES[name]) return
+  theme = THEMES[name]
+  globalThis.localStorage?.setItem(STORAGE_KEY, name)
+  if (globalThis.document?.fonts) loadFonts()
+  for (const listener of listeners) listener(theme)
+}
+
+/** Calls `listener(theme)` whenever the theme changes. */
+export function onThemeChange(listener) {
+  listeners.add(listener)
+}
+
+/** The theme to start with: the address's, then the one chosen last time, then the book. */
+function startingTheme() {
+  const asked = new URLSearchParams(globalThis.location?.search ?? "").get(
+    "theme",
+  )
+  if (THEMES[asked]) return asked
+  const kept = globalThis.localStorage?.getItem(STORAGE_KEY)
+  return THEMES[kept] ? kept : DEFAULT_THEME
+}
 
 /** Every font family the themes use, for loading them before the first frame. */
 export const FONT_FAMILIES = [

@@ -1,7 +1,6 @@
-import { wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
-
 import { t } from "../i18n.js"
 import { PANEL_BUTTON } from "./card-view.js"
+import { drawLines, drawTip, layOut, pointerFrom } from "./glossary.js"
 import { drawInset, drawPage, PAGE_PADDING } from "./page.js"
 import { fontOf, theme } from "./theme.js"
 import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
@@ -12,7 +11,8 @@ import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
  * entries, each with the catalogue key of its text and how to draw its sample; the
  * samples are drawn by the same code that draws the soup, each seen through a little
  * round eyepiece, so the legend always looks like the tank. Each row is as tall as
- * its eyepiece or its text, whichever is taller, so longer languages still fit. It
+ * its eyepiece or its text, whichever is taller, so longer languages still fit. Words
+ * marked in an entry open their definition under the pointer (`glossary.js`). It
  * reads the soup and never changes it.
  */
 
@@ -31,9 +31,10 @@ const SOURCE_STRENGTH = 1
 /**
  * Draws the page. `entries` are `{ key, draw }`: `key` the catalogue key of its
  * text, `draw(ctx, x, y, height, params)` its sample, centred on `x` and on the
- * middle of a row from `y`, `height` tall, clipped to its eyepiece.
+ * middle of a row from `y`, `height` tall, clipped to its eyepiece. `pointer` is the
+ * brush's, in the world, or null.
  */
-export function drawLegend(ctx, { params }, entries) {
+export function drawLegend(ctx, { params }, entries, pointer) {
   const left = PANEL_BUTTON.margin
   const bottom = -(PANEL_BUTTON.margin + PANEL_BUTTON.height + PANEL.above)
   const insetX = left + PAGE_PADDING + INSET
@@ -45,7 +46,7 @@ export function drawLegend(ctx, { params }, entries) {
   const font = fontOf("text", FONT_SIZE)
   ctx.font = font
   const rows = entries.map((entry) => {
-    const lines = wrapLines(ctx, t(entry.key), textWidth)
+    const lines = layOut(ctx, t(entry.key), textWidth)
     return { entry, lines, height: Math.max(ROW, lines.length * LINE) }
   })
   const height =
@@ -63,6 +64,8 @@ export function drawLegend(ctx, { params }, entries) {
   ctx.font = fontOf("display", TITLE_SIZE, { weight: 700 })
   ctx.fillText(t("legend.title"), left + PAGE_PADDING, top + PAGE_PADDING)
 
+  const local = pointerFrom(pointer)
+  let hovered = null
   let y = top + PAGE_PADDING + HEADER
   for (const { entry, lines, height: rowHeight } of rows) {
     drawInset(ctx, insetX, y + rowHeight / 2, INSET, () =>
@@ -73,10 +76,18 @@ export function drawLegend(ctx, { params }, entries) {
     ctx.fillStyle = page.ink
     ctx.textBaseline = "top"
     const textTop = y + (rowHeight - lines.length * LINE) / 2
-    lines.forEach((line, index) =>
-      ctx.fillText(line, textLeft, textTop + index * LINE),
-    )
+    hovered =
+      drawLines(ctx, lines, {
+        x: textLeft,
+        y: textTop,
+        line: LINE,
+        align: "left",
+        pointer: local,
+      }) ?? hovered
     y += rowHeight + ROW_GAP
+  }
+  if (hovered) {
+    drawTip(ctx, hovered, [0, -params.depth, params.width, 0])
   }
   ctx.restore()
 }

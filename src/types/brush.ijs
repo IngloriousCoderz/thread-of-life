@@ -4,12 +4,16 @@ import { strokesAlong } from "../sim/brush.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 
 const { brushRadius } = WORLD_PARAMETERS
+const FIRST_FINGER = 0
 
 /**
  * The player's brush: where the pointer is (`pointer`, null once a finger lifts),
  * whether it is `dragging`, and the `strokes` drawn since the last turn of the
  * world's clock, which the soup takes at its `tick` (see `soupType`) while this
  * clears them.
+ *
+ * A finger that comes down on a card, or on a page over the soup, puts the pointer
+ * there too, so a word of the glossary opens while it rests on it (`glossary.js`).
  *
  * It is an entity of its own, apart from the soup, because the store copies an
  * entity whenever an event reaches it: the soup carries a megabyte of typed arrays,
@@ -26,6 +30,10 @@ export function brushType() {
         for (const stroke of strokesAlong(from, to, brushRadius / 2)) {
           entity.strokes.push(rounded(stroke))
         }
+      },
+
+      touchStart(entity, { index, position }) {
+        if (index === FIRST_FINGER) entity.pointer = position
       },
 
       // the soup has taken them in this same turn: each event's handlers see the

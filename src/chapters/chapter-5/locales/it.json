@@ -2,7 +2,7 @@
   "name": "Capitolo 5: Copie pirata",
   "intro": {
     "title": "Copie pirata",
-    "text": "Le copie non sono mai perfette. Ogni tanto una copia perde la parte che copia, la sua replicasi: un filamento più corto che non sa copiarsi da solo, ma che i vicini copiano, più in fretta di quanto copino se stessi. Un parassita.\n\nIn acqua aperta i parassiti passano da un replicatore all'altro, e possono far crollare tutta la tua linea. Dentro una membrana, un parassita può usare solo i replicatori chiusi con lui: una protocellula infetta può morire, ma muore da sola.\n\nI parassiti sono i filamenti più corti. Porta i tuoi replicatori tra i lipidi.",
+    "text": "Le copie non sono mai perfette. Ogni tanto una copia perde la parte che copia, la sua [replicasi](replicase): un filamento più corto che non sa copiarsi da solo, ma che i vicini copiano, più in fretta di quanto copino se stessi. Un [parassita](parasite).\n\nIn acqua aperta i parassiti passano da un replicatore all'altro, e possono far crollare tutta la tua linea. Dentro una [membrana](membrane), un parassita può usare solo i replicatori chiusi con lui: una protocellula infetta può morire, ma muore da sola.\n\nI parassiti sono i filamenti più corti. Porta i tuoi replicatori tra i lipidi.",
     "goal": "Nuovo obiettivo: 10 protocellule senza parassiti insieme."
   },
   "complete": {

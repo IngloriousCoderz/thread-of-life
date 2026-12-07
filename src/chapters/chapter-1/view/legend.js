@@ -29,7 +29,7 @@ const ENTRIES = [
   { key: "pore", draw: swatch({ heat: 1 }, { source: true }) },
 ]
 
-export function drawLegend(ctx, soup) {
+export function drawLegend(ctx, soup, pointer) {
   drawPanel(
     ctx,
     soup,
@@ -37,6 +37,7 @@ export function drawLegend(ctx, soup) {
       ...entry,
       key: `chapter-1.legend.${entry.key}`,
     })),
+    pointer,
   )
 }
 

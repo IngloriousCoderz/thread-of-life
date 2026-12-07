@@ -67,5 +67,47 @@
   "legend": {
     "title": "Cosa vedi",
     "button": "Legenda"
+  },
+  "glossary": {
+    "nucleotide": {
+      "name": "Nucleotide",
+      "text": "Un mattone dell'RNA e del DNA: uno zucchero, un fosfato e una di quattro basi. Messi in fila, i nucleotidi formano un filamento, e l'ordine delle sue basi è il suo messaggio."
+    },
+    "replicator": {
+      "name": "Replicatore",
+      "text": "Qualunque cosa faccia copie di se stessa. Qui, un filamento di nucleotidi che, scaldato e poi raffreddato, costruisce una copia di sé con i mattoni che ha intorno."
+    },
+    "genome": {
+      "name": "Genoma",
+      "text": "La sequenza dei mattoni di un replicatore. Decide quanto in fretta e quanto fedelmente si copia, quanto dura e quanto gli piacciono i lipidi; le sue copie lo ereditano, con qualche errore."
+    },
+    "replicase": {
+      "name": "Replicasi",
+      "text": "La parte di un replicatore che fa le copie. Un filamento che l'ha persa non sa più copiarsi: può solo farsi copiare dagli altri."
+    },
+    "parasite": {
+      "name": "Parassita",
+      "text": "Un filamento senza replicasi. Essendo più corto, i vicini lo copiano più in fretta di quanto copino se stessi, e si diffonde a loro spese."
+    },
+    "lipid": {
+      "name": "Lipide",
+      "text": "Una molecola grassa. Nell'acqua i lipidi si stringono tra loro, e quando sono abbastanza si chiudono in una membrana."
+    },
+    "membrane": {
+      "name": "Membrana",
+      "text": "Una pellicola sottile di lipidi chiusa a bolla: tiene insieme quello che c'è dentro, e fuori quello che c'è fuori."
+    },
+    "protocell": {
+      "name": "Protocellula",
+      "text": "Una membrana con dei replicatori dentro: non ancora una cellula, ma un passo verso di essa. Cresce con i lipidi e si divide in due."
+    },
+    "mineral": {
+      "name": "Superficie minerale",
+      "text": "Argille come la montmorillonite: i mattoni ci si attaccano e lì si legano, cosa che in acqua aperta non fanno quasi mai."
+    },
+    "source": {
+      "name": "Sorgente calda",
+      "text": "Una bocca idrotermale: acqua calda che sale dal fondo del mare, ricca di minerali. Il suo calore apre i filamenti, e troppo calore li consuma."
+    }
   }
 }

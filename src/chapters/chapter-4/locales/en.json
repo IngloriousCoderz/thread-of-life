@@ -2,7 +2,7 @@
   "name": "Chapter 4: Am I getting fat?",
   "intro": {
     "title": "Am I getting fat?",
-    "text": "Sources still come and go: keep your line moving. But now the soup holds something new: lipids, the fats of the soup, the hazy yellow water.\n\nBring your replicators to the lipids, and one may end up inside a membrane, a bubble of fat: a protocell. Inside, its replicators last longer, but they still need the heat to copy: carry the protocell to a source and back out again.\n\nWhen a protocell has enough lipids and replicators, it divides in two, and life has taken its next step.",
+    "text": "Sources still come and go: keep your line moving. But now the soup holds something new: [lipids](lipid), the fats of the soup, the hazy yellow water.\n\nBring your replicators to the lipids, and one may end up inside a [membrane](membrane), a bubble of fat: a [protocell](protocell). Inside, its replicators last longer, but they still need the heat to copy: carry the protocell to a source and back out again.\n\nWhen a protocell has enough lipids and replicators, it divides in two, and life has taken its next step.",
     "goal": "New goal: a protocell that divides in two."
   },
   "complete": {

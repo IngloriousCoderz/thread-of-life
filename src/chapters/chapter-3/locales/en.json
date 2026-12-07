@@ -2,7 +2,7 @@
   "name": "Chapter 3: Get a room!",
   "intro": {
     "title": "Get a room!",
-    "text": "The water now turns by itself: around each hot source warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: when one dies down, a new one appears somewhere else. Carry some of your replicators to another source before their home goes cold. On the mineral surface, the dashed circle, copies are made twice as fast.",
+    "text": "The water now turns by itself: around each [hot source](source) warm water rises and cool water sinks, carrying your replicators through the cycle you ran by hand.\n\nBut hot sources do not last for ever: when one dies down, a new one appears somewhere else. Carry some of your replicators to another source before their home goes cold. On the [mineral surface](mineral), the dashed circle, copies are made twice as fast.",
     "goal": "New goal: keep your line alive until two sources have died down. It need not reach 100 replicators this time."
   },
   "complete": {

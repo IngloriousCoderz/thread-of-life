@@ -2,7 +2,7 @@
   "name": "Chapter 2: It's getting hot in here",
   "intro": {
     "title": "It's getting hot in here",
-    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of replicators. You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the source opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: the warmth that helped your bricks bond now wears the strands down. On the mineral surface, the dashed circle, copies are made twice as fast.",
+    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of [replicators](replicator). You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the [source](source) opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: the warmth that helped your bricks bond now wears the strands down. On the [mineral surface](mineral), the dashed circle, copies are made twice as fast.",
     "goal": "New goal: grow your line from 10 to 100 replicators."
   },
   "complete": {
@@ -66,16 +66,16 @@
     }
   },
   "legend": {
-    "replicator": "A replicator: its genome in the colours of its bricks",
+    "replicator": "A [replicator](replicator): its [genome](genome) in the colours of its bricks",
     "gathering": "Faint bar: the bricks it has gathered for a copy",
     "warmed": "Amber halo: warmed, the heat has opened it up",
     "ready": "Glowing: warmed and full, it copies itself in cool water",
     "copying": "Bright bar and a second strand: copying itself",
-    "parasite": "Red halo: a parasite, it has no replicase and needs others to copy it",
-    "protocell": "A protocell: replicators inside a membrane; its bars, lipids and replicators to divide",
-    "bricks": "Dots: bricks, nucleotides of four kinds, carried by the current",
+    "parasite": "Red halo: a [parasite](parasite), it has no [replicase](replicase) and needs others to copy it",
+    "protocell": "A [protocell](protocell): replicators inside a [membrane](membrane); its bars, lipids and replicators to divide",
+    "bricks": "Dots: bricks, [nucleotides](nucleotide) of four kinds, carried by the current",
     "heat": "Amber water: heat",
-    "lipids": "Yellow haze: lipids, where membranes form"
+    "lipids": "Yellow haze: [lipids](lipid), where [membranes](membrane) form"
   },
   "progress": "Replicators: {{count}} of {{goal}}"
 }

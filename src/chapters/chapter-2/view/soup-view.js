@@ -116,7 +116,7 @@ export function renderSoup(entity, ctx, api) {
   if (!spotlight) {
     drawGraph(ctx, soup, view.history)
     if (entity.observatory) drawObservatory(ctx, soup, view.traits)
-    if (entity.legend) drawLegend(ctx, soup)
+    if (entity.legend) drawLegend(ctx, soup, pointer)
   }
   if (pointer) drawBrush(ctx, soup, pointer, dragging, view.trail)
 

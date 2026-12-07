@@ -64,7 +64,10 @@ const CHAPTER_5 = [
   "legend",
   "legend-it",
   "legend-vent",
+  "glossary",
 ]
+// Where the glossary's scenarios put the pointer, in the tank: on a marked word.
+const GLOSSARY = { legend: [195, 178], card: [384, 391] }
 // Scenarios in the vent theme, the others are forced to the book.
 const VENT = ["legend-vent", "observatory-vent", "chapter-4-vent"]
 const AT_ROOT = ["title", "title-it", "languages", "themes"]
@@ -86,6 +89,7 @@ const ON_CARD = [
   "chapter-4-vent",
   "chapter-5",
   "chapter-5-it",
+  "glossary-card",
   ...AT_ROOT,
 ]
 
@@ -288,6 +292,23 @@ const SCENARIOS = {
     }
     await page.waitForTimeout(5000)
     await page.keyboard.press("KeyL")
+    await page.waitForTimeout(300)
+    await shoot(name)
+  },
+
+  // The legend with the pointer on a word of the glossary, "nucleotides", and its
+  // definition open beside it.
+  async glossary({ page, at, shoot, name }) {
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(300)
+    await page.mouse.move(...at(GLOSSARY.legend[0], GLOSSARY.legend[1]))
+    await page.waitForTimeout(300)
+    await shoot(name)
+  },
+
+  // Chapter 4's title card with the pointer on "lipids".
+  async "glossary-card"({ page, at, shoot, name }) {
+    await page.mouse.move(...at(GLOSSARY.card[0], GLOSSARY.card[1]))
     await page.waitForTimeout(300)
     await shoot(name)
   },

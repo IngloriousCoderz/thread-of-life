@@ -67,5 +67,47 @@
   "legend": {
     "title": "What you see",
     "button": "Legend"
+  },
+  "glossary": {
+    "nucleotide": {
+      "name": "Nucleotide",
+      "text": "A building block of RNA and DNA: a sugar, a phosphate and one of four bases. Strung together, nucleotides make a strand, and the order of its bases is its message."
+    },
+    "replicator": {
+      "name": "Replicator",
+      "text": "Anything that makes copies of itself. Here, a strand of nucleotides that, warmed and then cooled, builds a copy of itself from the bricks around it."
+    },
+    "genome": {
+      "name": "Genome",
+      "text": "The sequence of a replicator's bricks. It sets how fast and how faithfully it copies, how long it lasts and how much it likes lipids; its copies inherit it, with a few errors."
+    },
+    "replicase": {
+      "name": "Replicase",
+      "text": "The part of a replicator that does the copying. A strand that has lost it cannot copy itself any more: it can only be copied by others."
+    },
+    "parasite": {
+      "name": "Parasite",
+      "text": "A strand without a replicase. Being shorter, its neighbours copy it faster than they copy themselves, and it spreads at their expense."
+    },
+    "lipid": {
+      "name": "Lipid",
+      "text": "A fatty molecule. In water, lipids huddle together, and when there are enough of them they close into a membrane."
+    },
+    "membrane": {
+      "name": "Membrane",
+      "text": "A thin skin of lipids closed into a bubble: it keeps what is inside together, and what is outside out."
+    },
+    "protocell": {
+      "name": "Protocell",
+      "text": "A membrane with replicators inside: not yet a cell, but a step towards one. It grows with lipids and divides in two."
+    },
+    "mineral": {
+      "name": "Mineral surface",
+      "text": "Clays such as montmorillonite: bricks cling to them and bond there, which in open water they hardly ever do."
+    },
+    "source": {
+      "name": "Hot source",
+      "text": "A hydrothermal vent: hot water rising from the sea floor, rich in minerals. Its heat opens strands up, and too much of it wears them down."
+    }
   }
 }

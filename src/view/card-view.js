@@ -1,8 +1,14 @@
 import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
-import { renderText, wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
 import { drawGutter } from "./desk.js"
+import {
+  drawLines as drawMarkedLines,
+  drawTip,
+  layOut,
+  pointerFrom,
+} from "./glossary.js"
 import { drawBush, drawButton, drawPage } from "./page.js"
 import { familyOf, fontOf, theme } from "./theme.js"
 
@@ -22,6 +28,9 @@ import { familyOf, fontOf, theme } from "./theme.js"
  * spaced capitals, its name, the book's emblem, the text, and the goal in italics.
  * The start screen (`fullscreen`) is the book's title page, laid out as a real
  * book's (`renderTitlePage`).
+ *
+ * Words marked in a card's text open their definition under the pointer
+ * (`glossary.js`).
  */
 
 /**
@@ -82,6 +91,7 @@ export function renderCard(entity, ctx, api) {
   const { page } = theme
   const intro = entity.number != null
   const textWidth = WIDTH - 2 * PADDING
+  const pointer = pointerFrom(api.getEntity("brush")?.pointer, entity.position)
 
   ctx.save()
   ctx.fillStyle = page.veil
@@ -125,13 +135,14 @@ export function renderCard(entity, ctx, api) {
 
   // a menu's line of text is centred, as its title and buttons are
   const textTop = top + PADDING + (intro ? INTRO.text : HEADER)
-  const lines = drawLines(ctx, text, {
+  const { lines, hovered } = drawLines(ctx, text, {
     x: entity.stack ? 0 : left + PADDING,
     y: textTop,
     width: textWidth,
     font: fontOf("text", TEXT_SIZE),
     color: page.ink,
     align: entity.stack ? "center" : "left",
+    pointer,
   })
   if (entity.goal) {
     drawLines(ctx, t(entity.goal), {
@@ -142,6 +153,9 @@ export function renderCard(entity, ctx, api) {
       color: page.sepia,
       align: "center",
     })
+  }
+  if (hovered) {
+    drawTip(ctx, hovered, [-width / 2, -depth / 2, width / 2, depth / 2])
   }
   ctx.restore()
 }
@@ -244,24 +258,24 @@ function drawSpaced(ctx, text, x, y) {
 }
 
 /**
- * Text wrapped to `width`, from `y` down, aligned on `x` as `align` says.
- * @returns {number} How many lines it took, blank lines between paragraphs too.
+ * Text wrapped to `width`, from `y` down, aligned on `x` as `align` says, its marked
+ * words underlined (`glossary.js`).
+ * @returns {{ lines: number, hovered: Object | null }} How many lines it took, blank
+ *   lines between paragraphs too, and the marked word under `pointer`, if any.
  */
 function drawLines(
   ctx,
   text,
-  { x, y, width, font, color, align, line = LINE },
+  { x, y, width, font, color, align, line = LINE, pointer = null },
 ) {
-  if (!text) return 0
+  if (!text) return { lines: 0, hovered: null }
   ctx.save()
   ctx.font = font
   ctx.fillStyle = color
-  ctx.textAlign = align
-  ctx.textBaseline = "top"
-  const lines = wrapLines(ctx, text, width)
-  lines.forEach((value, index) => ctx.fillText(value, x, y + index * line))
+  const lines = layOut(ctx, text, width)
+  const hovered = drawMarkedLines(ctx, lines, { x, y, line, align, pointer })
   ctx.restore()
-  return lines.length
+  return { lines: lines.length, hovered }
 }
 
 /**

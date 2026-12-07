@@ -119,6 +119,20 @@ describe("game", () => {
     game.check(pointer === null, "and the brush goes when the finger lifts")
   })
 
+  test("a finger resting on a card puts the pointer there, for the glossary", () => {
+    const fresh = atChapterOne() // on the title card
+    fresh.notify("touchStart", { index: 0, position: v(300, 0, 300) }).step()
+    fresh.check(
+      fresh.entity("brush").pointer[0] === 300,
+      "the pointer is where the finger is",
+    )
+    fresh.notify("touchEnd", { index: 0 }).step()
+    fresh.check(
+      fresh.entity("brush").pointer === null,
+      "and goes when it lifts",
+    )
+  })
+
   test("dragging while paused stores nothing up for later", () => {
     game.press("Space")
     // the press reaches the soup as `scenePress`, which the mouse sends on

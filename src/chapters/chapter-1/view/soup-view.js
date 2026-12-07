@@ -35,7 +35,7 @@ export function renderSoup(entity, ctx, api) {
   drawStrands(ctx, soup)
   drawPlaceLabels(ctx, soup, placeLabels(soup), pointer)
   if (showsHint(soup, dragging)) drawHint(ctx, soup, view.hint)
-  if (entity.legend) drawLegend(ctx, soup)
+  if (entity.legend) drawLegend(ctx, soup, pointer)
   if (pointer) drawBrush(ctx, soup, pointer, dragging, view.trail)
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1

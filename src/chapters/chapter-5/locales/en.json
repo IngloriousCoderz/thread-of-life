@@ -2,7 +2,7 @@
   "name": "Chapter 5: Pirate copies",
   "intro": {
     "title": "Pirate copies",
-    "text": "Copies are never perfect. Now and then a copy loses the part that does the copying, its replicase: a shorter strand that cannot copy itself, but that its neighbours copy, faster than they copy themselves. A parasite.\n\nIn open water parasites spread from replicator to replicator, and can bring your whole line down. Inside a membrane, a parasite can only use the replicators shut in with it: an infected protocell may die, but it dies alone.\n\nParasites are the shorter strands. Carry your replicators into the lipids.",
+    "text": "Copies are never perfect. Now and then a copy loses the part that does the copying, its [replicase](replicase): a shorter strand that cannot copy itself, but that its neighbours copy, faster than they copy themselves. A [parasite](parasite).\n\nIn open water parasites spread from replicator to replicator, and can bring your whole line down. Inside a [membrane](membrane), a parasite can only use the replicators shut in with it: an infected protocell may die, but it dies alone.\n\nParasites are the shorter strands. Carry your replicators into the lipids.",
     "goal": "New goal: 10 protocells free of parasites at once."
   },
   "complete": {

@@ -53,7 +53,7 @@ export function shownEntries(soup) {
   )
 }
 
-export function drawLegend(ctx, soup) {
+export function drawLegend(ctx, soup, pointer) {
   const entries = ENTRIES.filter(({ shows }) => !shows || shows(soup))
   drawPanel(
     ctx,
@@ -62,6 +62,7 @@ export function drawLegend(ctx, soup) {
       ...entry,
       key: `chapter-2.legend.${entry.key}`,
     })),
+    pointer,
   )
 }
 

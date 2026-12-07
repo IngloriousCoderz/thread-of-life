@@ -25,7 +25,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 ## Playtest feedback (7/12/2026)
 
 - **Input lag:** done, on engine 24.19.0 and renderer-2d 22.9.1 (drawing outside the store). Still one copy of the soup per tick (about 12% at 1×, more at 16×): the next step would be a store option to share typed arrays instead of copying them, upstream. To check on the tester's iMac.
-- **Glossary:** the tester forgot what a nucleotide is (the word is only in the legend). Proposal: terms marked in the catalogues, drawn underlined, with their definition on hover (tap on touch), in the legend and on the cards.
+- **Glossary:** done (journal, Playtest feedback). To watch in the next playtests: whether testers find the underlined words, and which other words they stumble on (the observatory's traits, the HUD and the tags are not marked yet).
 
 ## The look on the game
 

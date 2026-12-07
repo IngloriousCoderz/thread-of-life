@@ -1,9 +1,9 @@
 import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
-import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
-import { familyOf, theme, withAlpha } from "./theme.js"
+import { drawBush, drawButton, drawPage } from "./page.js"
+import { familyOf, theme } from "./theme.js"
 
 /**
  * The cards of the game's story: a chapter's title card and the card when it is
@@ -15,6 +15,9 @@ import { familyOf, theme, withAlpha } from "./theme.js"
  * and a state's card has the state's id. The card's veil has a hitbox over the whole
  * tank (`veilOver`), so while it is up only its button (or Space) goes on: other
  * clicks land on the veil and do nothing.
+ *
+ * A card is a page of the book laid over the veiled drop (`page.js`); the start
+ * screen, a fullscreen card, is a whole page, with the book's emblem under its title.
  */
 
 const BUTTON_WIDTH = 220
@@ -29,28 +32,26 @@ const MIN_TITLE_SIZE = 18
 const FULLSCREEN_TITLE_SIZE = 48
 const TEXT_SIZE = 15
 const BUTTON_TEXT_SIZE = 16
-const FULLSCREEN_TITLE_ABOVE = 50 // the large title stands clear above the buttons
+const FULLSCREEN_TITLE_ABOVE = 130 // the large title stands clear above the buttons
+const EMBLEM = { width: 170, above: 36 } // the bush, between the title and the buttons
 
 export function renderCard(entity, ctx, api) {
   const [width, depth] = api.getEntity("game").size
   const title = t(entity.title)
   const text = entity.text ? t(entity.text) : ""
   const { left, top, height } = cardLayout(entity)
-  const { ink, hand, waterEdge } = theme.drop
-  const panel = withAlpha(waterEdge, 0.97)
+  const { page } = theme
 
   ctx.save()
   // a fullscreen card is the whole view, with its title larger; others are a
-  // framed panel over the veiled scene
-  ctx.fillStyle = entity.fullscreen ? panel : theme.page.veil
-  ctx.fillRect(-width / 2, -depth / 2, width, depth)
-
-  if (!entity.fullscreen) {
-    ctx.fillStyle = panel
-    ctx.fillRect(left, top, WIDTH, height)
-    ctx.strokeStyle = withAlpha(hand, 0.85)
-    ctx.lineWidth = 1.5
-    ctx.strokeRect(left, top, WIDTH, height)
+  // page over the veiled scene
+  if (entity.fullscreen) {
+    drawPage(ctx, -width / 2, -depth / 2, width, depth)
+    drawBush(ctx, page.sepia, 0, top - EMBLEM.above, EMBLEM.width)
+  } else {
+    ctx.fillStyle = page.veil
+    ctx.fillRect(-width / 2, -depth / 2, width, depth)
+    drawPage(ctx, left, top, WIDTH, height)
   }
 
   const textWidth = WIDTH - 2 * PADDING
@@ -66,7 +67,7 @@ export function renderCard(entity, ctx, api) {
       size: entity.fullscreen ? FULLSCREEN_TITLE_SIZE : TITLE_SIZE,
       font: familyOf("display"),
       weight: "bold",
-      color: ink,
+      color: page.ink,
       textAlign: "center",
       maxWidth: textWidth,
       fit: true,
@@ -84,7 +85,7 @@ export function renderCard(entity, ctx, api) {
       size: TEXT_SIZE,
       font: familyOf("text"),
       lineHeight: LINE,
-      color: withAlpha(ink, 0.88),
+      color: page.ink,
       maxWidth: textWidth,
       ...(entity.stack && { textAlign: "center" }),
     },
@@ -149,25 +150,24 @@ export function menuHeight(buttons, lines = 0) {
 
 /**
  * A card's button: the engine's button, which notifies its event (with its payload)
- * when pressed by the mouse or a finger and lights up under the pointer, drawn in the
- * hand's gilt, what the player presses, with its label translated.
+ * when pressed by the mouse or a finger and lights up under the pointer, drawn as a
+ * button of the book with its label translated. The soup's panel buttons (Legend,
+ * Traits) are card buttons too.
  */
 export const CardButton = [
   button(),
   pressable(),
   {
     render(entity, ctx) {
-      renderButton(
-        {
-          ...entity,
-          label: t(entity.label),
-          color: theme.drop.hand,
-          labelColor: theme.drop.ink,
-          labelSize: BUTTON_TEXT_SIZE,
-          font: familyOf("text"),
-        },
-        ctx,
-      )
+      const [width, , height] = entity.size
+      drawButton(ctx, {
+        width,
+        height,
+        label: t(entity.label),
+        size: BUTTON_TEXT_SIZE,
+        state: entity.state,
+        hovered: entity.hovered,
+      })
     },
   },
 ]

@@ -1,111 +1,97 @@
 import { wrapLines } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
-import { fontOf, theme, withAlpha } from "./theme.js"
+import { drawInset, drawPage, PAGE_PADDING } from "./page.js"
+import { fontOf, theme } from "./theme.js"
 import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
 
 /**
- * The legend: a panel on the left, opened and closed with L or its button, saying
- * what each thing on screen is. Each chapter's view gives its entries, each with
- * the catalogue key of its text and how to draw its sample; the samples are drawn
- * by the same code that draws the soup, so the legend always looks like the tank.
- * Each row is as tall as its sample or its text, whichever is taller, so longer
- * languages still fit. It reads the soup and never changes it.
+ * The legend: a page of the book on the left (`page.js`), opened and closed with L
+ * or its button, saying what each thing on screen is. Each chapter's view gives its
+ * entries, each with the catalogue key of its text and how to draw its sample; the
+ * samples are drawn by the same code that draws the soup, each seen through a little
+ * round eyepiece, so the legend always looks like the tank. Each row is as tall as
+ * its eyepiece or its text, whichever is taller, so longer languages still fit. It
+ * reads the soup and never changes it.
  */
 
-const PANEL = { width: 300, margin: 16, top: 90 }
-const HEADER = 36
-const PADDING = 10
-const ICON = 56 // the column of samples
+const PANEL = { width: 340, margin: 16, top: 80 }
+const HEADER = 32 // the title, above the first row
+const INSET = 16 // an eyepiece's radius
+const GAP = 12 // between the eyepiece and the text
 const LINE = 16
-const GAP = 6 // between entries
-const ROW = 30 // a row's least height
-const TITLE_SIZE = 18
+const ROW_GAP = 2 // between entries
+const ROW = 2 * INSET + ROW_GAP // a row's least height
+const TITLE_SIZE = 20
 const FONT_SIZE = 13
-const SWATCH = { width: 40, height: 18 }
-const MINERAL_RADIUS = 14
+const MINERAL_RADIUS = 13
 const SOURCE_STRENGTH = 1
 
-/** A sample of liquid's height, for entries showing one. */
-export const SWATCH_HEIGHT = SWATCH.height
-
 /**
- * Draws the panel. `entries` are `{ key, draw, height }`: `key` the catalogue key of
- * its text, `draw(ctx, x, y, height, params)` its sample, centred on `x` in a row
- * from `y`, `height` the sample's (a row's least height if not given).
+ * Draws the page. `entries` are `{ key, draw }`: `key` the catalogue key of its
+ * text, `draw(ctx, x, y, height, params)` its sample, centred on `x` and on the
+ * middle of a row from `y`, `height` tall, clipped to its eyepiece.
  */
 export function drawLegend(ctx, { params }, entries) {
   const left = PANEL.margin
   const top = -params.depth + PANEL.top
-  const textLeft = left + PADDING + ICON + PADDING
-  const textWidth = PANEL.width - ICON - 3 * PADDING
+  const insetX = left + PAGE_PADDING + INSET
+  const textLeft = insetX + INSET + GAP
+  const textWidth = left + PANEL.width - PAGE_PADDING - textLeft
+  const { page } = theme
 
-  const { ink, waterEdge } = theme.drop
   ctx.save()
   const font = fontOf("text", FONT_SIZE)
   ctx.font = font
   const rows = entries.map((entry) => {
     const lines = wrapLines(ctx, t(entry.key), textWidth)
-    const height = Math.max(entry.height ?? ROW, lines.length * LINE)
-    return { entry, lines, height }
+    return { entry, lines, height: Math.max(ROW, lines.length * LINE) }
   })
   const height =
-    HEADER + PADDING + rows.reduce((sum, row) => sum + row.height + GAP, 0)
+    HEADER +
+    2 * PAGE_PADDING +
+    rows.reduce((sum, row) => sum + row.height + ROW_GAP, 0)
 
-  ctx.fillStyle = withAlpha(waterEdge, 0.92)
-  ctx.fillRect(left, top, PANEL.width, height)
+  drawPage(ctx, left, top, PANEL.width, height)
 
   ctx.textBaseline = "top"
   ctx.textAlign = "left"
-  ctx.fillStyle = ink
+  ctx.fillStyle = page.ink
   ctx.font = fontOf("display", TITLE_SIZE, { weight: 700 })
-  ctx.fillText(t("legend.title"), left + PADDING, top + PADDING)
+  ctx.fillText(t("legend.title"), left + PAGE_PADDING, top + PAGE_PADDING)
 
-  let y = top + HEADER
+  let y = top + PAGE_PADDING + HEADER
   for (const { entry, lines, height: rowHeight } of rows) {
-    ctx.save()
-    entry.draw(ctx, left + PADDING + ICON / 2, y, rowHeight, params)
-    ctx.restore()
+    drawInset(ctx, insetX, y + rowHeight / 2, INSET, () =>
+      entry.draw(ctx, insetX, y, rowHeight, params),
+    )
 
     ctx.font = font
-    ctx.fillStyle = withAlpha(ink, 0.85)
+    ctx.fillStyle = page.ink
     ctx.textBaseline = "top"
     const textTop = y + (rowHeight - lines.length * LINE) / 2
     lines.forEach((line, index) =>
       ctx.fillText(line, textLeft, textTop + index * LINE),
     )
-    y += rowHeight + GAP
+    y += rowHeight + ROW_GAP
   }
   ctx.restore()
 }
 
 /**
- * A sample of liquid, as the tank paints it (`liquid` as `paintLiquid` takes it),
- * fading into plain water at the edges; with `source`, a hot source in its middle.
+ * A sample of liquid filling its eyepiece, as the tank paints it (`liquid` as
+ * `paintLiquid` takes it), fading into plain water at the edge; with `source`, a hot
+ * source in its middle.
  */
 export function swatch(liquid, { source = false } = {}) {
-  const color = liquidColor(liquid)
-  const water = liquidColor({})
   return (ctx, x, y, height) => {
     const middle = y + height / 2
-    const gradient = ctx.createRadialGradient(
-      x,
-      middle,
-      0,
-      x,
-      middle,
-      SWATCH.width / 2,
-    )
-    gradient.addColorStop(0, `rgb(${color})`)
-    gradient.addColorStop(0.6, `rgb(${color})`)
-    gradient.addColorStop(1, `rgb(${water})`)
+    const gradient = ctx.createRadialGradient(x, middle, 0, x, middle, INSET)
+    gradient.addColorStop(0, `rgb(${liquidColor(liquid)})`)
+    gradient.addColorStop(0.5, `rgb(${liquidColor(liquid)})`)
+    gradient.addColorStop(1, `rgb(${liquidColor({})})`)
     ctx.fillStyle = gradient
-    ctx.fillRect(
-      x - SWATCH.width / 2,
-      middle - SWATCH.height / 2,
-      SWATCH.width,
-      SWATCH.height,
-    )
+    ctx.fillRect(x - INSET, middle - INSET, 2 * INSET, 2 * INSET)
     if (source) drawSource(ctx, x, -middle, SOURCE_STRENGTH)
   }
 }

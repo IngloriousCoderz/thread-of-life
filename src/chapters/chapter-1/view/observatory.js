@@ -1,11 +1,13 @@
 import { t } from "../../../i18n.js"
+import { drawInsetRect, drawPage, PAGE_PADDING } from "../../../view/page.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import { GENOME_LENGTH, REGIONS, trait } from "../sim/genome.js"
 import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
 
 /**
- * The observatory: a panel on the right, opened and closed with O or its button,
- * with one strip per trait of the player's line. Time runs left to right, from when
+ * The observatory: a page of the book on the right (`view/page.js`), opened and
+ * closed with O or its button, with one strip per trait of the player's line, each a
+ * strip of the drop's dark water framed on the page. Time runs left to right, from when
  * the soup started (or the last 8 minutes at 1×) to now at the right edge; the
  * trait's value from low at the bottom to high at the top. A line is the line's
  * average, and a soft band around it how spread out the line is (a standard deviation
@@ -22,16 +24,16 @@ const SAMPLE_EVERY = 30 // ticks: one sample a second at 1×, as the population 
 const HISTORY = 480 // samples: 8 minutes at 1×
 const ALL_TRAITS = ["speed", "fidelity", "stability", "affinity"]
 const WITHOUT_LIPIDS = ["speed", "fidelity", "stability"]
-const PANEL = { width: 260, margin: 16, top: 140, bottom: 70 }
-const HEADER = 36
-const LABEL = 18 // a strip's name, above it
-const GAP = 10
-const PADDING = 10
+const PANEL = { width: 280, margin: 16, top: 136, bottom: 64 }
+const HEADER = 34
+const LABEL = 20 // a strip's name, above it
+const GAP = 8
+const PADDING = PAGE_PADDING
 const EDGE = 3 // the words for high and low, inside the strip's corners
 const INSET = 4 // the band keeps clear of the strip's frame
 const BAND_ALPHA = 0.3
 const MEAN_WIDTH = 2
-const TITLE_SIZE = 18
+const TITLE_SIZE = 20
 const FONT_SIZE = 13
 const SMALL_SIZE = 11
 
@@ -91,50 +93,48 @@ export function drawObservatory(ctx, soup, history) {
   const top = -params.depth + PANEL.top
   const height = params.depth - PANEL.top - PANEL.bottom
   const stripWidth = PANEL.width - 2 * PADDING
-  const slot = (height - HEADER - PADDING) / names.length
+  const slot = (height - HEADER - 2 * PADDING) / names.length
   const stripHeight = slot - LABEL - GAP
+  const { page, drop } = theme
 
-  const { ink, rule, waterEdge } = theme.drop
   ctx.save()
-  ctx.fillStyle = withAlpha(waterEdge, 0.92)
-  ctx.fillRect(left, top, PANEL.width, height)
+  drawPage(ctx, left, top, PANEL.width, height)
 
   ctx.textBaseline = "top"
-  ctx.fillStyle = ink
+  ctx.fillStyle = page.ink
   ctx.font = fontOf("display", TITLE_SIZE, { weight: 700 })
   ctx.fillText(t("chapter-1.observatory.title"), left + PADDING, top + PADDING)
 
   names.forEach((name, index) => {
     const x = left + PADDING
-    const labelTop = top + HEADER + index * slot
+    const labelTop = top + PADDING + HEADER + index * slot
     const y = labelTop + LABEL
     ctx.font = fontOf("text", FONT_SIZE)
-    ctx.fillStyle = withAlpha(ink, 0.85)
+    ctx.fillStyle = page.ink
     ctx.textAlign = "left"
+    ctx.textBaseline = "top"
     ctx.fillText(t(`chapter-1.observatory.${name}.name`), x, labelTop)
 
-    ctx.strokeStyle = rule
-    ctx.lineWidth = 1
-    ctx.strokeRect(x, y, stripWidth, stripHeight)
-    drawTrait(ctx, history, name, {
-      x,
-      y: y + INSET,
-      width: stripWidth,
-      height: stripHeight - 2 * INSET,
-    })
+    drawInsetRect(ctx, x, y, stripWidth, stripHeight, () => {
+      drawTrait(ctx, history, name, {
+        x,
+        y: y + INSET,
+        width: stripWidth,
+        height: stripHeight - 2 * INSET,
+      })
 
-    // what high and low mean, in words, at the strip's left edge
-    ctx.font = fontOf("text", SMALL_SIZE, { italic: true })
-    ctx.fillStyle = withAlpha(ink, 0.5)
-    ctx.textBaseline = "top"
-    ctx.fillText(t(`chapter-1.observatory.${name}.high`), x + EDGE, y + EDGE)
-    ctx.textBaseline = "bottom"
-    ctx.fillText(
-      t(`chapter-1.observatory.${name}.low`),
-      x + EDGE,
-      y + stripHeight - EDGE,
-    )
-    ctx.textBaseline = "top"
+      // what high and low mean, in words, at the strip's left edge
+      ctx.font = fontOf("text", SMALL_SIZE, { italic: true })
+      ctx.fillStyle = withAlpha(drop.ink, 0.6)
+      ctx.textBaseline = "top"
+      ctx.fillText(t(`chapter-1.observatory.${name}.high`), x + EDGE, y + EDGE)
+      ctx.textBaseline = "bottom"
+      ctx.fillText(
+        t(`chapter-1.observatory.${name}.low`),
+        x + EDGE,
+        y + stripHeight - EDGE,
+      )
+    })
   })
   ctx.restore()
 }

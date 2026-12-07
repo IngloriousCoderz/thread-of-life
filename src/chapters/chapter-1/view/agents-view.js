@@ -175,27 +175,53 @@ export function drawAgents(ctx, soup, highlighted = -1) {
       ),
   )
 
-  ctx.lineWidth = STRAND_WIDTH
+  // A band is shorter than the strand is wide, so round caps on every band would
+  // stretch each over its neighbours, and the colour drawn last (they go one colour
+  // at a time) would look the commonest: the bands have butt caps, each its own
+  // length, and only the strand's two ends are rounded, with a dot.
+  ctx.lineCap = "butt"
   for (let type = 0; type < BRICK_TYPES; type++) {
     ctx.strokeStyle = drop.bricks[type]
+    ctx.fillStyle = drop.bricks[type]
     ctx.globalAlpha = 1
+    ctx.lineWidth = STRAND_WIDTH
     ctx.beginPath()
     for (let index = 0; index < agents.count; index++) {
       segmentsOf(ctx, agents, points, index, type, GENOME_LENGTH, 0)
     }
     ctx.stroke()
+    ctx.beginPath()
+    for (let index = 0; index < agents.count; index++) {
+      endsOf(ctx, agents, points, index, type, {
+        from: firstSymbol(agents, index),
+        until: GENOME_LENGTH,
+        gap: 0,
+        radius: STRAND_WIDTH / 2,
+      })
+    }
+    ctx.fill()
 
     // the copy, assembling beside it
     ctx.lineWidth = STRAND_WIDTH / 2
+    const copies = []
     ctx.beginPath()
     states.forEach((state, index) => {
       if (!state.copying || state.lending) return
-      const first = firstSymbol(agents, index)
-      const done = first + Math.round(state.copying * (GENOME_LENGTH - first))
-      segmentsOf(ctx, agents, points, index, type, done, gapOf(state), first)
+      const from = firstSymbol(agents, index)
+      const until = from + Math.round(state.copying * (GENOME_LENGTH - from))
+      const gap = gapOf(state)
+      segmentsOf(ctx, agents, points, index, type, until, gap, from)
+      copies.push({ index, from, until, gap })
     })
     ctx.stroke()
-    ctx.lineWidth = STRAND_WIDTH
+    ctx.beginPath()
+    for (const { index, ...copy } of copies) {
+      endsOf(ctx, agents, points, index, type, {
+        ...copy,
+        radius: STRAND_WIDTH / 4,
+      })
+    }
+    ctx.fill()
   }
 
   drawBars(ctx, agents, states)
@@ -263,6 +289,36 @@ function segmentsOf(ctx, agents, points, index, type, until, gap, from = 0) {
     if (agents.genomes[base + position] !== type) continue
     polyline(ctx, points, index, position, position + 1, gap)
   }
+}
+
+/**
+ * Adds a round end to the path, as a dot, at either end of the stretch of a strand
+ * from symbol `from` to `until` whose symbol is `type`.
+ */
+function endsOf(
+  ctx,
+  agents,
+  points,
+  index,
+  type,
+  { from, until, gap, radius },
+) {
+  if (until <= from) return
+  const base = index * GENOME_LENGTH
+  if (agents.genomes[base + from] === type) {
+    dot(ctx, points, index, from, gap, radius)
+  }
+  if (agents.genomes[base + until - 1] === type) {
+    dot(ctx, points, index, until, gap, radius)
+  }
+}
+
+function dot(ctx, { buffer: values, stride }, index, point, gap, radius) {
+  const offset = index * stride
+  const x = values[offset + point * 2] + values[offset + stride - 2] * gap
+  const y = values[offset + point * 2 + 1] + values[offset + stride - 1] * gap
+  ctx.moveTo(x + radius, y)
+  ctx.arc(x, y, radius, 0, Math.PI * 2)
 }
 
 /** Adds a stretch of a strand to the path, from point `from` to point `to`. */

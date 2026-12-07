@@ -1,9 +1,5 @@
 import { BRICK_TYPES } from "../../../sim/environment.js"
-import {
-  drawLegend as drawPanel,
-  swatch,
-  SWATCH_HEIGHT,
-} from "../../../view/legend.js"
+import { drawLegend as drawPanel, swatch } from "../../../view/legend.js"
 import { theme } from "../../../view/theme.js"
 import { dropReplicase, GENOME_LENGTH } from "../sim/genome.js"
 import { addCell, createCells } from "../sim/protocells.js"
@@ -21,9 +17,12 @@ import { drawCells } from "./cells-view.js"
  * changes it.
  */
 
-const STRAND_SCALE = 1.4
-const STRAND_MIDDLE = 22 // from the entry's top to the strand, the bar above it
-const CELL_HEIGHT = 36
+// each sample fits its eyepiece: a strand with its bar above it a little below the
+// middle, a protocell with its bars a little smaller
+const STRAND_SCALE = 1.05
+const STRAND_DROP = 6
+const CELL_SCALE = 0.65
+const CELL_DROP = 4
 // a genome with every brick in it, in bands, as a line's genome looks
 const GENOME = Array.from(
   { length: GENOME_LENGTH },
@@ -41,15 +40,10 @@ const ENTRIES = [
   { key: "ready", draw: strand({ gathered: 1, warmed: true }) },
   { key: "copying", draw: strand({ gathered: 1, copying: 0.6 }) },
   { key: "parasite", draw: strand({ parasite: true }), shows: hasParasites },
-  { key: "protocell", draw: protocell, height: CELL_HEIGHT, shows: hasLipids },
-  { key: "bricks", draw: bricks, height: SWATCH_HEIGHT },
-  { key: "heat", draw: swatch({ heat: 1 }), height: SWATCH_HEIGHT },
-  {
-    key: "lipids",
-    draw: swatch({ thick: 1 }),
-    height: SWATCH_HEIGHT,
-    shows: hasLipids,
-  },
+  { key: "protocell", draw: protocell, shows: hasLipids },
+  { key: "bricks", draw: bricks },
+  { key: "heat", draw: swatch({ heat: 1 }) },
+  { key: "lipids", draw: swatch({ thick: 1 }), shows: hasLipids },
 ]
 
 /** The keys of the entries this soup has, in order. */
@@ -85,9 +79,9 @@ function hasLipids({ environment }) {
  */
 function strand(state) {
   let sample = null
-  return (ctx, x, y) => {
+  return (ctx, x, y, height) => {
     sample ??= strandSample(state)
-    ctx.translate(x, y + STRAND_MIDDLE)
+    ctx.translate(x, y + height / 2 + STRAND_DROP)
     ctx.scale(STRAND_SCALE, STRAND_SCALE)
     drawAgents(ctx, sample)
   }
@@ -118,7 +112,8 @@ function strandSample({
 /** A protocell with three replicators inside, its lipids halfway to dividing. */
 function protocell(ctx, x, y, height, params) {
   cellSample ??= createCellSample(params)
-  ctx.translate(x, y + height / 2 + 3)
+  ctx.translate(x, y + height / 2 + CELL_DROP)
+  ctx.scale(CELL_SCALE, CELL_SCALE)
   drawCells(ctx, { ...cellSample, params })
   drawAgents(ctx, cellSample)
 }

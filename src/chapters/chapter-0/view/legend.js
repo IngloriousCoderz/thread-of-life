@@ -5,7 +5,6 @@ import {
   drawLegend as drawPanel,
   mineral,
   swatch,
-  SWATCH_HEIGHT,
 } from "../../../view/legend.js"
 import { createStrands, MAX_LENGTH } from "../sim/strands.js"
 import { drawStrands } from "./strands-view.js"
@@ -16,23 +15,18 @@ import { drawStrands } from "./strands-view.js"
  * where bricks bond. It reads the soup and never changes it.
  */
 
-const STRAND_HEIGHT = 40 // a short strand, with room for its ring
-const BRICK_HEIGHT = 16
+const STRAND_SCALE = 0.7 // so the strand and its ring fit the eyepiece
 const BRICK_SPREAD = 8 // between the sample's loose bricks
 const NO_RING = -1
 // a short strand, bent as its bricks make it, with every kind in it
 const SEQUENCE = [0, 2, 1, 3, 1, 0]
 
 const ENTRIES = [
-  { key: "brick", draw: looseBricks, height: BRICK_HEIGHT },
-  { key: "strand", draw: strand(NO_RING), height: STRAND_HEIGHT },
-  { key: "longest", draw: strand(0), height: STRAND_HEIGHT },
-  { key: "mineral", draw: mineral, height: STRAND_HEIGHT },
-  {
-    key: "pore",
-    draw: swatch({ heat: 1 }, { source: true }),
-    height: SWATCH_HEIGHT,
-  },
+  { key: "brick", draw: looseBricks },
+  { key: "strand", draw: strand(NO_RING) },
+  { key: "longest", draw: strand(0) },
+  { key: "mineral", draw: mineral },
+  { key: "pore", draw: swatch({ heat: 1 }, { source: true }) },
 ]
 
 export function drawLegend(ctx, soup) {
@@ -66,6 +60,7 @@ function strand(ringed) {
   return (ctx, x, y, height) => {
     sample ??= sampleOf([{ x: 0, bricks: SEQUENCE }])
     ctx.translate(x, y + height / 2)
+    ctx.scale(STRAND_SCALE, STRAND_SCALE)
     drawStrands(ctx, sample, ringed)
   }
 }

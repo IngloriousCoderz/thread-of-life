@@ -35,6 +35,7 @@ const LANGUAGES = {
 // 3, the game with its sources that come and go, lipids and protocells.
 const CHAPTER_2 = [
   "hover-2",
+  "cycle-hint",
   "observatory-2",
   "observatory-vent",
   "legend-2",
@@ -68,7 +69,7 @@ const CHAPTER_5 = [
   "glossary",
 ]
 // Where the glossary's scenarios put the pointer, in the tank: on a marked word.
-const GLOSSARY = { legend: [195, 178], card: [384, 391] }
+const GLOSSARY = { legend: [195, 178], card: [316, 328] }
 // Scenarios in the vent theme, the others are forced to the book.
 const VENT = ["legend-vent", "observatory-vent", "chapter-4-vent", "title-vent"]
 const AT_ROOT = ["title", "title-it", "title-vent", "languages", "themes"]
@@ -207,7 +208,8 @@ const SCENARIOS = {
     await shoot("complete")
   },
 
-  // The menu on Esc, then the chapter selector; then, playing on after the goal,
+  // The menu on Esc, then the chapter selector, the controls and How to play; then,
+  // playing on after the goal,
   // the menu with "Next chapter".
   async menu({ page, at, shoot }) {
     await page.keyboard.press("Escape")
@@ -227,6 +229,14 @@ const SCENARIOS = {
     await page.mouse.click(...at(controls[0], controls[2]))
     await page.waitForTimeout(300)
     await shoot("menu-controls")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(300)
+    const howTo = await page.evaluate(
+      () => window.engine._store.getEntity("how-to").position,
+    )
+    await page.mouse.click(...at(howTo[0], howTo[2]))
+    await page.waitForTimeout(300)
+    await shoot("menu-how-to")
     // one key a frame at most: the engine reads the keyboard once a frame
     for (const key of ["Escape", "Escape"]) {
       await page.keyboard.press(key)
@@ -328,6 +338,17 @@ const SCENARIOS = {
     await shoot("drag-hint")
     await page.waitForTimeout(900)
     await shoot("drag-hint-later")
+  },
+
+  // Chapter 2 with nobody stirring: the ghost brush shows the hot-cold cycle, once
+  // the first replicators are warmed and full, then again a little later.
+  async "cycle-hint"({ page, shoot }) {
+    await page.waitForTimeout(9000)
+    await shoot("cycle-hint")
+    await page.waitForTimeout(1200)
+    await shoot("cycle-hint-later")
+    await page.waitForTimeout(8000)
+    await shoot("cycle-hint-in")
   },
 
   // Chapter 4 played at 16× for a while, nobody stirring, then the observatory opened with O.

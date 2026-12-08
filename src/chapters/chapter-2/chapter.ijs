@@ -28,7 +28,7 @@ export const chapter2 = {
   key: "chapter-2",
   tank: "by-hand",
   founded: true,
-  heights: { intro: 536, complete: 255 },
+  heights: { intro: 456, complete: 255 },
   isComplete: (soup) => countClan(soup.agents) >= GOAL,
   progress: (soup) => ({ count: countClan(soup.agents), goal: GOAL }),
   isLost: isLineLost,

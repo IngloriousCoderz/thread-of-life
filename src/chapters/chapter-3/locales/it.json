@@ -2,8 +2,8 @@
   "name": "Capitolo 3: Prendetevi una stanza!",
   "intro": {
     "title": "Prendetevi una stanza!",
-    "text": "Ora l'acqua gira da sola: attorno a ogni [sorgente calda](source) l'acqua calda sale e quella fresca scende, e porta i tuoi replicatori attraverso il ciclo che facevi a mano.\n\nMa le sorgenti calde non durano per sempre: quando una si spegne, ne compare una nuova da un'altra parte. Porta alcuni dei tuoi replicatori a un'altra sorgente prima che la loro casa si raffreddi. Sulla [superficie minerale](mineral), il cerchio tratteggiato, le copie si fanno due volte più in fretta.",
-    "goal": "Nuovo obiettivo: tieni in vita la tua linea finché due sorgenti non si saranno spente. Stavolta non serve arrivare a 100 replicatori."
+    "text": "La buona notizia: ora l'acqua si mescola da sola. Attorno a ogni [sorgente calda](source) l'acqua calda sale e quella fresca scende, e porta i tuoi replicatori nel giro che prima facevi a mano.\n\nLa cattiva notizia: le sorgenti non durano. Quando una si spegne, ne spunta una nuova da un'altra parte. Porta lì qualche replicatore prima che la loro casa si raffreddi.",
+    "goal": "Nuovo obiettivo: tieni in vita la tua linea finché due sorgenti non si saranno spente. Stavolta non servono 100 replicatori."
   },
   "complete": {
     "title": "Una nuova casa",

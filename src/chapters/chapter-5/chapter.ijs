@@ -14,7 +14,7 @@ const GOAL = 10
 export const chapter5 = {
   key: "chapter-5",
   tank: "parasites",
-  heights: { intro: 546, complete: 260 },
+  heights: { intro: 478, complete: 260 },
   isComplete: (soup) => parasites(soup).healthy >= GOAL,
   progress: (soup) => ({ count: parasites(soup).healthy, goal: GOAL }),
   isLost: isLineLost,

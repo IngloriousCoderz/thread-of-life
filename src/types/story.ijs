@@ -7,9 +7,15 @@ import { fsm } from "@inglorious/store/fsm"
 import { scenes } from "@inglorious/store/scenes"
 import { readJSON, writeJSON } from "@inglorious/utils/storage.js"
 
-import { LOCALES } from "../i18n.js"
+import { LOCALES, t } from "../i18n.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
-import { CARD_WIDTH, menuHeight, PANEL_BUTTON } from "../view/card-view.js"
+import {
+  CARD_WIDTH,
+  MENU_BUTTON,
+  menuHeight,
+  PANEL_BUTTON,
+  storyCardHeight,
+} from "../view/card-view.js"
 import { contentsPlaces } from "../view/contents.js"
 import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
 import { coverButtonPlaces, turningLength } from "../view/stage.js"
@@ -64,18 +70,20 @@ export function canQuit() {
  *   for chapters with a `spotlight(soup)` that finds something to show. Its seconds
  *   run while the soup is paused (the game `updatesWhilePaused`); Space, Esc's menu
  *   aside, or a click skips to the closing card.
- * - "complete": its closing card over the paused soup, after the spotlight if any; Space or "Keep playing" plays
+ * - "complete": its closing card over the paused soup, after the spotlight if any; Space or "Keep hanging around" plays
  *   on, "Next chapter" starts the next one.
  * - "sandbox": playing on after the goal.
  * - "gameOver": the line is lost (the chapter's `isLost`), while playing or playing
  *   on: a card over the paused soup, to try the chapter again from the start, or
  *   go back to the start screen.
  * - "menu": Esc from any of those pauses under a menu (and so does leaving the tab
- *   while playing or playing on: whoever comes back finds the soup waiting): resume, next chapter (once
+ *   while playing or playing on: whoever comes back finds the soup waiting): resume, how to play, next chapter (once
  *   this one is complete), restart the chapter, choose another, the language, the
  *   look, the controls, save the recording, back to the start screen. Esc again
  *   goes back as things were, paused or not; "Resume" and Space play on.
  * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
+ * - "howTo": the chapter's title card again, from the menu's "How to play", for
+ *   whoever forgot what to do; Esc, Space or Back return to the menu.
  * - "chapters": the chapters, as the look has them (`view/contents.js`: the book's
  *   contents, the vent's depth chart), completed ones ticked; every chapter open
  *   (for now, also a tool for testing). Esc and Back go back to where it was opened
@@ -199,7 +207,7 @@ export function story(chapters) {
         storyCards(
           chapterOf(game),
           "complete",
-          hasNext(game) ? [KEEP_PLAYING, NEXT_CHAPTER] : [KEEP_PLAYING],
+          hasNext(game) ? [STAY, NEXT_CHAPTER] : [STAY],
         ),
       menu: (game) =>
         menuCards(
@@ -207,6 +215,7 @@ export function story(chapters) {
           "menu.title",
           [
             RESUME,
+            HOW_TO,
             ...(isDone(game) && hasNext(game) ? [NEXT_CHAPTER] : []),
             RESTART,
             CHOOSE,
@@ -220,6 +229,8 @@ export function story(chapters) {
         ),
       gameOver: () => gameOverCards([RETRY, TO_TITLE]),
       controls: () => controlsCards([BACK]),
+      howTo: (game) =>
+        storyCards(chapterOf(game), "intro", [BACK], game.chapter + 1, "howTo"),
       playing: (game) => panelButtons(chapterOf(game)),
       spotlight: () => [SKIP_SPOTLIGHT],
       sandbox: (game) => panelButtons(chapterOf(game)),
@@ -354,6 +365,9 @@ export function story(chapters) {
         controlsOpen(entity) {
           entity.state = "controls"
         },
+        howToOpen(entity) {
+          entity.state = "howTo"
+        },
         titleOpen: closeBook,
       },
       turning: {
@@ -367,6 +381,11 @@ export function story(chapters) {
       controls: {
         menuOpen: menuReturn,
         back: menuReturn,
+      },
+      howTo: {
+        menuOpen: menuReturn,
+        back: menuReturn,
+        pauseToggle: menuReturn,
       },
       chapters: {
         menuOpen: chaptersBack,
@@ -526,9 +545,9 @@ const TO_TITLE = { id: "to-title", label: "menu.toTitle", event: "titleOpen" }
 const RETRY = { id: "retry", label: "gameOver.retry", event: "retry" }
 const GAME_OVER_HEIGHT = 230
 const BEGIN = { id: "begin", label: "story.begin", event: "begin" }
-const KEEP_PLAYING = {
-  id: "keep-playing",
-  label: "story.keepPlaying",
+const STAY = {
+  id: "stay",
+  label: "story.stay",
   event: "playingContinue",
 }
 const NEXT_CHAPTER = {
@@ -539,6 +558,7 @@ const NEXT_CHAPTER = {
 // the states where the soup runs
 const PLAYING = ["playing", "sandbox"]
 const RESUME = { id: "resume", label: "menu.resume", event: "gameResume" }
+const HOW_TO = { id: "how-to", label: "menu.howTo", event: "howToOpen" }
 const RESTART = {
   id: "restart",
   label: "menu.restart",
@@ -625,16 +645,31 @@ function panelButtons({ soup }) {
 
 /**
  * A chapter's title or closing card, with its buttons side by side; a title card
- * also has the chapter's `number`, counted from 1, and its goal.
+ * also has the chapter's `number`, counted from 1, and its goal. It is `heights`
+ * tall, or taller if its text, in this language and the player's fonts, needs it.
+ * `id` is the state it is shown in, when not `which`.
  */
-export function storyCards({ key, heights }, which, buttons, number) {
+export function storyCards(
+  { key, heights },
+  which,
+  buttons,
+  number,
+  id = which,
+) {
+  const text = `${key}.${which}.text`
+  const goal = number && `${key}.${which}.goal`
+  const needed = storyCardHeight({
+    text: t(text),
+    goal: goal && t(goal),
+    intro: Boolean(number),
+  })
   const card = {
     ...CARD,
-    id: which,
+    id,
     title: `${key}.${which}.title`,
-    text: `${key}.${which}.text`,
-    size: [CARD_WIDTH, heights[which]],
-    ...(number && { number, goal: `${key}.${which}.goal` }),
+    text,
+    size: [CARD_WIDTH, Math.max(heights[which], needed)],
+    ...(number && { number, goal }),
   }
   return [card, ...cardButtons(card, buttons, "CardButton")]
 }
@@ -646,7 +681,10 @@ function gameOverCards(buttons) {
     id: "gameOver",
     title: "gameOver.title",
     text: "gameOver.text",
-    size: [CARD_WIDTH, GAME_OVER_HEIGHT],
+    size: [
+      CARD_WIDTH,
+      Math.max(GAME_OVER_HEIGHT, storyCardHeight({ text: t("gameOver.text") })),
+    ],
   }
   return [card, ...cardButtons(card, buttons, "CardButton")]
 }
@@ -663,6 +701,8 @@ function menuCards(id, title, buttons, { text } = {}) {
     stack: true,
     text,
     size: [CARD_WIDTH, menuHeight(buttons.length, text ? 1 : 0)],
+    buttonSize: [CARD_WIDTH, MENU_BUTTON.height],
+    gap: MENU_BUTTON.gap,
   }
   return [card, ...cardButtons(card, buttons, "CardButton")]
 }

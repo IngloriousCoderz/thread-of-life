@@ -2,8 +2,8 @@
   "name": "Chapter 1: Waiter, there's a replicator in my soup!",
   "intro": {
     "title": "Waiter, there's a replicator in my soup!",
-    "text": "Four billion years ago, in the warm water around a [volcanic vent](source), the bricks of life drifted about on their own: no molecule could copy itself yet. You are not one of them: you are the water.\n\nDrag to stir currents. Bricks that meet bond into strands, but only on the [mineral surface](mineral), the dashed circle, where they also cling, or in the warm pore of the source. In open water strands fall apart. You bring the bricks together; chance decides which one bonds where.",
-    "goal": "Goal: build a strand 32 bricks long, long enough to start copying itself."
+    "text": "A while ago (four billion years, give or take), the sea was a warm soup of tiny bricks. None of them could copy itself. Not yet.\n\nYou're the water: drag to stir. Push the bricks onto the [mineral surface](mineral), the dashed circle, or into the warm hole of the [hot source](source): there they stick together into strands. Out in open water, strands fall apart.",
+    "goal": "Goal: a strand 32 bricks long, long enough to copy itself."
   },
   "complete": {
     "title": "The first replicator",

@@ -2,7 +2,7 @@
   "name": "Capitolo 2: Fa caldo qui dentro",
   "intro": {
     "title": "Fa caldo qui dentro",
-    "text": "Il tuo filamento ha cominciato a copiare se stesso, e le sue copie copiano se stesse a loro volta: una linea di [replicatori](replicator). Tu sei ancora l'acqua.\n\nTrascina per mescolare le correnti. Un replicatore si copia in due tempi: il calore della [sorgente](source) lo apre, poi, nell'acqua fresca lontano dal caldo, costruisce una copia con i mattoni che ha raccolto. Qui l'acqua è ferma: porta i tuoi replicatori fuori dal caldo perché si copino, e di nuovo dentro perché si scaldino. Non lasciarli troppo al caldo: il calore che aiutava i tuoi mattoni a legarsi ora consuma i filamenti. Sulla [superficie minerale](mineral), il cerchio tratteggiato, le copie si fanno due volte più in fretta.",
+    "text": "Ora il tuo filamento si copia, e lo fanno anche le sue copie: una linea di [replicatori](replicator), la tua linea. Tu sei ancora l'acqua.\n\nCopiarsi richiede due passi. Prima il calore della [sorgente](source) apre il replicatore; poi, nell'acqua fresca, costruisce una copia. Qui l'acqua è ferma, quindi il trasporto tocca a te: fuori dal caldo, di nuovo dentro, di nuovo fuori. Non troppo a lungo al caldo: li consuma. Sulla [superficie minerale](mineral), il cerchio tratteggiato, le copie vengono due volte più in fretta.",
     "goal": "Nuovo obiettivo: porta la tua linea da 10 a 100 replicatori."
   },
   "complete": {
@@ -77,5 +77,9 @@
     "heat": "Acqua ambra: calore",
     "lipids": "Foschia gialla: [lipidi](lipid), dove si formano le [membrane](membrane)"
   },
-  "progress": "Replicatori: {{count}} su {{goal}}"
+  "progress": "Replicatori: {{count}} su {{goal}}",
+  "hint": {
+    "out": "Fuori dal caldo, per copiarsi",
+    "in": "Di nuovo al caldo"
+  }
 }

@@ -62,7 +62,7 @@ const INTRO = {
   number: 0,
   title: 22,
   emblem: 88,
-  text: 124,
+  text: 140, // clear of the emblem
   numberSize: 12,
   spacing: "3px",
   emblemWidth: 100,
@@ -189,14 +189,66 @@ function drawLines(
   return { lines: lines.length, hovered }
 }
 
+/**
+ * How tall a story card must be for its text to clear its buttons: the header (the
+ * chapter's number, name and emblem on a title card), the `text` and the `goal`
+ * wrapped as `renderCard` wraps them, then the buttons' row. Measured in the
+ * fonts the player's browser has, since a wider font wraps into one more line (it
+ * overlapped the buttons on an older Mac); 0 where there is no canvas to measure
+ * with, as in the tests.
+ */
+export function storyCardHeight({ text, goal, intro = false }) {
+  const ctx = measuringContext()
+  if (!ctx) return 0
+  const width = WIDTH - 2 * PADDING
+  const linesOf = (value, font) => {
+    if (!value) return 0
+    ctx.font = font
+    return layOut(ctx, value, width).length
+  }
+  const textLines = linesOf(text, fontOf("text", TEXT_SIZE))
+  const goalLines = linesOf(goal, fontOf("text", TEXT_SIZE, { italic: true }))
+  return (
+    PADDING +
+    (intro ? INTRO.text : HEADER) +
+    textLines * LINE +
+    (goalLines ? GAP + goalLines * LINE : 0) +
+    GAP +
+    BUTTON_HEIGHT +
+    PADDING
+  )
+}
+
+let measuring
+/** A 2D context only for measuring text, or null without a real canvas (jsdom). */
+function measuringContext() {
+  if (measuring !== undefined) return measuring
+  measuring = null
+  if (typeof OffscreenCanvas !== "undefined") {
+    measuring = new OffscreenCanvas(1, 1).getContext("2d")
+  } else if (
+    typeof document !== "undefined" &&
+    !navigator.userAgent.includes("jsdom")
+  ) {
+    measuring = document.createElement("canvas").getContext("2d")
+  }
+  return measuring
+}
+
+/**
+ * A menu's stacked buttons, a little slimmer than a card's so the pause menu's ten
+ * fit on the page.
+ */
+export const MENU_BUTTON = { height: 32, gap: 8 }
+
 /** How tall a menu card is: its title, `lines` of text, and its stacked buttons. */
 export function menuHeight(buttons, lines = 0) {
   return (
     HEADER +
     lines * (LINE + GAP) +
     PADDING +
-    buttons * (BUTTON_HEIGHT + GAP) -
-    GAP +
+    buttons * (MENU_BUTTON.height + MENU_BUTTON.gap) -
+    MENU_BUTTON.gap +
     PADDING
   )
 }

@@ -29,6 +29,13 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 - **Input lag:** done, on engine 24.19.0 and renderer-2d 22.9.1 (drawing outside the store). Still one copy of the soup per tick (about 12% at 1×, more at 16×): the next step would be a store option to share typed arrays instead of copying them, upstream. To check on the tester's iMac.
 - **Glossary:** done (journal, Playtest feedback). To watch in the next playtests: whether testers find the underlined words, and which other words they stumble on (the observatory's traits, the HUD and the tags are not marked yet).
 
+## Second playtest (8/12/2026)
+
+- **Done:** "Keep hanging around" on the closing card; cards grow to fit their text (journal, Second playtest). To check: the cards on the tester's old MacBook.
+- **Done:** lighter intros and an everyday-words glossary (journal, Second playtest). To watch: whether the next testers read the card once and know what to do.
+- **Done:** "How to play" in the menu, the cycle's lesson in chapter 2 (journal, Second playtest). To watch: whether the ghost brush alone makes the cycle clear, and whether its label over the source's name reads well.
+- **A traits goal:** more mutation alone does not move the traits; shorter-lived strands do (journal, Second playtest). To decide: which trait, which chapter and which tank.
+
 ## The closed book (8/12/2026)
 
 Ported to the game (journal, The closed book): the WebGL book and the vent's dive are the start screen, both Chapters buttons open the contents, Back and Title screen close the book. `pnpm screenshots opening title-vent`. To check: on a real screen and the tester's iMac (the book draws a WebGL frame only while turning or when the cover changes), and the 2D fallback without WebGL 2. Open: `src/view/desk.js`'s 2D book is still the page's background while playing and the fallback; the mockups (`mockups/book-*.html`, `vent-dive.html`) can go once the port is accepted.

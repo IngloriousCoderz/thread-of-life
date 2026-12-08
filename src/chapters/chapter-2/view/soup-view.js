@@ -25,6 +25,7 @@ import {
   drawCells,
   noticeCells,
 } from "./cells-view.js"
+import { drawCycleHint, showsCycleHint } from "./cycle-hint.js"
 import { divisionFocus, posedDivision } from "./division.js"
 import { createHistory, drawGraph, recordHistory } from "./graph.js"
 import { drawLegend } from "./legend.js"
@@ -38,8 +39,9 @@ import { agentUnder, drawLabels } from "./tooltips.js"
 /**
  * How chapter 2's soup looks: the world, with replicators, their births and deaths,
  * protocells, the names of things and the population graph on top, and the
- * observatory and the legend when they are open (`observatory.js`, `legend.js`). It
- * reads the soup and never changes it.
+ * observatory and the legend when they are open (`observatory.js`, `legend.js`), and
+ * in still water the lesson of the hot-cold cycle (`cycle-hint.js`). It reads the
+ * soup and never changes it.
  *
  * A soup founded on chapter 1's strand opens close on its first replicator, a copy
  * of that strand, and pulls back to the whole tank once play begins: the strand
@@ -74,6 +76,7 @@ export function renderSoup(entity, ctx, api) {
     cells: createCellEvents(),
     history: createHistory(),
     traits: createTraitHistory(),
+    hint: {},
   }))
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
@@ -122,6 +125,15 @@ export function renderSoup(entity, ctx, api) {
     drawLabels(ctx, soup, inTank)
   }
 
+  const panelOpen = entity.observatory || entity.legend
+  if (
+    !spotlight &&
+    showsCycleHint(soup, dragging, view.hint) &&
+    closeness === 0 &&
+    !panelOpen
+  ) {
+    drawCycleHint(ctx, soup, view.hint, scale)
+  }
   if (!spotlight) {
     drawGraph(ctx, soup, view.history)
     if (entity.observatory) drawObservatory(ctx, soup, view.traits)

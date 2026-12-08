@@ -2,7 +2,7 @@
   "name": "Chapter 2: It's getting hot in here",
   "intro": {
     "title": "It's getting hot in here",
-    "text": "Your strand has started copying itself, and its copies copy themselves in turn: a line of [replicators](replicator). You are still the water.\n\nDrag to stir currents. A replicator copies itself in two steps: the heat of the [source](source) opens it up, then, in cool water away from the heat, it builds a copy with the bricks it has gathered. Here the water is still: carry your replicators out of the heat to copy, and back in to be warmed again. Don't leave them in the heat too long: the warmth that helped your bricks bond now wears the strands down. On the [mineral surface](mineral), the dashed circle, copies are made twice as fast.",
+    "text": "Your strand copies itself now, and so do its copies: a line of [replicators](replicator), your line. You're still the water.\n\nCopying takes two steps. First the heat of the [source](source) opens a replicator up; then, out in cool water, it builds a copy. The water here is still, so you do the carrying: out of the heat, back in, out again. Not too long in the heat: it wears them out. On the [mineral surface](mineral), the dashed circle, copies come twice as fast.",
     "goal": "New goal: grow your line from 10 to 100 replicators."
   },
   "complete": {
@@ -77,5 +77,9 @@
     "heat": "Amber water: heat",
     "lipids": "Yellow haze: [lipids](lipid), where [membranes](membrane) form"
   },
-  "progress": "Replicators: {{count}} of {{goal}}"
+  "progress": "Replicators: {{count}} of {{goal}}",
+  "hint": {
+    "out": "Out of the heat, to copy",
+    "in": "Back into the heat"
+  }
 }

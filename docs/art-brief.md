@@ -17,7 +17,7 @@ The look has two layers:
 
 **The emblem is a bush, never a ladder.** Victorian pictures of evolution are often ladders of progress, with man at the top, which breaks principle 4 (game design document, Scientific principles). The book's emblem is Darwin's "I think" sketch from Notebook B (1837): a branching bush, in the public domain.
 
-**Glossary words.** A word the player may not know (nucleotide, replicase, protocell…) is underlined with sepia dots where it is read, on the cards and in the legend, and turns sepia under the pointer; its definition opens beside it as a small page of the book, the term's name in the display font over a few lines of text. A footnote in a naturalist's book, not a hyperlink.
+**Glossary words.** A word the player may not know (nucleotide, replicase, protocell…) is underlined with sepia dots where it is read, on the cards and in the legend, and turns sepia under the pointer; its definition opens beside it as a small page of the book, the term's name in the display font over two or three lines in everyday words (game design document, Texts the player reads). A footnote in a naturalist's book, not a hyperlink.
 
 **Title page and title cards.** The start screen is the book's title page, laid out as a real book's: the left-hand page is the frontispiece, the bush with Darwin's "I think" over it and its source under it; the right-hand page has the title, _Thread of Life_, a short rule, "PART I" in spaced small capitals, _Out of the Goo_, a line in sepia italic on what this part is about, and the buttons. A chapter's title card heads its page the same way: "CHAPTER N" in spaced small capitals, the chapter's name, the bush, the text, and the goal in sepia italic.
 

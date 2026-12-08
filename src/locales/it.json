@@ -16,13 +16,14 @@
   },
   "story": {
     "begin": "Comincia",
-    "keepPlaying": "Continua a giocare",
+    "stay": "Resta ancora un po'",
     "nextChapter": "Capitolo successivo",
     "chapter": "Capitolo {{number}}"
   },
   "menu": {
     "title": "In pausa",
     "resume": "Riprendi",
+    "howTo": "Come si gioca",
     "restart": "Ricomincia il capitolo",
     "chapters": "Capitoli",
     "saveRecording": "Salva la registrazione",
@@ -70,43 +71,43 @@
   "glossary": {
     "nucleotide": {
       "name": "Nucleotide",
-      "text": "Un mattone dell'RNA e del DNA: uno zucchero, un fosfato e una di quattro basi. Messi in fila, i nucleotidi formano un filamento, e l'ordine delle sue basi è il suo messaggio."
+      "text": "Uno dei quattro tipi di mattone di cui sono fatti i filamenti della vita. Mettili in fila come perline su un filo, e l'ordine dei colori è un messaggio."
     },
     "replicator": {
       "name": "Replicatore",
-      "text": "Qualunque cosa faccia copie di se stessa. Qui, un filamento di nucleotidi che, scaldato e poi raffreddato, costruisce una copia di sé con i mattoni che ha intorno."
+      "text": "Qualunque cosa faccia copie di se stessa. Qui, un filamento che si scalda, si raffredda e costruisce una copia di sé con i mattoni che ha intorno."
     },
     "genome": {
       "name": "Genoma",
-      "text": "La sequenza dei mattoni di un replicatore. Decide quanto in fretta e quanto fedelmente si copia, quanto dura e quanto gli piacciono i lipidi; le sue copie lo ereditano, con qualche errore."
+      "text": "L'ordine dei mattoni di un replicatore. Come una ricetta, decide quanto in fretta si copia, con quanta cura e quanto dura. Le copie ricevono la stessa ricetta, con qualche errore di battitura."
     },
     "replicase": {
       "name": "Replicasi",
-      "text": "La parte di un replicatore che fa le copie. Un filamento che l'ha persa non sa più copiarsi: può solo farsi copiare dagli altri."
+      "text": "La parte di un filamento che fa le copie. Senza, un filamento non sa più copiarsi: devono copiarlo gli altri."
     },
     "parasite": {
       "name": "Parassita",
-      "text": "Un filamento senza replicasi. Essendo più corto, i vicini lo copiano più in fretta di quanto copino se stessi, e si diffonde a loro spese."
+      "text": "Un filamento che ha perso la parte che copia. È corto, quindi i vicini lo copiano in fretta, e si diffonde a loro spese."
     },
     "lipid": {
       "name": "Lipide",
-      "text": "Una molecola grassa. Nell'acqua i lipidi si stringono tra loro, e quando sono abbastanza si chiudono in una membrana."
+      "text": "Una briciola di grasso. Nell'acqua le briciole di grasso si stringono insieme, come le gocce d'olio nel brodo, e quando sono abbastanza si chiudono in una bolla."
     },
     "membrane": {
       "name": "Membrana",
-      "text": "Una pellicola sottile di lipidi chiusa a bolla: tiene insieme quello che c'è dentro, e fuori quello che c'è fuori."
+      "text": "Una pellicola sottile di grasso chiusa a bolla, come una bolla di sapone: tiene dentro quello che c'è dentro, e fuori quello che c'è fuori."
     },
     "protocell": {
       "name": "Protocellula",
-      "text": "Una membrana con dei replicatori dentro: non ancora una cellula, ma un passo verso di essa. Cresce con i lipidi e si divide in due."
+      "text": "Una bolla di grasso con dei replicatori dentro. Non ancora una vera cellula, ma quasi: cresce, e si divide in due."
     },
     "mineral": {
       "name": "Superficie minerale",
-      "text": "Argille come la montmorillonite: i mattoni ci si attaccano e lì si legano, cosa che in acqua aperta non fanno quasi mai."
+      "text": "Argilla sul fondo del mare. I mattoni ci si attaccano come briciole su un tavolo appiccicoso, così si incontrano e si uniscono."
     },
     "source": {
       "name": "Sorgente calda",
-      "text": "Una bocca idrotermale: acqua calda che sale dal fondo del mare, ricca di minerali. Il suo calore apre i filamenti, e troppo calore li consuma."
+      "text": "Una crepa nel fondo del mare da cui sgorga acqua calda, come un bollitore in fondo al mare. Un po' di caldo apre i filamenti; troppo li rompe."
     }
   },
   "contents": {

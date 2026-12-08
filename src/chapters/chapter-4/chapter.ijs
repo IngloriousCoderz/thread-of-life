@@ -65,7 +65,7 @@ export function latestDivision({ agents, cells }) {
 export const chapter4 = {
   key: "chapter-4",
   tank: "base",
-  heights: { intro: 546, complete: 235 },
+  heights: { intro: 456, complete: 235 },
   isComplete: (soup) => dividedProtocells(soup) >= GOAL,
   // capped at the goal: both halves of a division count, so one division reads 2
   progress: (soup) => ({

@@ -2,8 +2,8 @@
   "name": "Capitolo 1: Cameriere, c'è un replicatore nella mia zuppa!",
   "intro": {
     "title": "Cameriere, c'è un replicatore nella mia zuppa!",
-    "text": "Quattro miliardi di anni fa, nell'acqua calda attorno a una [bocca vulcanica](source), i mattoni della vita vagavano ciascuno per conto suo: nessuna molecola sapeva ancora copiare se stessa. Tu non sei uno di loro: tu sei l'acqua.\n\nTrascina per mescolare le correnti. I mattoni che si incontrano si legano in filamenti, ma solo sulla [superficie minerale](mineral), il cerchio tratteggiato, dove restano anche attaccati, o nel poro caldo della sorgente. In acqua aperta i filamenti si spezzano. Tu avvicini i mattoni; il caso decide quale si lega dove.",
-    "goal": "Obiettivo: costruisci un filamento lungo 32 mattoni, abbastanza da cominciare a copiare se stesso."
+    "text": "Un po' di tempo fa (quattro miliardi di anni, più o meno), il mare era una zuppa tiepida di mattoncini. Nessuno di loro sapeva copiare se stesso. Non ancora.\n\nTu sei l'acqua: trascina per mescolare. Spingi i mattoni sulla [superficie minerale](mineral), il cerchio tratteggiato, o nel buco caldo della [sorgente calda](source): lì si attaccano tra loro in filamenti. In acqua aperta, i filamenti si sfasciano.",
+    "goal": "Obiettivo: un filamento lungo 32 mattoni, abbastanza da copiare se stesso."
   },
   "complete": {
     "title": "Il primo replicatore",

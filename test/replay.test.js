@@ -57,6 +57,7 @@ describe("recording", () => {
     const game = createGame(gameConfig)
     game.advance(0.1)
     game.press("Space").advance(0.1) // Play
+    game.press("Space").advance(0.1) // past the book opening
     game.press("Space").advance(0.5) // Begin
     drag(game)
     game.advance(1)
@@ -77,12 +78,14 @@ describe("recording", () => {
     const closed = createGame(gameConfig)
     closed.advance(0.1)
     closed.press("Space").advance(0.1) // Play
+    closed.press("Space").advance(0.1) // past the book opening
     closed.press("Space").advance(0.5) // Begin
     drag(closed)
     closed.press("KeyN").advance(0.1) // a new run: the session is stored
 
     const reopened = createGame(gameConfig)
     reopened.advance(0.1)
+    reopened.press("Space").advance(0.1)
     reopened.press("Space").advance(0.1)
     reopened.press("Space").advance(0.5)
     pressSave(reopened)
@@ -148,7 +151,7 @@ describe("replay", () => {
     game.check(game.entity("game").state === "title", "the start screen")
     game.check(game.entity("soup").replay === null, "no replay")
 
-    game.press("Space").press("Space").advance(1)
+    game.press("Space").press("Space").press("Space").advance(1)
     pressSave(game)
     expect((await lastSaved()).runs).toHaveLength(1)
   })
@@ -169,6 +172,7 @@ async function recordSession() {
   const game = createGame(gameConfig)
   game.advance(0.1)
   game.press("Space").advance(0.1) // Play
+  game.press("Space").advance(0.1) // past the book opening
   game.press("Space").advance(0.5) // Begin
   drag(game)
   game.advance(1)

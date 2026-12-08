@@ -5,11 +5,14 @@ import {
 import { cardButtons, veilOver } from "@inglorious/renderer-2d/form/card.js"
 import { fsm } from "@inglorious/store/fsm"
 import { scenes } from "@inglorious/store/scenes"
+import { readJSON, writeJSON } from "@inglorious/utils/storage.js"
 
 import { LOCALES } from "../i18n.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { CARD_WIDTH, menuHeight, PANEL_BUTTON } from "../view/card-view.js"
+import { contentsPlaces } from "../view/contents.js"
 import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
+import { coverButtonPlaces, turningLength } from "../view/stage.js"
 import { theme, THEME_NAMES, themeSet } from "../view/theme.js"
 
 // The cards of the story, shown by the game's state machine over the soup. Texts are
@@ -45,10 +48,15 @@ export function canQuit() {
  * `chapters/<chapter>/chapter.ijs`). The entity's `chapter` is the number of the one
  * being played, its place in `chapters`, from 0 for chapter 1.
  *
- * - "title": the start screen, at the address's root, a card over the whole view with
- *   no soup behind it (the soup entity's `chapterLeave`): play from the first
- *   chapter, choose one, choose the language or the look, or quit where the game
+ * - "title": the start screen, at the address's root, with no soup (the soup entity's
+ *   `chapterLeave`): the look's cover, drawn behind the plate (`view/stage.js`: the
+ *   closed book, or the sea at night), its buttons to play from the first chapter,
+ *   choose one or the language; in the corners, the look, and quit where the game
  *   can close itself (`canQuit`).
+ * - "turning": the book opening from its cover (the dive going down) onto chapter
+ *   1's title card or the chapters, or closing back onto it (going back up) from
+ *   them or from the game; what it opens onto is already there, drawn on its pages.
+ *   Space or a click skips it.
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
  * - "spotlight": the goal is reached and the soup stops there: the camera closes in on
@@ -68,9 +76,10 @@ export function canQuit() {
  *   look, the controls, save the recording, back to the start screen. Esc again
  *   goes back as things were, paused or not; "Resume" and Space play on.
  * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
- * - "chapters": the chapter selector, every chapter open (for now, also a tool for
- *   testing); Esc goes back to where it was opened from, the menu or the start
- *   screen.
+ * - "chapters": the chapters, as the look has them (`view/contents.js`: the book's
+ *   contents, the vent's depth chart), completed ones ticked; every chapter open
+ *   (for now, also a tool for testing). Esc and Back go back to where it was opened
+ *   from, the menu or the start screen (closing the book).
  * - "languages": the language selector, each language named in itself; choosing
  *   one, Esc or Back go back to where it was opened from, the menu or the start
  *   screen.
@@ -119,9 +128,40 @@ export function story(chapters) {
     )
   }
 
-  /** Space or Play on the start screen: the first chapter, on its title card. */
+  /** Space or Play on the start screen: the book opens on chapter 1's title card. */
   function gameStart(entity, _, api) {
     start(entity, 0, api)
+    turn(entity, { to: "intro", show: "intro" })
+  }
+
+  /** The chapters, from the start screen: the book opens on them. */
+  function chaptersFromCover(entity) {
+    entity.openedFrom = "title"
+    turn(entity, { to: "chapters", show: "chapters" })
+  }
+
+  /**
+   * Back to the start screen from the game: the book closes over the paused soup,
+   * which goes once it is shut.
+   */
+  function closeBook(entity, _, api) {
+    api.notify("pause")
+    turn(entity, { closing: true, show: null })
+  }
+
+  /** The book has opened, or closed: where it was going. */
+  function turned(entity, _, api) {
+    const { closing, to } = entity.turning
+    entity.turning = null
+    if (closing) titleOpen(entity, _, api)
+    else entity.state = to
+  }
+
+  /** Back from the chapters to where they were opened from: the cover closes over them. */
+  function chaptersBack(entity) {
+    if (entity.openedFrom === "title") {
+      turn(entity, { closing: true, show: "chapters" })
+    } else back(entity)
   }
 
   /** Retry after a game over: the chapter from the start, playing at once. */
@@ -152,13 +192,7 @@ export function story(chapters) {
 
   return [
     scenes({
-      title: () =>
-        menuCards(
-          "title",
-          "title.name",
-          [PLAY, CHOOSE, LANGUAGE, LOOK, ...(canQuit() ? [QUIT] : [])],
-          { fullscreen: true, column: TITLE_COLUMN },
-        ),
+      title: () => coverCards(),
       intro: (game) =>
         storyCards(chapterOf(game), "intro", [BEGIN], game.chapter + 1),
       complete: (game) =>
@@ -189,16 +223,16 @@ export function story(chapters) {
       playing: (game) => panelButtons(chapterOf(game)),
       spotlight: () => [SKIP_SPOTLIGHT],
       sandbox: (game) => panelButtons(chapterOf(game)),
-      chapters: () =>
-        menuCards("chapters", "chapters.title", [
-          ...chapters.map(({ key }, index) => ({
-            id: `play-${key}`,
-            label: `${key}.name`,
-            event: "chapterPlay",
-            payload: index,
-          })),
-          BACK,
-        ]),
+      turning: (game) => [
+        ...(game.turning.show === "intro"
+          ? storyCards(chapterOf(game), "intro", [BEGIN], game.chapter + 1)
+          : []),
+        ...(game.turning.show === "chapters"
+          ? contentsCards(chapters, game.completed)
+          : []),
+        SKIP_TURNING,
+      ],
+      chapters: (game) => contentsCards(chapters, game.completed),
       languages: () =>
         menuCards("languages", "languages.title", [
           ...LOCALES.map((locale) => ({
@@ -220,13 +254,21 @@ export function story(chapters) {
           BACK,
         ]),
     }),
-    // for every state without a handler of its own
-    { replayStart },
+    // for every state without a handler of its own; the chapters completed are
+    // read when the game is created, as they were left on the last visit
+    (type) => ({
+      ...type,
+      replayStart,
+      create(entity, payload, api) {
+        entity.completed = completedChapters()
+        type.create?.(entity, payload, api)
+      },
+    }),
     fsm({
       title: {
         pauseToggle: gameStart,
         gameStart,
-        chaptersOpen,
+        chaptersOpen: chaptersFromCover,
         languagesOpen,
         themesOpen,
         gameQuit() {
@@ -250,6 +292,7 @@ export function story(chapters) {
 
         chapterComplete(entity, _, api) {
           api.notify("pause")
+          completed(entity)
           const { soup } = api.getEntity("soup")
           const subject = soup && chapterOf(entity).spotlight?.(soup)
           if (!subject) {
@@ -293,7 +336,7 @@ export function story(chapters) {
       gameOver: {
         pauseToggle: retry,
         retry,
-        titleOpen,
+        titleOpen: closeBook,
       },
       menu: {
         pauseToggle: gameResume,
@@ -311,15 +354,23 @@ export function story(chapters) {
         controlsOpen(entity) {
           entity.state = "controls"
         },
-        titleOpen,
+        titleOpen: closeBook,
+      },
+      turning: {
+        update(entity, dt, api) {
+          entity.turning.time += dt
+          if (entity.turning.time >= turningLength()) turned(entity, null, api)
+        },
+        pauseToggle: turned,
+        turningSkip: turned,
       },
       controls: {
         menuOpen: menuReturn,
         back: menuReturn,
       },
       chapters: {
-        menuOpen: back,
-        back,
+        menuOpen: chaptersBack,
+        back: chaptersBack,
         chapterPlay(entity, number, api) {
           start(entity, number, api)
         },
@@ -349,6 +400,102 @@ export function story(chapters) {
         },
       },
     }),
+  ]
+}
+
+/**
+ * The book starts turning: opening onto `to` (a state), or `closing` back onto the
+ * cover; `show` is what its pages show meanwhile, the intro card or the chapters.
+ */
+function turn(entity, { to = null, show, closing = false }) {
+  entity.turning = { time: 0, closing, to, show }
+  entity.state = "turning"
+}
+
+/** The chapters completed, from the last visit, by number from 0. */
+function completedChapters() {
+  const kept = readJSON(COMPLETED_KEY, [])
+  return Array.isArray(kept) ? kept : []
+}
+
+/** The chapter being played is complete: kept, for the chapters' ticks. */
+function completed(entity) {
+  if (entity.completed.includes(entity.chapter)) return
+  entity.completed = [...entity.completed, entity.chapter].toSorted()
+  writeJSON(COMPLETED_KEY, entity.completed)
+}
+
+/**
+ * The start screen: a card that leaves the plate clear for the look's cover, drawn
+ * behind it (`view/stage.js`); the cover's buttons, pressable where it draws them;
+ * the look's button at the bottom right, and Quit at the bottom left where the game
+ * can close itself.
+ */
+function coverCards() {
+  const card = { ...CARD, id: "title", cover: true }
+  const places = coverButtonPlaces()
+  const buttons = [PLAY, CHOOSE, LANGUAGE].map((button, index) => {
+    const { x, y, width, height } = places[index]
+    return {
+      type: "CoverButton",
+      ...button,
+      layer: CARD.layer + 1,
+      position: [x, 0, TANK[1] - y],
+      size: [width, 0, height],
+      collisions: PRESSABLE,
+    }
+  })
+  const { width, height, margin } = PANEL_BUTTON
+  const corner = (button, x) => ({
+    type: "CardButton",
+    ...button,
+    layer: CARD.layer + 1,
+    position: [x, 0, margin + height / 2],
+    size: [width, 0, height],
+    collisions: PRESSABLE,
+  })
+  return [
+    card,
+    ...buttons,
+    corner(LOOK, TANK[0] - margin - width / 2),
+    ...(canQuit() ? [corner(QUIT, margin + width / 2)] : []),
+  ]
+}
+
+/**
+ * The chapters, as the look has them (`view/contents.js`): the page or the chart,
+ * each chapter an entry to play it, ticked once `completed`, and Back.
+ */
+function contentsCards(chapters, completed) {
+  const { entries, back } = contentsPlaces(chapters.length)
+  const reached = chapters.findIndex((_, index) => !completed.includes(index))
+  const card = {
+    ...CARD,
+    id: "chapters",
+    contents: true,
+    count: chapters.length,
+    reached: reached < 0 ? chapters.length : reached,
+  }
+  const place = ({ x, y, width, height }) => ({
+    layer: CARD.layer + 1,
+    position: [x, 0, TANK[1] - y],
+    size: [width, 0, height],
+    collisions: PRESSABLE,
+  })
+  return [
+    card,
+    ...chapters.map(({ key }, index) => ({
+      type: "ContentsEntry",
+      id: `play-${key}`,
+      label: `${key}.name`,
+      event: "chapterPlay",
+      payload: index,
+      number: index + 1,
+      done: completed.includes(index),
+      reached: index === reached,
+      ...place(entries[index]),
+    })),
+    { type: "CardButton", ...BACK, ...place(back) },
   ]
 }
 
@@ -420,8 +567,18 @@ const CONTROLS = {
   event: "controlsOpen",
 }
 const CONTROLS_HEIGHT = 312
-// the title page's buttons, on its right page, under the title (`renderTitlePage`)
-const TITLE_COLUMN = { x: TANK[0] / 4, y: 150, width: 240 }
+// a click anywhere skips the opening or the closing of the book
+const SKIP_TURNING = {
+  ...SKIP_SPOTLIGHT,
+  id: "skip-turning",
+  event: "turningSkip",
+  layer: CARD.layer + 3,
+}
+const COMPLETED_KEY = "thread-of-life-completed"
+const PRESSABLE = {
+  hitbox: { shape: "rectangle" },
+  touch: { shape: "rectangle" },
+}
 
 /**
  * The buttons that open and close the soup's panels: the observatory at the bottom
@@ -496,22 +653,14 @@ function gameOverCards(buttons) {
 
 /**
  * A menu: a title, a line of `text` if given (the pause menu's is the chapter's
- * goal, for whoever forgot it), and its buttons stacked; `fullscreen` covers the
- * whole view, the book's title page, its buttons in a `column` on the right page.
+ * goal, for whoever forgot it), and its buttons stacked.
  */
-function menuCards(
-  id,
-  title,
-  buttons,
-  { text, fullscreen = false, column } = {},
-) {
+function menuCards(id, title, buttons, { text } = {}) {
   const card = {
     ...CARD,
     id,
     title,
     stack: true,
-    fullscreen,
-    column,
     text,
     size: [CARD_WIDTH, menuHeight(buttons.length, text ? 1 : 0)],
   }

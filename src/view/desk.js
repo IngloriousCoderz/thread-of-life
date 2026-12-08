@@ -15,7 +15,7 @@ import { theme, withAlpha } from "./theme.js"
  * and no margin, so the tank fills the window as before.
  */
 
-const BOOK = {
+export const BOOK = {
   paper: 16, // page margin round the plate
   edges: 4, // pages showing beneath the top one
   edgeStep: 1.6,
@@ -84,7 +84,7 @@ export function drawGutter(ctx, { params }, { paper = false } = {}) {
 }
 
 /** The desk: walnut, its grain, the lamp's light from the top left. */
-function drawDesk(ctx, width, height) {
+export function drawDesk(ctx, width, height) {
   const { desk } = theme
   ctx.fillStyle = desk.fill
   ctx.fillRect(0, 0, width, height)
@@ -126,7 +126,7 @@ function drawDesk(ctx, width, height) {
  * The open book round a plate of `width` by `depth`: an emerald cover, the stacked
  * edges of its pages, and the two pages dipping into the gutter.
  */
-function drawBook(ctx, book, width, depth) {
+export function drawBook(ctx, book, width, depth) {
   const outer = BOOK.paper + BOOK.edges * BOOK.edgeStep + BOOK.cover
 
   ctx.save()

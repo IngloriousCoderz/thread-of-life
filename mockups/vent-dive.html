@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mockup – the vent at night: the dive</title>
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/playfair-display/wght.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/source-serif-4/opsz.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/source-serif-4/opsz-italic.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource-variable/outfit/wght.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource/ibm-plex-sans/400.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource/ibm-plex-sans/600.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../node_modules/@fontsource/ibm-plex-sans/400-italic.css"
+    />
+    <!-- package names for a plain static server; Vite resolves them on its own -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@inglorious/utils/math/": "../node_modules/@inglorious/utils/src/math/"
+        }
+      }
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      canvas {
+        font-feature-settings: "lnum";
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      nav {
+        position: fixed;
+        right: 8px;
+        bottom: 8px;
+        display: flex;
+        gap: 4px;
+        font:
+          12px system-ui,
+          sans-serif;
+        opacity: 0.85;
+      }
+      nav[hidden] {
+        display: none;
+      }
+      nav button {
+        font: inherit;
+        padding: 3px 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <!-- hidden with ?shot, for screenshots -->
+    <nav>
+      <button data-open="play">P Play</button>
+      <button data-open="contents">C Chapters</button>
+      <button data-close>R Close</button>
+    </nav>
+    <script type="module" src="./vent-dive.js"></script>
+  </body>
+</html>

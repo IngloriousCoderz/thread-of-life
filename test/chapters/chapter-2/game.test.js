@@ -315,6 +315,7 @@ describe("game", () => {
       Boolean(fresh.entity("soup").soup.strands),
       "chapter 1 plays bricks",
     )
+    fresh.press("Space").advance(0.1) // skips the opening, to the intro
     fresh.press("Space").advance(1)
     fresh.check(fresh.entity("soup").soup.tick > 20, "and turns")
 
@@ -626,16 +627,23 @@ describe("start screen", () => {
     game.check(Boolean(game.entity("play")), "with Play")
     game.check(Boolean(game.entity("choose")), "and Chapters")
     game.check(!game.entity("quit"), "no Quit in a browser tab")
-    game.check(game.entity("title").fullscreen, "over the whole view")
+    game.check(game.entity("title").cover, "the look's cover")
+    game.check(Boolean(game.entity("look")), "the look in a corner")
     game.check(!game.entity("soup").soup, "with no soup behind it")
 
     game.press("Escape").advance(0.1)
     game.check(game.entity("game").state === "title", "Esc does nothing")
 
     pressButton(game, "play")
-    game.check(game.entity("game").state === "intro", "Play: a title card")
+    game.check(game.entity("game").state === "turning", "Play: the book opens")
+    game.check(game.entity("soup").kind === "chapter-1", "on chapter 1's soup")
+    game.check(Boolean(game.entity("intro")), "and its title card")
+    game.press("Escape").advance(0.1)
+    game.check(game.entity("game").state === "turning", "Esc does not stop it")
+    game.advance(3)
+    game.check(game.entity("game").state === "intro", "open: the title card")
     game.check(game.entity("game").chapter === 0, "of chapter 1")
-    game.check(game.entity("soup").kind === "chapter-1", "with its own soup")
+    game.check(!game.entity("skip-turning"), "nothing left over it")
     game.press("Space").advance(0.1)
     game.check(!game.entity("observatory-button"), "and no observatory")
     game.check(Boolean(game.entity("legend-button")), "but a legend")
@@ -645,17 +653,24 @@ describe("start screen", () => {
     const game = createGame(gameConfig)
     game.advance(0.1)
     pressButton(game, "choose")
-    game.check(game.entity("game").state === "chapters", "the selector")
+    game.check(game.entity("game").state === "turning", "the book opens")
+    game.press("Space").advance(0.1)
+    game.check(game.entity("game").state === "chapters", "Space: at once")
     game.check(Boolean(game.entity("play-chapter-5")), "with chapter 5")
 
     game.press("Escape").advance(0.1)
-    game.check(game.entity("game").state === "title", "Esc: back")
+    game.check(game.entity("game").state === "turning", "Esc: it closes")
+    game.advance(3)
+    game.check(game.entity("game").state === "title", "back on the cover")
 
     pressButton(game, "choose")
+    pressButton(game, "skip-turning")
     pressButton(game, "back")
+    game.advance(3)
     game.check(game.entity("game").state === "title", "Back: back")
 
     pressButton(game, "choose")
+    game.advance(3)
     pressButton(game, "play-chapter-5")
     game.check(game.entity("game").chapter === 4, "chapter 5")
     game.check(game.entity("soup").tank === "parasites", "in its tank")
@@ -666,6 +681,9 @@ describe("start screen", () => {
     const game = atChapterOne()
     game.press("Escape").advance(0.1)
     pressButton(game, "to-title")
+    game.check(game.entity("game").state === "turning", "the book closes")
+    game.check(Boolean(game.entity("soup").soup), "over the soup")
+    game.advance(3)
     game.check(game.entity("game").state === "title", "the start screen")
     game.check(!game.entity("soup").soup, "the soup gone")
     game.press("KeyT").press("KeyN").advance(0.5)
@@ -673,6 +691,26 @@ describe("start screen", () => {
 
     pressButton(game, "play")
     game.check(Boolean(game.entity("soup").soup), "Play brings a soup again")
+  })
+
+  test("the chapters tick the completed ones, and remember them", () => {
+    localStorage.clear()
+    const game = atChapterOne()
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    game.check(game.entity("game").completed.includes(1), "chapter 2 completed")
+    game.press("Escape").advance(0.1)
+    pressButton(game, "choose")
+    game.check(game.entity("play-chapter-2").done, "ticked")
+    game.check(!game.entity("play-chapter-1").done, "chapter 1 not")
+    game.check(game.entity("play-chapter-1").reached, "the first to play")
+    game.check(Boolean(game.entity("back")), "with Back")
+
+    pressButton(game, "back")
+    game.check(game.entity("game").state === "menu", "Back: the menu")
+    const again = createGame(gameConfig).advance(0.1)
+    expect(again.entity("game").completed).toEqual([1])
+    localStorage.clear()
   })
 
   test("chapter 3 is won once the line has outlived two sources", () => {
@@ -753,6 +791,7 @@ function atChapter(key) {
   const game = createGame(gameConfig)
   game.advance(0.1)
   pressButton(game, "choose")
+  game.press("Space").advance(0.1) // past the book opening
   pressButton(game, `play-${key}`)
   return game
 }

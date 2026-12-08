@@ -3,7 +3,7 @@ import { cardLayout } from "@inglorious/renderer-2d/form/card.js"
 import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../i18n.js"
-import { drawGutter } from "./desk.js"
+import { renderContents } from "./contents.js"
 import {
   drawLines as drawMarkedLines,
   drawTip,
@@ -29,8 +29,9 @@ import { familyOf, fontOf, theme } from "./theme.js"
  * A card is a page of the book laid over the veiled drop (`page.js`). A chapter's
  * title card heads its page as the mockup's does: the chapter's number in small
  * spaced capitals, its name, the book's emblem, the text, and the goal in italics.
- * The start screen (`fullscreen`) is the book's title page, laid out as a real
- * book's (`renderTitlePage`).
+ * The start screen (`cover`) is drawn by the stage behind the plate (`stage.js`):
+ * its card only clears the plate for it. The chapters (`contents`) are the book's
+ * contents or the vent's depth chart, over the whole plate (`contents.js`).
  *
  * Words marked in a card's text open their definition under the pointer
  * (`glossary.js`).
@@ -66,28 +67,18 @@ const INTRO = {
   spacing: "3px",
   emblemWidth: 100,
 }
-// the title page: the frontispiece on the left page, the title on the right one
-const TITLE_PAGE = {
-  quote: -125,
-  emblem: -30,
-  emblemWidth: 230,
-  sketch: 75,
-  name: -215,
-  nameSize: 46,
-  rule: -142,
-  ruleWidth: 60,
-  part: -124,
-  partName: -100,
-  partNameSize: 28,
-  description: -50,
-  columnWidth: 290,
-  smallSize: 13,
-}
-
 export function renderCard(entity, ctx, api) {
   const [width, depth] = api.getEntity("game").size
-  if (entity.fullscreen) {
-    renderTitlePage(entity, ctx, width, depth)
+  if (entity.cover) {
+    // the plate left clear, for the stage behind it
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+    ctx.restore()
+    return
+  }
+  if (entity.contents) {
+    renderContents(entity, ctx, width, depth)
     return
   }
   const title = t(entity.title)
@@ -162,91 +153,6 @@ export function renderCard(entity, ctx, api) {
   if (hovered) {
     drawTip(ctx, hovered, [-width / 2, -depth / 2, width / 2, depth / 2])
   }
-  ctx.restore()
-}
-
-/**
- * The start screen, the book's title page, laid out as a real book's: the left page
- * a frontispiece, Darwin's "I think" bush with its caption; the right page the
- * title, the part of the book this is and what it is about, with the buttons
- * (placed by the card's `column`) under them.
- */
-export function renderTitlePage(entity, ctx, width, depth) {
-  const { page } = theme
-  const left = -width / 4
-  const right = width / 4
-  const T = TITLE_PAGE
-
-  ctx.save()
-  // the plate is the book's own page, with its fold, where the book has one
-  const book = Boolean(theme.desk.book)
-  drawPage(ctx, -width / 2, -depth / 2, width, depth, { laid: !book })
-  ctx.save()
-  ctx.translate(-width / 2, depth / 2)
-  drawGutter(ctx, { params: { width, depth } }, { paper: true })
-  ctx.restore()
-
-  // the frontispiece
-  ctx.textAlign = "center"
-  ctx.textBaseline = "top"
-  ctx.fillStyle = page.sepia
-  ctx.font = fontOf("text", 18, { italic: true })
-  ctx.fillText(t("title.quote"), left, T.quote)
-  drawBush(ctx, page.sepia, left, T.emblem, T.emblemWidth)
-  ctx.font = fontOf("text", T.smallSize, { italic: true })
-  ctx.fillText(t("title.sketch"), left, T.sketch)
-
-  // the title
-  ctx.save()
-  ctx.translate(right, T.name)
-  renderText(
-    {
-      value: t(entity.title),
-      size: T.nameSize,
-      font: familyOf("display"),
-      weight: "bold",
-      color: page.ink,
-      textAlign: "center",
-      maxWidth: T.columnWidth,
-      fit: true,
-      minSize: MIN_TITLE_SIZE,
-    },
-    ctx,
-  )
-  ctx.restore()
-  ctx.strokeStyle = page.sepia
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.moveTo(right - T.ruleWidth / 2, T.rule)
-  ctx.lineTo(right + T.ruleWidth / 2, T.rule)
-  ctx.stroke()
-  drawSpaced(ctx, t("title.part"), right, T.part)
-  ctx.save()
-  ctx.translate(right, T.partName)
-  renderText(
-    {
-      value: t("title.partName"),
-      size: T.partNameSize,
-      font: familyOf("display"),
-      weight: "bold",
-      color: page.ink,
-      textAlign: "center",
-      maxWidth: T.columnWidth,
-      fit: true,
-      minSize: MIN_TITLE_SIZE,
-    },
-    ctx,
-  )
-  ctx.restore()
-  drawLines(ctx, t("title.description"), {
-    x: right,
-    y: T.description,
-    width: T.columnWidth,
-    font: fontOf("text", TEXT_SIZE - 1, { italic: true }),
-    color: page.sepia,
-    align: "center",
-    line: LINE - 2,
-  })
   ctx.restore()
 }
 

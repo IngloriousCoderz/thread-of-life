@@ -70,8 +70,8 @@ const CHAPTER_5 = [
 // Where the glossary's scenarios put the pointer, in the tank: on a marked word.
 const GLOSSARY = { legend: [195, 178], card: [384, 391] }
 // Scenarios in the vent theme, the others are forced to the book.
-const VENT = ["legend-vent", "observatory-vent", "chapter-4-vent"]
-const AT_ROOT = ["title", "title-it", "languages", "themes"]
+const VENT = ["legend-vent", "observatory-vent", "chapter-4-vent", "title-vent"]
+const AT_ROOT = ["title", "title-it", "title-vent", "languages", "themes"]
 // The throwaway mockup of the target look (docs/art-brief.md), one scenario per
 // theme: its page, not the game.
 const MOCKUPS = {
@@ -92,7 +92,31 @@ const ON_CARD = [
   "chapter-5-it",
   "glossary-card",
   ...AT_ROOT,
+  "opening",
 ]
+
+// The start screen, then moments of the opening, of the chapters and of the closing.
+async function opening({ page, at, shoot, name }) {
+  const press = async (id, wait = 300) => {
+    const [x, , z] = await page.evaluate(
+      (entity) => window.engine._store.getEntity(entity).position,
+      id,
+    )
+    await page.mouse.click(...at(x, z))
+    await page.waitForTimeout(wait)
+  }
+  await shoot(`${name}-cover`)
+  await press("play", 1100)
+  await shoot(`${name}-turning`)
+  await page.waitForTimeout(2000)
+  await shoot(`${name}-opened`)
+  await page.goto(page.url().replace(/chapter-\d+/, ""))
+  await page.waitForTimeout(LOAD_SETTLE_MS)
+  await press("choose", 3000)
+  await shoot(`${name}-contents`)
+  await press("back", 1100)
+  await shoot(`${name}-closing`)
+}
 
 // The mockup's frame with the legend open, then with the title card laid over it.
 async function mockup({ page, shoot, name }) {
@@ -105,6 +129,38 @@ async function mockup({ page, shoot, name }) {
 /** Each scenario plays a moment of the game and names the screenshots it takes. */
 const SCENARIOS = {
   ...Object.fromEntries(Object.keys(MOCKUPS).map((name) => [name, mockup])),
+  // The mockup of the closed book opening (mockups/book-cover.html, and in 3D
+  // mockups/book-webgl.html): moments of it opening onto chapter 1, and onto the
+  // contents.
+  // the same in plain WebGL (mockups/book-webgl.html)
+  async "mockup-webgl"(context) {
+    await SCENARIOS["mockup-cover"](context)
+  },
+  // the vent look's start screen (mockups/vent-dive.html): the sea at night, the
+  // dive down to the vent, and the chapters as a depth chart
+  async "mockup-dive"(context) {
+    await SCENARIOS["mockup-cover"](context)
+  },
+  async "mockup-cover"({ page, shoot, name }) {
+    const moments = [
+      ["play", 0],
+      ["play", 0.3],
+      ["play", 0.5],
+      ["play", 0.7],
+      ["play", 0.88],
+      ["play", 1],
+      ["contents", 0.6],
+      ["contents", 1],
+    ]
+    for (const [target, t] of moments) {
+      await page.evaluate(
+        ([target, t]) => window.showMoment(t, target),
+        [target, t],
+      )
+      await page.waitForTimeout(100)
+      await shoot(`${name}-${target}-${Math.round(t * 100)}`)
+    }
+  },
   // The chapter's title card, before playing, with the pointer on its button,
   // which must show a hand cursor.
   async intro({ page, at, shoot }) {
@@ -392,6 +448,18 @@ const SCENARIOS = {
 
   async "title-it"({ shoot }) {
     await shoot("title-it")
+  },
+
+  // The start screen in the vent theme: the sea at night, then the dive, the
+  // chapters' depth chart, and back up.
+  async "title-vent"(context) {
+    await opening(context)
+  },
+
+  // The book opening onto chapter 1, halfway and done; the contents, from the
+  // cover's Chapters; Back, the book closing halfway.
+  async opening(context) {
+    await opening(context)
   },
 
   // The language selector from the start screen; choosing Italiano goes back to it,
@@ -901,6 +969,9 @@ export default {
 
   // the chapter, language, seed and tank each scenario opens in
   address(name) {
+    if (name === "mockup-cover") return "mockups/book-cover.html?shot"
+    if (name === "mockup-webgl") return "mockups/book-webgl.html?shot"
+    if (name === "mockup-dive") return "mockups/vent-dive.html?shot"
     if (MOCKUPS[name])
       return `mockups/chapter-2.html?shot&theme=${MOCKUPS[name]}`
     const extra =
@@ -915,14 +986,16 @@ export default {
           : CHAPTER_5.includes(name)
             ? 5
             : 4
-    const path = AT_ROOT.includes(name) ? "" : `chapter-${chapter}`
+    const path =
+      AT_ROOT.includes(name) || name === "opening" ? "" : `chapter-${chapter}`
     const theme = VENT.includes(name) ? "vent" : "book"
     return `${path}?lang=${LANGUAGES[name] ?? "en"}&theme=${theme}${extra}`
   },
 
   // every scenario but the title cards' starts past them
   async before({ page, name }) {
-    if (ON_CARD.includes(name) || MOCKUPS[name]) return
+    if (ON_CARD.includes(name) || MOCKUPS[name] || name.startsWith("mockup-"))
+      return
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
   },

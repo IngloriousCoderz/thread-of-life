@@ -28,6 +28,8 @@ import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
 import { startChapter, story } from "./types/story.ijs"
 import { CardButton, renderCard, shownCard, Veil } from "./view/card-view.js"
+import { ContentsEntry } from "./view/contents.js"
+import { Stage, STAGE_ENTITY } from "./view/stage.js"
 import { theme } from "./view/theme.js"
 
 const { width: WIDTH, depth: DEPTH, ticksPerSecond } = WORLD_PARAMETERS
@@ -65,7 +67,11 @@ export default {
     Game: [gameControls, ...story(CHAPTERS)],
     Card: { render: renderCard },
     CardButton,
+    // the cover's buttons, drawn by the stage (`view/stage.js`), pressed here
+    CoverButton: Veil,
+    ContentsEntry,
     Veil,
+    Stage,
     Soup: soupType(SOUPS),
     Brush: brushType(),
     Hud: hud(CHAPTERS),
@@ -97,6 +103,8 @@ export default {
       state: CHAPTER >= 0 ? "intro" : "title",
       chapter: Math.max(CHAPTER, 0), // the number of the chapter being played
       spotlight: null, // what the camera closes in on once the goal is reached
+      turning: null, // the book opening or closing, while it does
+      completed: [], // the chapters completed, by number from 0, read on `create`
       updatesWhilePaused: true, // the spotlight's seconds run over the paused soup
     },
 
@@ -114,6 +122,9 @@ export default {
       pausedForPanel: false, // whether the legend or the observatory paused it
       msPerTick: 0,
     },
+
+    // the look's start screen and the way into the game, behind the plate
+    stage: STAGE_ENTITY,
 
     brush: {
       type: "Brush",

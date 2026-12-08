@@ -49,7 +49,6 @@
     "name": "Thread of Life",
     "part": "Parte prima",
     "partName": "Out of the Goo",
-    "description": "In cui i mattoni vagano nell’acqua calda, un filamento impara a copiare se stesso, e la sua linea trova la strada fuori dal brodo.",
     "quote": "“I think”",
     "sketch": "Dal Taccuino B di Darwin, 1837",
     "play": "Gioca",
@@ -109,5 +108,15 @@
       "name": "Sorgente calda",
       "text": "Una bocca idrotermale: acqua calda che sale dal fondo del mare, ricca di minerali. Il suo calore apre i filamenti, e troppo calore li consuma."
     }
+  },
+  "contents": {
+    "title": "Indice",
+    "part2": "Parte seconda",
+    "coming": "in preparazione"
+  },
+  "dive": {
+    "depth": "{{depth}} m",
+    "surface": "superficie",
+    "vent": "sorgente, 2.500 m"
   }
 }

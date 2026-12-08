@@ -28,6 +28,7 @@ describe("themes", () => {
     expect(game.entity("game").state).toBe("title")
 
     pressButton(game, "play")
+    game.advance(3) // the book opens
     game.press("Escape").advance(0.1)
     pressButton(game, "look")
     game.press("Escape").advance(0.1)

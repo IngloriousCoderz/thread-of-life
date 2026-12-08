@@ -29,6 +29,10 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 - **Input lag:** done, on engine 24.19.0 and renderer-2d 22.9.1 (drawing outside the store). Still one copy of the soup per tick (about 12% at 1×, more at 16×): the next step would be a store option to share typed arrays instead of copying them, upstream. To check on the tester's iMac.
 - **Glossary:** done (journal, Playtest feedback). To watch in the next playtests: whether testers find the underlined words, and which other words they stumble on (the observatory's traits, the HUD and the tags are not marked yet).
 
+## The closed book (8/12/2026)
+
+Ported to the game (journal, The closed book): the WebGL book and the vent's dive are the start screen, both Chapters buttons open the contents, Back and Title screen close the book. `pnpm screenshots opening title-vent`. To check: on a real screen and the tester's iMac (the book draws a WebGL frame only while turning or when the cover changes), and the 2D fallback without WebGL 2. Open: `src/view/desk.js`'s 2D book is still the page's background while playing and the fallback; the mockups (`mockups/book-*.html`, `vent-dive.html`) can go once the port is accepted.
+
 ## The look on the game
 
 Done (7/12/2026; journal, The look on the game): the mockup's two themes on the game, switched from Look. To watch:

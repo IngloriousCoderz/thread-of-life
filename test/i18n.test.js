@@ -48,6 +48,7 @@ describe("i18n", () => {
     )
 
     pressButton(game, "play")
+    game.advance(3) // the book opens
     game.press("Escape").advance(0.1)
     pressButton(game, "language")
     game.press("Escape").advance(0.1)

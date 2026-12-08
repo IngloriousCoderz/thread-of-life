@@ -49,7 +49,6 @@
     "name": "Thread of Life",
     "part": "Part I",
     "partName": "Out of the Goo",
-    "description": "In which bricks drift in warm water, one strand learns to copy itself, and its line finds its way out of the goo.",
     "quote": "“I think”",
     "sketch": "After Darwin’s Notebook B, 1837",
     "play": "Play",
@@ -109,5 +108,15 @@
       "name": "Hot source",
       "text": "A hydrothermal vent: hot water rising from the sea floor, rich in minerals. Its heat opens strands up, and too much of it wears them down."
     }
+  },
+  "contents": {
+    "title": "Contents",
+    "part2": "Part II",
+    "coming": "in preparation"
+  },
+  "dive": {
+    "depth": "{{depth}} m",
+    "surface": "surface",
+    "vent": "vent, 2,500 m"
   }
 }

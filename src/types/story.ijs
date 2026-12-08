@@ -2,17 +2,13 @@ import {
   notePageInAddress,
   pageInAddress,
 } from "@inglorious/engine/core/address.js"
+import { cardButtons, veilOver } from "@inglorious/renderer-2d/form/card.js"
 import { fsm } from "@inglorious/store/fsm"
 import { scenes } from "@inglorious/store/scenes"
 
 import { LOCALES } from "../i18n.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
-import {
-  cardButtons,
-  menuHeight,
-  PANEL_BUTTON,
-  veilOver,
-} from "../view/card-view.js"
+import { CARD_WIDTH, menuHeight, PANEL_BUTTON } from "../view/card-view.js"
 import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
 import { theme, THEME_NAMES, themeSet } from "../view/theme.js"
 
@@ -480,10 +476,10 @@ export function storyCards({ key, heights }, which, buttons, number) {
     id: which,
     title: `${key}.${which}.title`,
     text: `${key}.${which}.text`,
-    height: heights[which],
+    size: [CARD_WIDTH, heights[which]],
     ...(number && { number, goal: `${key}.${which}.goal` }),
   }
-  return [card, ...cardButtons(card, buttons)]
+  return [card, ...cardButtons(card, buttons, "CardButton")]
 }
 
 /** The game over card: what happened, and its buttons side by side. */
@@ -493,9 +489,9 @@ function gameOverCards(buttons) {
     id: "gameOver",
     title: "gameOver.title",
     text: "gameOver.text",
-    height: GAME_OVER_HEIGHT,
+    size: [CARD_WIDTH, GAME_OVER_HEIGHT],
   }
-  return [card, ...cardButtons(card, buttons)]
+  return [card, ...cardButtons(card, buttons, "CardButton")]
 }
 
 /**
@@ -517,9 +513,9 @@ function menuCards(
     fullscreen,
     column,
     text,
-    height: menuHeight(buttons.length, text ? 1 : 0),
+    size: [CARD_WIDTH, menuHeight(buttons.length, text ? 1 : 0)],
   }
-  return [card, ...cardButtons(card, buttons)]
+  return [card, ...cardButtons(card, buttons, "CardButton")]
 }
 
 /** The keys and what they do, from the menu, with a button back to it. */
@@ -529,9 +525,9 @@ function controlsCards(buttons) {
     id: "controls",
     title: "controls.title",
     text: "controls.text",
-    height: CONTROLS_HEIGHT,
+    size: [CARD_WIDTH, CONTROLS_HEIGHT],
   }
-  return [card, ...cardButtons(card, buttons)]
+  return [card, ...cardButtons(card, buttons, "CardButton")]
 }
 
 /** Back to the menu, from the controls. */

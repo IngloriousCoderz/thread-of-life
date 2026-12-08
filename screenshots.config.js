@@ -34,6 +34,7 @@ const LANGUAGES = {
 // The chapter each scenario opens in: chapter 2's cards and menus, otherwise chapter
 // 3, the game with its sources that come and go, lipids and protocells.
 const CHAPTER_2 = [
+  "hover-2",
   "observatory-2",
   "observatory-vent",
   "legend-2",
@@ -430,11 +431,12 @@ const SCENARIOS = {
   },
 
   // Chapter 5 a while in at 16×: the graph with its counters, parasites included.
+  // It waits for time, not for a protocell: on the default seed none forms in time.
   async "chapter-5-graph"({ page, shoot }) {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
     await page.waitForFunction(
-      () => window.engine._store.getEntity("soup").soup.cells.count > 0,
+      () => window.engine._store.getEntity("soup").soup.tick >= 6000,
       null,
       { timeout: 120000, polling: 250 },
     )
@@ -677,6 +679,22 @@ const SCENARIOS = {
     await page.mouse.move(...at(x, z))
     await page.waitForTimeout(300)
     await shoot("hover")
+  },
+
+  // Chapter 2's tank, smaller than the page and drawn zoomed in, a few seconds in
+  // while the places' names are up, the pointer over a replicator: names, tags and
+  // the brush keep their size.
+  async "hover-2"({ page, at, shoot }) {
+    await page.waitForTimeout(3000)
+    await page.keyboard.press("Space")
+    const [x, z] = await page.evaluate(() => {
+      const { agents, params } = window.engine._store.getEntity("soup").soup
+      const scale = 800 / params.width
+      return [agents.x[0] * scale, agents.z[0] * scale]
+    })
+    await page.mouse.move(...at(x, z))
+    await page.waitForTimeout(300)
+    await shoot("hover-2")
   },
 
   // At 16× until the first hot source dies down, hovering over it.

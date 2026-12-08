@@ -167,11 +167,11 @@ describe("experiments", () => {
   test("'cycler' runs the hot-cold cycle where no convection ring does", () => {
     const parameters = { ...TANKS["by-hand"], initialAgents: 10 }
     const run = (player) =>
-      runExperiment({ seed: 1, player, parameters, ticks: 3000, every: 3000 })
+      runExperiment({ seed: 1, player, parameters, ticks: 4000, every: 4000 })
     const none = run("none").samples.at(-1).population
     const cycler = run("cycler").samples.at(-1).population
 
-    // from 10 replicators: dwindling alone, tripled by hand
+    // from 10 replicators: dwindling alone, more than tripled by hand
     expect(none).toBeLessThan(10)
     expect(cycler).toBeGreaterThan(30)
   })

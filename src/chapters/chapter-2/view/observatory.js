@@ -2,6 +2,7 @@ import { t } from "../../../i18n.js"
 import { PANEL_BUTTON } from "../../../view/card-view.js"
 import { drawInsetRect, drawPage, PAGE_PADDING } from "../../../view/page.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
+import { PAGE } from "../../../view/world-view.js"
 import { GENOME_LENGTH, REGIONS, trait } from "../sim/genome.js"
 import { isReplicator, PLAYER_CLAN } from "../sim/replicators.js"
 
@@ -89,12 +90,11 @@ export function recordTraits(history, { agents, tick }) {
 }
 
 export function drawObservatory(ctx, soup, history) {
-  const { params } = soup
   const names = shownTraits(soup)
-  const left = params.width - PANEL.width - PANEL_BUTTON.margin
-  const top = -params.depth + PANEL.top
+  const left = PAGE.width - PANEL.width - PANEL_BUTTON.margin
+  const top = -PAGE.depth + PANEL.top
   const bottom = PANEL_BUTTON.margin + PANEL_BUTTON.height + PANEL.above
-  const height = params.depth - PANEL.top - bottom
+  const height = PAGE.depth - PANEL.top - bottom
   const stripWidth = PANEL.width - 2 * PADDING
   const slot = (height - HEADER - 2 * PADDING) / names.length
   const stripHeight = slot - LABEL - GAP

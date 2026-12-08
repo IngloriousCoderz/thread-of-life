@@ -90,9 +90,16 @@ export const TANKS = {
     // replicators last twice as long: at a person's pace (a drag every 4-8
     // seconds) the line otherwise levels off below 100
     baseDecay: 0.0002,
-    sources: [{ ...evenSource, x: 400, z: 300 }],
+    // three quarters of the page, drawn a third larger to fill it, so replicators
+    // read bigger; the source high on the left and the mineral surface low on the
+    // right, so trips out and back cross the page. At half the page the cycler
+    // took twice as long to reach 100 (journal, Chapter 2 zoomed in)
+    width: 600,
+    depth: 450,
+    gridColumns: 48,
+    sources: [{ ...evenSource, x: 200, z: 280 }],
     lipidZones: [],
-    minerals: [{ x: 400, z: 120, radius: 60 }],
+    minerals: [{ x: 420, z: 160, radius: 60 }],
     initialAgents: 10,
     initialSpread: 40,
   },

@@ -2,6 +2,7 @@ import { sample } from "@inglorious/utils/data-structures/field.js"
 import { smoothstep } from "@inglorious/utils/math/easing.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
+import { WORLD_PARAMETERS } from "../sim/parameters.js"
 import { rgbOf, theme, withAlpha } from "./theme.js"
 
 /**
@@ -24,7 +25,7 @@ import { rgbOf, theme, withAlpha } from "./theme.js"
 // how strongly each field tints the water: heat adds its light, lipids haze it,
 // bricks light it a little in the instrument's ink
 const HEAT_LIGHT = 0.6
-const LIPID_HAZE = 0.3
+const LIPID_HAZE = 0.6
 const BRICK_GLOW = 0.12
 const VIGNETTE = { from: 0.4, to: 0.9, alpha: 0.85 } // shares of the tank's half-diagonal
 const MINERAL_TINT = 0.14
@@ -42,6 +43,27 @@ const TRAIL_ALPHA = 0.35
 
 /** Time the last frame took to draw, for the HUD. */
 export const drawStats = { ms: 0 }
+
+/**
+ * The page the soup fills, in the units the HUD, the panels and the pointer use: the
+ * game's own tank. A smaller tank, in the same proportions, is drawn zoomed in to
+ * fill it, so what is in it reads bigger (chapter 2).
+ */
+export const PAGE = {
+  width: WORLD_PARAMETERS.width,
+  depth: WORLD_PARAMETERS.depth,
+}
+
+/** Page units per unit of the tank: 1 for a tank as big as the page, more for a smaller one. */
+export function tankScale({ width }) {
+  return PAGE.width / width
+}
+
+/** A point of the page, as the pointer gives it (`v(x, 0, z)`), in the tank's units. */
+export function toTank(params, [x, y, z]) {
+  const scale = tankScale(params)
+  return [x / scale, y, z / scale]
+}
 
 /**
  * The view of the soup: what is kept between frames. A fresh one when the soup is
@@ -336,7 +358,8 @@ export function zoomOn(ctx, { params }, [x, , z], zoom, closeness) {
 }
 
 /**
- * The player's hand: a gilt ring, brighter and with a soft glow round it while
+ * The player's hand, at the pointer on the page: a gilt ring as big as the brush is
+ * in the tank, brighter and with a soft glow round it while
  * dragging, the tail of the drag fading behind it. The tail is the ring's last
  * places, kept in `trail` (the view's) from frame to frame: it grows while dragging
  * and draws back into the ring once the drag ends.
@@ -361,7 +384,7 @@ export function drawBrush(ctx, { params }, [x, , z], dragging, trail = []) {
   }
 
   ctx.beginPath()
-  ctx.arc(x, -z, params.brushRadius, 0, Math.PI * 2)
+  ctx.arc(x, -z, params.brushRadius * tankScale(params), 0, Math.PI * 2)
   if (dragging) {
     ctx.globalCompositeOperation = "lighter"
     ctx.strokeStyle = withAlpha(hand, 0.25)

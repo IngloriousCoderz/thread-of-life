@@ -17,6 +17,7 @@ import { chapter5 } from "@/chapters/chapter-5/chapter.ijs"
 import gameConfig, { CHAPTERS } from "@/game.ijs"
 import { hudText } from "@/types/hud.ijs"
 import { SPOTLIGHT_LENGTH } from "@/view/spotlight.js"
+import { toTank } from "@/view/world-view.js"
 
 const { ticksPerSecond } = DEFAULT_PARAMETERS
 
@@ -83,9 +84,11 @@ describe("game", () => {
     for (let x = 310; x <= 500; x += 10) game.notify("mouseMove", v(x, 0, 300))
     game.notify("mouseUp", v(500, 0, 300)).advance(0.2)
 
+    // chapter 2's tank is drawn zoomed in: the middle of the drag, in its units
     const { soup } = game.entity("soup")
+    const [x, , z] = toTank(soup.params, v(400, 0, 300))
     game.check(
-      sample(soup.fields.u, soup.grid, 400, 300) > 1,
+      sample(soup.fields.u, soup.grid, x, z) > 1,
       "the current flows the way the mouse went",
     )
   })
@@ -112,8 +115,9 @@ describe("game", () => {
 
     const { soup } = game.entity("soup")
     const { pointer } = game.entity("brush")
+    const [x, , z] = toTank(soup.params, v(400, 0, 300))
     game.check(
-      sample(soup.fields.v, soup.grid, 400, 300) > 1,
+      sample(soup.fields.v, soup.grid, x, z) > 1,
       "the current flows the way the finger went",
     )
     game.check(pointer === null, "and the brush goes when the finger lifts")
@@ -499,10 +503,30 @@ describe("game", () => {
     game.check(game.entity("soup").soup.tick > tick, "the soup turns again")
   })
 
-  test("a soup paused before the menu stays paused after it", () => {
+  test("leaving the tab, Resume plays on", () => {
+    game.advance(1)
+    game.notify("visibilityChange", "hidden").advance(0.5)
+    game.notify("visibilityChange", "visible").advance(1)
+    const tick = game.entity("soup").soup.tick
+
+    pressButton(game, "resume")
+    game.advance(1)
+    game.check(game.entity("game").state === "playing", "back to playing")
+    game.check(!game.entity("game").paused, "not paused")
+    game.check(game.entity("soup").soup.tick > tick, "the soup turns again")
+  })
+
+  test("a soup paused before the menu stays paused after Esc", () => {
     game.press("Space").press("Escape").press("Escape").advance(1)
     game.check(game.entity("game").state === "playing", "back to playing")
     game.check(game.entity("game").paused, "still paused")
+  })
+
+  test("Resume plays the soup, even one paused before the menu", () => {
+    game.press("Space").press("Escape").advance(0.1)
+    pressButton(game, "resume")
+    game.check(game.entity("game").state === "playing", "back to playing")
+    game.check(!game.entity("game").paused, "and running")
   })
 
   test("playing on after the goal, the menu leads to the next chapter", () => {
@@ -690,6 +714,8 @@ describe("start screen", () => {
     expect(chapter4.progress(soup)).toEqual({ count: 0, goal: 1 })
     inCell(1)
     expect(chapter4.isComplete(soup)).toBe(true)
+    expect(chapter4.progress(soup)).toEqual({ count: 1, goal: 1 })
+    inCell(1) // the other half of the division: the counter stays at the goal
     expect(chapter4.progress(soup)).toEqual({ count: 1, goal: 1 })
   })
 

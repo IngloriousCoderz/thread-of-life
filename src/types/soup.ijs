@@ -7,6 +7,7 @@ import {
 
 import { version } from "../../package.json"
 import { shownCard } from "../view/card-view.js"
+import { tankScale } from "../view/world-view.js"
 
 const SMOOTHING = 0.1
 
@@ -164,15 +165,29 @@ export function soupType(soups) {
 
 /**
  * Takes the brush's strokes at each tick, before the recording notes them; in a
- * replay the recording puts the player's in their place.
+ * replay the recording puts the player's in their place. The brush draws them on
+ * the page: in a tank drawn zoomed in they are shorter in the tank's units.
  */
 function brushStrokes(type) {
   return {
     tick(entity, dt, api) {
-      entity.strokes = api.getEntity("brush")?.strokes ?? []
+      const strokes = api.getEntity("brush")?.strokes ?? []
+      entity.strokes = entity.soup
+        ? inTank(strokes, tankScale(entity.soup.params))
+        : strokes
       type.tick?.(entity, dt, api)
     },
   }
+}
+
+function inTank(strokes, scale) {
+  if (scale === 1) return strokes
+  return strokes.map(({ x, z, dx, dz }) => ({
+    x: x / scale,
+    z: z / scale,
+    dx: dx / scale,
+    dz: dz / scale,
+  }))
 }
 
 /** A panel was opened or closed: pause while playing if one is open, resume once none is. */

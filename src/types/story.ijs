@@ -70,7 +70,7 @@ export function canQuit() {
  *   while playing or playing on: whoever comes back finds the soup waiting): resume, next chapter (once
  *   this one is complete), restart the chapter, choose another, the language, the
  *   look, the controls, save the recording, back to the start screen. Esc again
- *   resumes.
+ *   goes back as things were, paused or not; "Resume" and Space play on.
  * - "controls": the keys and what they do, from the menu; Esc or Back return to it.
  * - "chapters": the chapter selector, every chapter open (for now, also a tool for
  *   testing); Esc goes back to where it was opened from, the menu or the start
@@ -301,7 +301,7 @@ export function story(chapters) {
       },
       menu: {
         pauseToggle: gameResume,
-        menuOpen: gameResume,
+        menuOpen: menuClose,
         gameResume,
         chapterNext(entity, _, api) {
           start(entity, entity.chapter + 1, api)
@@ -393,6 +393,8 @@ const NEXT_CHAPTER = {
   label: "story.nextChapter",
   event: "chapterNext",
 }
+// the states where the soup runs
+const PLAYING = ["playing", "sandbox"]
 const RESUME = { id: "resume", label: "menu.resume", event: "gameResume" }
 const RESTART = {
   id: "restart",
@@ -567,8 +569,20 @@ function menuOnLeave(entity, visibility, api) {
   if (visibility === "hidden") menuOpen(entity, null, api)
 }
 
-/** Back from the menu to where the game was, running again if it was running. */
-function gameResume(entity, _, api) {
+/** Esc: back from the menu to where the game was, running again if it was running. */
+function menuClose(entity, _, api) {
   entity.state = entity.returnTo
   if (!entity.wasPaused) api.notify("resume")
+}
+
+/**
+ * "Resume" or Space: back from the menu, and the soup runs, even if it was paused
+ * before (by the player, or by leaving the tab): a button that says Resume and
+ * leaves the soup still looks stuck to whoever does not know Space. Not under a
+ * card or during a spotlight, which hold the soup themselves.
+ */
+function gameResume(entity, _, api) {
+  entity.state = entity.returnTo
+  if (PLAYING.includes(entity.state)) api.notify("resume")
+  else if (!entity.wasPaused) api.notify("resume")
 }

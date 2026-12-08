@@ -5,16 +5,21 @@ import {
   HOVER_REACH,
   placeLabels,
 } from "../../../view/labels.js"
+import { PAGE, tankScale } from "../../../view/world-view.js"
 import { PLAYER_CLAN } from "../sim/replicators.js"
 import { agentState, describeAgent, drawSequence } from "./agents-view.js"
 import { cellUnder, describeCell } from "./cells-view.js"
 
 const RIVAL_COLONY = 5 // rivals around a source for it to count as theirs
 const RIVAL_REACH = 100
+const CELL_CLEARANCE = 22 // a protocell's description this far above its middle, in the tank
+const SEQUENCE_CLEARANCE = 17 // a replicator's genome this far above it, in the tank
+const SEQUENCE_ROOM = 13 // what it is doing this far above its genome, on the page
 
 /**
  * The places' names, a source held by rivals saying so, and a description of the
- * replicator or protocell under the pointer, which hides the place under it.
+ * replicator or protocell under the pointer (in the tank's units), which hides the
+ * place under it. The words keep their size in a tank drawn zoomed in.
  * @returns {number} The replicator under the pointer, or -1.
  */
 export function drawLabels(ctx, soup, pointer) {
@@ -32,7 +37,13 @@ export function drawLabels(ctx, soup, pointer) {
 
   if (cell >= 0) {
     const { x, z } = soup.cells
-    drawTag(ctx, soup, describeCell(soup, cell), x[cell], z[cell] + 22)
+    drawTag(
+      ctx,
+      soup,
+      describeCell(soup, cell),
+      x[cell],
+      z[cell] + CELL_CLEARANCE,
+    )
   }
 
   if (agent >= 0) {
@@ -42,15 +53,17 @@ export function drawLabels(ctx, soup, pointer) {
         ? t("chapter-2.replicator.inCell", { replicator })
         : replicator
     const { x, z } = soup.agents
+    const scale = tankScale(soup.params)
+    const above = z[agent] + SEQUENCE_CLEARANCE
     // its genome close up just above it, and what it is doing above that
     drawSequence(
       ctx,
       soup,
       agent,
-      x[agent],
-      -Math.min(z[agent] + 17, soup.params.depth - 30),
+      x[agent] * scale,
+      -Math.min(above * scale, PAGE.depth - 30),
     )
-    drawTag(ctx, soup, text, x[agent], z[agent] + 30)
+    drawTag(ctx, soup, text, x[agent], above, { lift: SEQUENCE_ROOM })
   }
   return agent
 }

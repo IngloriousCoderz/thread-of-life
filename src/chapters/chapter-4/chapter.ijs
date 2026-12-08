@@ -67,7 +67,11 @@ export const chapter4 = {
   tank: "base",
   heights: { intro: 546, complete: 235 },
   isComplete: (soup) => dividedProtocells(soup) >= GOAL,
-  progress: (soup) => ({ count: dividedProtocells(soup), goal: GOAL }),
+  // capped at the goal: both halves of a division count, so one division reads 2
+  progress: (soup) => ({
+    count: Math.min(dividedProtocells(soup), GOAL),
+    goal: GOAL,
+  }),
   spotlight: latestDivision,
   isLost: isLineLost,
   soup: chapter2.soup,

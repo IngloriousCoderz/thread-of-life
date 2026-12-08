@@ -5,7 +5,10 @@ import {
   drawBrush,
   drawStats,
   drawWorld,
+  PAGE,
   prepareView,
+  tankScale,
+  toTank,
   zoomOn,
 } from "../../../view/world-view.js"
 import { agentPosition } from "../sim/soup.js"
@@ -44,6 +47,9 @@ import { agentUnder, drawLabels } from "./tooltips.js"
  *
  * In a spotlight (`view/spotlight.js`) the camera closes in on what reached the goal
  * and plays it, with nothing else on top: a protocell's division (`division.js`).
+ *
+ * A tank smaller than the page is drawn zoomed in to fill it (`tankScale`); the
+ * names, the graph, the panels and the brush keep their size on the page.
  */
 
 const PULL_BACK_ZOOM = 6
@@ -58,6 +64,8 @@ export function renderSoup(entity, ctx, api) {
   const spotlight = spotlightOf(api)
   const brush = api.getEntity("brush")
   const pointer = spotlight ? null : brush.pointer
+  const scale = tankScale(soup.params)
+  const inTank = pointer && toTank(soup.params, pointer)
   const dragging = spotlight ? false : brush.dragging
   const started = performance.now()
 
@@ -77,9 +85,10 @@ export function renderSoup(entity, ctx, api) {
 
   const { shown, focus, zoom, closeness } = spotlight
     ? spotlightShot(soup, spotlight)
-    : pullBackShot(soup, founded && founder)
+    : pullBackShot(soup, founded && founder, scale)
   const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
+  ctx.scale(scale, scale)
   if (closeness > 0) zoomOn(ctx, soup, focus, zoom, closeness)
 
   // lipids show where membranes can form: none below the threshold, full haze at a
@@ -95,13 +104,13 @@ export function renderSoup(entity, ctx, api) {
     () => {
       ctx.save()
       ctx.setTransform(page)
-      drawGutter(ctx, soup)
+      drawGutter(ctx, { params: PAGE })
       ctx.restore()
     },
   )
   drawEffects(ctx, view.events)
-  const agent = pointer ? agentUnder(soup, pointer) : -1
-  drawCells(ctx, shown, pointer && agent < 0 ? cellUnder(soup, pointer) : -1)
+  const agent = inTank ? agentUnder(soup, inTank) : -1
+  drawCells(ctx, shown, inTank && agent < 0 ? cellUnder(soup, inTank) : -1)
   // the division being shown would flash where it ends up before it happens
   if (spotlight) view.cells.flashes.length = 0
   drawCellFlashes(ctx, view.cells)
@@ -110,7 +119,7 @@ export function renderSoup(entity, ctx, api) {
   // names and timers keep their size, so they wait for the camera to pull back
   if (closeness === 0) {
     drawSourceTimers(ctx, soup)
-    drawLabels(ctx, soup, pointer)
+    drawLabels(ctx, soup, inTank)
   }
 
   if (!spotlight) {
@@ -125,9 +134,10 @@ export function renderSoup(entity, ctx, api) {
 
 /**
  * The camera for a soup founded on chapter 1's strand: close on its first
- * replicator, pulling back once play begins.
+ * replicator, pulling back once play begins; as close on the page whatever the
+ * tank's `scale`.
  */
-function pullBackShot(soup, isFounded) {
+function pullBackShot(soup, isFounded, scale) {
   const closeness =
     isFounded && soup.agents.count
       ? 1 -
@@ -136,7 +146,7 @@ function pullBackShot(soup, isFounded) {
   return {
     shown: soup,
     focus: closeness > 0 ? agentPosition(soup, 0) : null,
-    zoom: PULL_BACK_ZOOM,
+    zoom: PULL_BACK_ZOOM / scale,
     closeness,
   }
 }

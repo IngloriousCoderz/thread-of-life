@@ -2,6 +2,7 @@ import { fillTabular } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { t } from "../../../i18n.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
+import { PAGE } from "../../../view/world-view.js"
 import { countClan, countParasites, PLAYER_CLAN } from "../sim/replicators.js"
 
 /**
@@ -54,8 +55,8 @@ export function recordHistory(history, soup, stirring) {
 
 export function drawGraph(ctx, { params }, history) {
   const { width, height, margin } = GRAPH
-  const left = params.width - width - margin
-  const top = -params.depth + margin
+  const left = PAGE.width - width - margin
+  const top = -PAGE.depth + margin
   const { counts, rivals, parasites, stirred } = history
   const peak = Math.max(10, ...counts, ...rivals, ...parasites) * 1.15
   const count = counts.at(-1) ?? 0

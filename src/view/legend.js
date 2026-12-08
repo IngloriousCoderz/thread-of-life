@@ -3,7 +3,7 @@ import { PANEL_BUTTON } from "./card-view.js"
 import { drawLines, drawTip, layOut, pointerFrom } from "./glossary.js"
 import { drawInset, drawPage, PAGE_PADDING } from "./page.js"
 import { fontOf, theme } from "./theme.js"
-import { drawMineral, drawSource, paintLiquid } from "./world-view.js"
+import { drawMineral, drawSource, PAGE, paintLiquid } from "./world-view.js"
 
 /**
  * The legend: a page of the book opening upwards from its button at the bottom
@@ -87,7 +87,7 @@ export function drawLegend(ctx, { params }, entries, pointer) {
     y += rowHeight + ROW_GAP
   }
   if (hovered) {
-    drawTip(ctx, hovered, [0, -params.depth, params.width, 0])
+    drawTip(ctx, hovered, [0, -PAGE.depth, PAGE.width, 0])
   }
   ctx.restore()
 }

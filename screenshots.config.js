@@ -76,6 +76,7 @@ const CHAPTER_7 = [
   "chapter-7-it",
   "chapter-7-death",
   "chapter-7-division",
+  "chapter-7-panels",
 ]
 // Where the glossary's scenarios put the pointer, in the tank: on a marked word.
 const GLOSSARY = { legend: [195, 178], card: [316, 328] }
@@ -274,6 +275,22 @@ const SCENARIOS = {
     await page.mouse.move(...at(x, z))
     await page.waitForTimeout(300)
     await shoot("chapter-7-death-hover")
+  },
+
+  // Chapter 7's observatory, the line's flagellum after a while at full speed, then
+  // its legend.
+  async "chapter-7-panels"({ page, shoot }) {
+    for (let press = 0; press < 2; press++) {
+      await page.keyboard.press("ArrowRight")
+    }
+    await page.waitForTimeout(8000)
+    await page.keyboard.press("KeyO")
+    await page.waitForTimeout(300)
+    await shoot("chapter-7-observatory")
+    await page.keyboard.press("KeyO")
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(300)
+    await shoot("chapter-7-legend")
   },
 
   // The chapter's title card, before playing, with the pointer on its button,

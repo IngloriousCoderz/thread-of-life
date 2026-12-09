@@ -675,6 +675,7 @@ const SKIP_TURNING = {
   layer: CARD.layer + 3,
 }
 const COMPLETED_KEY = "thread-of-life-completed"
+const RELEASE_WIDTH = 140 // "Cambia cellula" needs more than the panels' buttons
 const PRESSABLE = {
   hitbox: { shape: "rectangle" },
   touch: { shape: "rectangle" },
@@ -682,18 +683,20 @@ const PRESSABLE = {
 
 /**
  * The buttons that open and close the soup's panels: the observatory at the bottom
- * right, the legend at the bottom left, for a soup that has them.
+ * right, the legend at the bottom left, for a soup that has them; between them, for
+ * a soup with a cell to steer (`release`), the button that lets the cell go, shown
+ * only while the soup says it can (`SoupButton`).
  */
 function panelButtons({ soup }) {
   const { width, height, margin } = PANEL_BUTTON
-  const button = (id, label, event, x) => ({
-    type: "CardButton",
+  const button = (id, label, event, x, wide = width, type = "CardButton") => ({
+    type,
     id,
     label,
     event,
     layer: 2,
     position: [x, 0, margin + height / 2],
-    size: [width, 0, height],
+    size: [wide, 0, height],
     collisions: {
       hitbox: { shape: "rectangle" },
       touch: { shape: "rectangle" },
@@ -704,9 +707,21 @@ function panelButtons({ soup }) {
       ? [
           button(
             "observatory-button",
-            "chapter-2.observatory.button",
+            "observatory.button",
             "observatoryToggle",
             TANK[0] - margin - width / 2,
+          ),
+        ]
+      : []),
+    ...(soup.release
+      ? [
+          button(
+            "release-button",
+            "release.button",
+            "cellRelease",
+            TANK[0] / 2,
+            RELEASE_WIDTH,
+            "SoupButton",
           ),
         ]
       : []),

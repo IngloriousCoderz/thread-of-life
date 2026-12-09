@@ -13,6 +13,7 @@ import {
   landPhage,
   PLAYING,
   possess,
+  release,
   stepCells,
 } from "./cells.js"
 import { addPatch, clearFood, createFood, indexFood, stepFood } from "./food.js"
@@ -48,7 +49,6 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
     livesDivided: 0, // lives that reached the goal
     goalReached: false,
     death: null, // what happened to the last cell: `cause`, `divisions`, `descendants`
-    choice: null, // the other daughter, `id`, and `ticks` left to switch to it
     camera: { x: params.width / 2, z: params.depth / 2, zoom: params.zoom },
     lastSeen: { x: params.width / 2, z: params.depth / 2 }, // the player's cell
   })
@@ -88,6 +88,7 @@ const STILL = { strokes: [] } // nobody stirs the water: the hand is on the cell
 export function stepSoup(soup, { hand } = NO_INPUT) {
   const rng = createRng({ state: soup.rng })
 
+  if (hand?.release) release(soup)
   for (const { x, z } of hand?.presses ?? []) press(soup, x, z)
   stepWorld(soup, STILL, rng)
   stepFood(soup, rng)
@@ -122,18 +123,11 @@ export function throughCamera({ camera, params }, [x, , z]) {
   }
 }
 
-/**
- * A press: while choosing, on a cell, that cell is the player's next life; while
- * playing, on the other daughter still ringed, the player follows it instead.
- */
+/** A press while choosing, on a cell: that cell is the player's next life. */
 function press(soup, x, z) {
+  if (soup.state !== CHOOSING) return
   const under = cellUnder(soup, x, z)
-  if (under < 0) return
-  if (soup.state === CHOOSING) possess(soup, under)
-  else if (soup.state === PLAYING && soup.choice?.id === soup.cells.id[under]) {
-    soup.player = soup.choice.id
-    soup.choice = null
-  }
+  if (under >= 0) possess(soup, under)
 }
 
 function ageBursts({ bursts, params }) {
@@ -143,17 +137,12 @@ function ageBursts({ bursts, params }) {
   }
 }
 
-/** The burst, close up, then the pull-back to choose; the other daughter's ring fades. */
+/** The burst, close up, then the pull-back to choose. */
 function stepLife(soup) {
   soup.stateTicks += 1
   if (soup.state === DYING && soup.stateTicks >= soup.params.dyingTicks) {
     soup.state = CHOOSING
     soup.stateTicks = 0
-  }
-  if (!soup.choice) return
-  soup.choice.ticks -= 1
-  if (soup.choice.ticks <= 0 || indexOf(soup, soup.choice.id) < 0) {
-    soup.choice = null
   }
 }
 

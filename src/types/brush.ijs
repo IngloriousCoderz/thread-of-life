@@ -11,7 +11,8 @@ const FIRST_FINGER = 0
  * whether it is `dragging`, and the `strokes` drawn and the `presses` made since the
  * last turn of the world's clock, which the soup takes at its `tick` (see
  * `soupType`) while this clears them. A soup the hand stirs reads the strokes; one
- * where the hand is on a cell (chapter 7) reads the presses and whether it is held.
+ * where the hand is on a cell (chapter 7) reads the presses, whether it is held,
+ * and whether the player asked to let the cell go (`release`).
  *
  * A finger that comes down on a card, or on a page over the soup, puts the pointer
  * there too, so a word of the glossary opens while it rests on it (`glossary.js`).
@@ -40,6 +41,12 @@ export function brushType() {
         entity.presses.push({ x: round(x), z: round(z) })
       },
 
+      // C or the button: let the cell go (chapter 7), taken at the next tick
+      cellRelease(entity, _, api) {
+        if (api.getEntity("game").paused) return
+        entity.release = true
+      },
+
       touchStart(entity, { index, position }) {
         if (index === FIRST_FINGER) entity.pointer = position
       },
@@ -49,6 +56,7 @@ export function brushType() {
       tick(entity) {
         entity.strokes = []
         entity.presses = []
+        entity.release = false
       },
     },
     sceneDrag(),

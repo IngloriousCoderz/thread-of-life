@@ -2,7 +2,7 @@
   "name": "Chapter 7: Run and tumble",
   "intro": {
     "title": "Run and tumble",
-    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. You are one cell.\n\nHold down to swim straight. Let go, and every second or so the cell tumbles to a new heading: hold again when it points somewhere good. Real bacteria find food just like this. The gold ring is your store of food: when it closes, your cell divides. Beware of the viruses floating in the water.",
+    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. You are one cell.\n\nHold down to swim straight. Let go, and every second or so the cell tumbles to a new heading: hold again when it points somewhere good. Real bacteria find food just like this. The gold ring is your store of food: when it is closed and the cell has copied its genome, it divides. Beware of the viruses floating in the water.",
     "goal": "Goal: divide 3 times before your cell dies."
   },
   "complete": {
@@ -12,13 +12,37 @@
   "goal": "Goal: divide 3 times in one life.",
   "progress": "Divisions in this life: {{count}} of {{goal}}",
   "hint": "Hold to swim straight · let go to tumble",
-  "twin": "Your cell divided: press the ringed twin to follow it instead",
-  "candidate": "store {{store}}% · flagellum {{flagellum}} of 6",
+  "candidate": "store {{store}}% · {{swimmer}}",
   "death": {
     "starved": "Your cell ran out of food and burst.",
     "virus": "A virus touched your cell and got in. The cell's own machinery made copies of it until it burst, and the new viruses float on: viruses are made only inside cells. They kill a great many bacteria every day.",
     "divided": "It divided {{count}} of the 3 times first, and {{descendants}} of its descendants are alive, ringed in gold. The line goes on.",
     "undivided": "It died before dividing, as many cells do. Others of the line live on.",
-    "choose": "Choose a cell to carry on with: the arc round each is how much food it has stored."
+    "choose": "Choose a cell to carry on with: the arc round each is how much food it has stored.",
+    "released": "You let your cell go: it swims on without you, one bacterium among many."
+  },
+  "swimmer": {
+    "none": "no flagellum: it only drifts",
+    "slow": "slow swimmer",
+    "medium": "medium swimmer",
+    "fast": "fast swimmer"
+  },
+  "observatory": {
+    "title": "Your line's flagellum",
+    "flagellum": {
+      "name": "Flagellum length",
+      "high": "long: swims fast",
+      "low": "none: only drifts"
+    }
+  },
+  "legend": {
+    "you": "Gold ring: your cell. Its bright arc is the food it has stored: when the ring is closed and the genome copied, the cell divides",
+    "cell": "A cell: its tail is the [flagellum](flagellum), and the longer it is the faster the cell swims; the coloured ring inside is its [genome](genome)",
+    "hungry": "A pale, thin membrane: a hungry cell, close to bursting",
+    "scent": "A warm glow: a cell smelling food getting richer, so it swims on; when the smell fades it tumbles. This is [chemotaxis](chemotaxis)",
+    "food": "Coloured dots: bricks, the cells' food. They spring up in patches, and where a cell bursts",
+    "virus": "A virus: it floats in the water, and gets into any cell it touches",
+    "infected": "A trembling cell: a virus got in, and the cell is making copies of it until it bursts",
+    "copy": "A second, thinner ring: the copy of the genome, growing; it takes about 10 seconds, so a cell full of food may still have to wait"
   }
 }

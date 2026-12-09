@@ -19,6 +19,7 @@ if (argv[1] === fileURLToPath(import.meta.url)) {
 /** @param {{ chapter?: string, runs: Object[], ticks?: number }} batch */
 export function printReport({ chapter, runs, ticks }) {
   if (chapter === "chapter-1") return firstStrand(runs, ticks)
+  if (chapter === "chapter-7") return steering(runs)
   const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
   const length = ticks ?? Math.max(...runs.map((run) => run.ticks))
 
@@ -683,6 +684,92 @@ function firstStrand(runs, ticks) {
         fixed(mean(group.map((run) => run.dragged)), 0),
       ]
     }),
+  )
+}
+
+/**
+ * Chapter 7: how each player fares with its cell, and criterion 4, no breeding: the
+ * line's mean flagellum at the end with a player steering, against "none" on the
+ * same seed, beside how much it varies from seed to seed.
+ */
+function steering(runs) {
+  const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
+  section("Steering a cell (mean, [min-max] over seeds)")
+  table(
+    [
+      "tank",
+      "player",
+      "runs",
+      "goal",
+      "median goal s",
+      "lives",
+      "reached goal",
+      "cells",
+      "phages",
+      "store",
+      "flagellum",
+      "start",
+    ],
+    [...groups].map(([, group]) => {
+      const times = group
+        .filter((run) => run.goalAt !== null)
+        .map((run) => run.goalAt / TICKS_PER_SECOND)
+      return [
+        group[0].environment,
+        group[0].player,
+        group.length,
+        `${times.length}/${group.length}`,
+        times.length ? fixed(median(times), 0) : "-",
+        spread(group.map((run) => run.lives)),
+        spread(group.map((run) => run.livesDivided)),
+        spread(group.map((run) => last(run).cells)),
+        spread(group.map((run) => last(run).phages)),
+        fixed(mean(group.map((run) => last(run).store)), 2),
+        fixed(mean(group.map((run) => last(run).flagellum)), 2),
+        fixed(mean(group.map((run) => run.samples[0].flagellum)), 2),
+      ]
+    }),
+  )
+
+  section("No breeding: final mean flagellum, player minus none, same seed")
+  const byTank = groupBy(runs, (run) => run.environment)
+  const rows = []
+  for (const [tank, tankRuns] of byTank) {
+    const none = new Map(
+      tankRuns
+        .filter((run) => run.player === "none")
+        .map((run) => [run.seed, last(run).flagellum]),
+    )
+    const seedSpread = standardDeviation([...none.values()])
+    const players = groupBy(
+      tankRuns.filter((run) => run.player !== "none" && none.has(run.seed)),
+      (run) => run.player,
+    )
+    for (const [player, group] of players) {
+      const differences = group.map(
+        (run) => last(run).flagellum - none.get(run.seed),
+      )
+      rows.push([
+        tank,
+        player,
+        fixed(mean(differences), 2),
+        spread(differences),
+        fixed(seedSpread, 2),
+      ])
+    }
+  }
+  table(
+    ["tank", "player", "mean diff", "diffs", "spread of none over seeds"],
+    rows,
+  )
+}
+
+function standardDeviation(values) {
+  if (values.length < 2) return 0
+  const average = mean(values)
+  return Math.sqrt(
+    values.reduce((sum, value) => sum + (value - average) ** 2, 0) /
+      (values.length - 1),
   )
 }
 

@@ -154,7 +154,10 @@ export function soupType(soups) {
       }
       const started = performance.now()
       const { strokes, hand } = entity
-      soups[entity.kind].stepSoup(entity.soup, { strokes, hand })
+      const definition = soups[entity.kind]
+      definition.stepSoup(entity.soup, { strokes, hand })
+      // whether the player may let their cell go now (chapter 7's `release`)
+      entity.releasable = Boolean(definition.release?.(entity.soup))
       entity.strokes = []
       entity.hand = null
       const ms = performance.now() - started

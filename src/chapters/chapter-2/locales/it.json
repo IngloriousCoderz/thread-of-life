@@ -43,7 +43,6 @@
   "goal": "Obiettivo: porta la tua linea a 100 replicatori.",
   "observatory": {
     "title": "I caratteri della tua linea",
-    "button": "Caratteri",
     "speed": {
       "name": "Velocità di copia",
       "high": "veloce",

@@ -1,4 +1,7 @@
+import { additively, drawGlow } from "@inglorious/renderer-2d/crowds/glow.js"
+
 import { t } from "../../../i18n.js"
+import { showsSystemCursor } from "../../../view/card-view.js"
 import { wrap } from "../../../view/cover.js"
 import { drawGutter } from "../../../view/desk.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
@@ -14,12 +17,18 @@ import {
   drawBursts,
   drawCandidates,
   drawCell,
-  drawChoice,
   drawDivisions,
   drawFood,
   drawHand,
   drawPhages,
+  shownAt,
 } from "./cells-view.js"
+import { drawLegend } from "./legend.js"
+import {
+  createTraitHistory,
+  drawObservatory,
+  recordTraits,
+} from "./observatory.js"
 
 /**
  * How chapter 7's soup looks: the water seen close up, the camera following the
@@ -36,9 +45,23 @@ const WORDS = {
   line: 22,
   gap: 6,
   padding: 20,
-  bottom: 24,
+  bottom: 60, // above the buttons
 }
 const POINTER_RADIUS = 6
+// The other cells' sense of smell: a soft warm glow while the food around one is
+// richer than half a second ago (its `better`, from `from`, none, to `to`, full),
+// eased from frame to frame, by cell id, so it swells and fades rather than
+// flickers. A glowing cell runs on, a dim one tumbles: their chemotaxis, seen. Not
+// on the player's cell: the player is its sense of smell.
+const SCENT = { from: 0.05, to: 0.45, ease: 0.12, radius: 2.4, opacity: 0.45 }
+const scents = new Map()
+// the candidate's flagellum in words, up to each length of 6
+const SWIMMERS = [
+  { name: "none", upTo: 0 },
+  { name: "slow", upTo: 2 },
+  { name: "medium", upTo: 4 },
+  { name: "fast", upTo: 6 },
+]
 
 let view
 
@@ -47,9 +70,10 @@ export function renderSoup(entity, ctx, api) {
   if (!soup) return
   const started = performance.now()
   const brush = api.getEntity("brush")
-  view = prepareView(view, soup)
+  view = prepareView(view, soup, () => ({ traits: createTraitHistory() }))
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
+  recordTraits(view.traits, soup)
 
   const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
@@ -67,6 +91,7 @@ export function renderSoup(entity, ctx, api) {
   ctx.scale(1, -1)
   drawFood(ctx, soup)
   const player = soup.state === PLAYING ? indexOf(soup, soup.player) : -1
+  drawScents(ctx, soup, player)
   for (let index = 0; index < soup.cells.count; index++) {
     drawCell(ctx, soup, index, index === player)
   }
@@ -78,20 +103,45 @@ export function renderSoup(entity, ctx, api) {
     soup.state === CHOOSING && pointer
       ? cellUnder(soup, pointer.x, pointer.z)
       : -1
-  if (player >= 0) {
-    const twin = soup.choice ? indexOf(soup, soup.choice.id) : -1
-    if (twin >= 0) drawChoice(ctx, soup, twin)
-    drawHand(ctx, soup, player, brush.dragging)
-  }
+  if (player >= 0) drawHand(ctx, soup, player, brush.dragging)
   if (soup.state === CHOOSING) drawCandidates(ctx, soup, under)
   ctx.restore()
 
+  // the words make way for a panel; the tip goes over them
+  const panelOpen = entity.observatory || entity.legend
+  if (!panelOpen && soup.state === CHOOSING) drawDeathWords(ctx, soup)
+  else if (!panelOpen && player >= 0) drawHint(ctx, soup)
   if (under >= 0) drawCandidateTip(ctx, soup, under)
-  if (soup.state === CHOOSING) drawDeathWords(ctx, soup)
-  else if (player >= 0) drawHint(ctx, soup)
-  if (brush.pointer) drawPointer(ctx, brush.pointer, brush.dragging)
+  if (entity.observatory) drawObservatory(ctx, view.traits)
+  if (entity.legend) drawLegend(ctx, soup, brush.pointer)
+  if (brush.pointer && !showsSystemCursor(api)) {
+    drawPointer(ctx, brush.pointer, brush.dragging)
+  }
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
+}
+
+/** The other cells' smell of food rising, as glows under them (see `SCENT`). */
+function drawScents(ctx, soup, player) {
+  const { cells, params } = soup
+  const { from, to, ease, radius, opacity } = SCENT
+  const color = theme.drop.heat
+  if (scents.size > 2 * cells.count + 16) scents.clear()
+  additively(ctx, () => {
+    for (let index = 0; index < cells.count; index++) {
+      if (index === player) continue
+      const id = cells.id[index]
+      const target = Math.min(
+        1,
+        Math.max(0, (cells.better[index] - from) / (to - from)),
+      )
+      const value = (scents.get(id) ?? 0) * (1 - ease) + target * ease
+      scents.set(id, value)
+      if (value < 0.02) continue
+      const [x, z] = shownAt(soup, index)
+      drawGlow(ctx, x, z, params.cellRadius * radius, color, opacity * value)
+    }
+  })
 }
 
 /** Where the page shows a point of the tank, through the camera: `[x, y]` on the page. */
@@ -102,21 +152,18 @@ export function onPage({ camera, params }, x, z) {
   ]
 }
 
-/** What to do, at the bottom: through the first life, and when a twin may be followed. */
+/** What to do, at the bottom, through the first life. */
 function drawHint(ctx, soup) {
-  const lines = []
-  if (soup.lives <= HINT_LIVES) lines.push(t("chapter-7.hint"))
-  if (soup.choice) lines.push(t("chapter-7.twin"))
-  if (lines.length) drawWords(ctx, lines, false)
+  if (soup.lives <= HINT_LIVES) drawWords(ctx, [t("chapter-7.hint")], false)
 }
 
-/** What happened, said plainly: dying is how things go, not a mistake. */
+/** What happened, said plainly: dying is how things go, not a mistake; or that the player let the cell go. */
 function drawDeathWords(ctx, { death }) {
   const { cause, divisions, descendants } = death
   const lines = [t(`chapter-7.death.${cause}`)]
   if (divisions > 0) {
     lines.push(t("chapter-7.death.divided", { count: divisions, descendants }))
-  } else lines.push(t("chapter-7.death.undivided"))
+  } else if (cause !== "released") lines.push(t("chapter-7.death.undivided"))
   lines.push(t("chapter-7.death.choose"))
   drawWords(ctx, lines, true)
 }
@@ -155,7 +202,7 @@ function drawWords(ctx, lines, boxed) {
   ctx.restore()
 }
 
-/** Over the cell under the pointer, while choosing: its store and its flagellum. */
+/** Over the cell under the pointer, while choosing: its store and how fast it swims. */
 function drawCandidateTip(ctx, soup, index) {
   const { cells, params } = soup
   const [x, y] = onPage(soup, cells.x[index], cells.z[index])
@@ -168,11 +215,19 @@ function drawCandidateTip(ctx, soup, index) {
   ctx.shadowColor = theme.drop.waterEdge
   ctx.shadowBlur = 4
   ctx.fillText(
-    t("chapter-7.candidate", { store, flagellum: cells.flagellum[index] }),
+    t("chapter-7.candidate", {
+      store,
+      swimmer: t(`chapter-7.swimmer.${swimmerOf(cells.flagellum[index])}`),
+    }),
     x,
     y - lift,
   )
   ctx.restore()
+}
+
+/** How a flagellum `length` long swims, in words: none, slow, medium or fast. */
+function swimmerOf(length) {
+  return SWIMMERS.find(({ upTo }) => length <= upTo).name
 }
 
 /** The pointer, a small gilt ring: the brush is not the hand here. */

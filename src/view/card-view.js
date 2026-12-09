@@ -239,6 +239,8 @@ function measuringContext() {
  * A menu's stacked buttons, a little slimmer than a card's so the pause menu's ten
  * fit on the page.
  */
+const HAND = "hand" // the engine's cursor over something to press
+
 export const MENU_BUTTON = { height: 32, gap: 8 }
 
 /** How tall a menu card is: its title, `lines` of text, and its stacked buttons. */
@@ -259,29 +261,69 @@ export function menuHeight(buttons, lines = 0) {
  * button of the book with its label translated. The soup's panel buttons (Legend,
  * Traits) are card buttons too.
  */
-export const CardButton = [
-  button(),
-  pressable(),
+export const CardButton = [button(), pressable(), { render: renderButton }]
+
+/**
+ * A card button that stands only while the soup says so: while its soup entity's
+ * `releasable` is false it is not drawn and nothing presses it (no collisions), so
+ * a press reaches what is under it. Chapter 7's "Change cell", hidden while choosing.
+ */
+export const SoupButton = [
+  ...CardButton,
   {
+    tick(entity, _, api) {
+      const shown = Boolean(api.getEntity("soup")?.releasable)
+      if (shown === !entity.hidden) return
+      entity.hidden = !shown
+      entity.hovered = false
+      if (shown) entity.collisions = entity.shownCollisions
+      else {
+        entity.shownCollisions ??= entity.collisions
+        entity.collisions = {}
+      }
+    },
+
     render(entity, ctx) {
-      const [width, , height] = entity.size
-      drawButton(ctx, {
-        width,
-        height,
-        label: t(entity.label),
-        size: BUTTON_TEXT_SIZE,
-        state: entity.state,
-        hovered: entity.hovered,
-      })
+      if (!entity.hidden) renderButton(entity, ctx)
     },
   },
 ]
+
+function renderButton(entity, ctx) {
+  const [width, , height] = entity.size
+  drawButton(ctx, {
+    width,
+    height,
+    label: t(entity.label),
+    size: BUTTON_TEXT_SIZE,
+    state: entity.state,
+    hovered: entity.hovered,
+  })
+}
 
 /**
  * An invisible veil over the tank that notifies its `event` when pressed: a click
  * anywhere, not on the scene, as in a cutscene that a click skips.
  */
 export const Veil = [button(), pressable()]
+
+/**
+ * Whether the pointer is the system's cursor rather than the brush's ring: while a
+ * card is up, over anything there is to press (a button of the HUD: the engine's
+ * `hover` puts up the hand), and while a panel is open over the soup, which waits
+ * then and has nothing to stir or steer. A ring of the soup's colours is hard to
+ * see on a page or a button.
+ */
+export function showsSystemCursor(api) {
+  if (shownCard(api)) return true
+  // the hand stays up until the mouse moves, even over a button just gone (the
+  // card's "Begin") or hidden: only one still there counts
+  const mouse = api.getEntity("mouse")
+  const under = mouse?.cursor === HAND && api.getEntity(mouse.hoveredId)
+  if (under && !under.hidden) return true
+  const soup = api.getEntity("soup")
+  return Boolean(soup?.legend || soup?.observatory)
+}
 
 /** The card shown in the game's current state, if any. */
 export function shownCard(api) {

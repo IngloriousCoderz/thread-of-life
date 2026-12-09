@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "Paused",
-    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  R: save recording  O: traits  L: legend",
+    "keys": "drag: stir  ← →: speed  space: pause  esc: menu  T: tank  N: seed  R: save recording  O: traits  L: legend  C: change cell",
     "replay": "Replay {{run}}/{{runs}}",
     "replayDiverged": "{{count}} not as recorded",
     "replayOver": "Replay over, Esc: start screen"
@@ -62,7 +62,10 @@
   },
   "controls": {
     "title": "Controls",
-    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nL: legend, what you see\nR: save a recording of the game"
+    "text": "Drag: stir the water\n← →: slower, faster\nSpace: pause\nEsc: menu\nO: your line's traits\nL: legend, what you see\nC: let your cell go and choose another (chapter 7)\nR: save a recording of the game"
+  },
+  "observatory": {
+    "button": "Traits"
   },
   "legend": {
     "title": "What you see",
@@ -127,5 +130,8 @@
     "depth": "{{depth}} m",
     "surface": "surface",
     "vent": "vent, 2,500 m"
+  },
+  "release": {
+    "button": "Change cell"
   }
 }

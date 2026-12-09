@@ -24,7 +24,8 @@ import { addPhage } from "./phages.js"
  * It runs while the player holds (`run`) and tumbles every second or so while not;
  * the others are plain bacteria (`steerOther`). The player's cell lives one life at
  * a time (`soup.life`): when it dies the soup goes "dying", then "choosing", and the
- * player picks the cell to carry on with (`possess`).
+ * player picks the cell to carry on with (`possess`). The player may also let
+ * their cell go while it lives (`release`), to choose another.
  */
 
 export const PLAYING = "playing"
@@ -114,7 +115,6 @@ export function possess(soup, index) {
   cells.kin[index] = soup.life.id
   soup.state = PLAYING
   soup.stateTicks = 0
-  soup.choice = null
 }
 
 /** The live cell nearest `x, z`, if one is near enough to be pressed, else -1. */
@@ -288,7 +288,9 @@ function live(soup, index, rng) {
       die(soup, index, "virus", rng)
       return
     }
-  } else if (cells.store[index] >= 1) divide(soup, index, rng)
+  } else if (cells.store[index] >= 1 && ready(soup, index)) {
+    divide(soup, index, rng)
+  }
   cells.store[index] -= params.upkeep
   if (cells.running[index]) {
     cells.store[index] -= (params.swimCost * cells.flagellum[index]) / 6
@@ -324,17 +326,37 @@ function die(soup, index, cause, rng) {
     }
   }
   if (soup.state !== PLAYING || cells.id[index] !== soup.player) return
+  endLife(soup, cause)
+  soup.state = DYING
+}
 
+/**
+ * The player lets their cell go, bored with it, say: the life ends, the cell swims
+ * on as any other, and the player chooses straight away, with no burst to watch.
+ */
+export function release(soup) {
+  if (soup.state !== PLAYING) return
+  endLife(soup, "released")
+  soup.state = CHOOSING
+}
+
+/** The player's life ends, of `cause`: what it left is noted for the words. */
+function endLife(soup, cause) {
+  const { cells, params } = soup
   const { id, divisions } = soup.life
   let descendants = 0
   for (let other = 0; other < cells.count; other++) {
-    if (!cells.dead[other] && cells.kin[other] === id) descendants++
+    if (cells.dead[other] || cells.id[other] === soup.player) continue
+    if (cells.kin[other] === id) descendants++
   }
   if (divisions >= params.divisionGoal) soup.livesDivided += 1
   soup.death = { cause, divisions, descendants }
-  soup.state = DYING
   soup.stateTicks = 0
-  soup.choice = null
+}
+
+/** Whether a cell has had time to copy its genome since it was born (`cycleTicks`). */
+function ready({ cells, params, tick }, index) {
+  return tick - cells.bornAt[index] >= params.cycleTicks
 }
 
 /** Two daughters, side by side, each with a copy of the genome, maybe changed. */
@@ -380,7 +402,6 @@ function divide(soup, index, rng) {
   if (!players) return
   soup.life.divisions += 1
   if (soup.life.divisions >= params.divisionGoal) soup.goalReached = true
-  soup.choice = { id: cells.id[twin], ticks: params.choiceTicks }
 }
 
 function clamp(value, low, high) {

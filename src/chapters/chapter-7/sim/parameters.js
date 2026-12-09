@@ -35,9 +35,9 @@ export const DEFAULT_PARAMETERS = {
   tumbleEvery: [18, 35], // ticks between the player's tumbles while not running
   tumbleMean: 1.2, // radians, about 70°, as E. coli's tumbles
   twistSpeed: 0.2, // radians per tick: a tumble is a slow twist, not a flip
-  upkeep: 0.0006, // store per tick
+  upkeep: 0.0012, // store per tick: a cell at rest starves in about 14 s from half full
   swimCost: 0.0016, // store per tick while running, with a full flagellum
-  bite: 0.025, // store per brick eaten
+  bite: 0.05, // store per brick eaten
   tasteRadius: 40,
   tasteMemory: 15, // ticks: richer than this long ago is better
   inFood: 10, // ticks since its last bite: a cell in food keeps turning
@@ -75,14 +75,14 @@ export const DEFAULT_PARAMETERS = {
   phageBurstSpeed: 1.8,
   phageDamping: 0.88,
   phageWander: 0.17,
-  phageDecay: 1 / 300,
-  phageInflux: 1 / 60, // chance per tick one drifts in from elsewhere
-  phagesAtStart: 12,
+  phageDecay: 1 / 400,
+  phageInflux: 1 / 45, // chance per tick one drifts in from elsewhere
+  phagesAtStart: 40, // enough to meet one in the first seconds
   maxPhages: 600,
 
   // Each life
+  cycleTicks: 300, // a cell divides no sooner than this after its own birth: copying its genome takes time
   divisionGoal: 3, // the goal: divide this many times before the cell dies
-  choiceTicks: 45, // the other daughter stays ringed this long, to switch to it
   dyingTicks: 40, // the burst, close up, before the camera pulls back
   burstTicks: 35,
 

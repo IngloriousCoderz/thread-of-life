@@ -43,7 +43,6 @@
   "goal": "Goal: grow your line to 100 replicators.",
   "observatory": {
     "title": "Your line's traits",
-    "button": "Traits",
     "speed": {
       "name": "Copying speed",
       "high": "fast",

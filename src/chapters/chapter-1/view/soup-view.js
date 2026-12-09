@@ -1,3 +1,4 @@
+import { showsSystemCursor } from "../../../view/card-view.js"
 import { drawGutter } from "../../../view/desk.js"
 import { drawPlaceLabels, placeLabels } from "../../../view/labels.js"
 import { shotAt, SPOTLIGHT_ZOOM, spotlightOf } from "../../../view/spotlight.js"
@@ -63,7 +64,9 @@ export function renderSoup(entity, ctx, api) {
     if (showsHint(soup, dragging)) drawHint(ctx, soup, view.hint)
     if (entity.legend) drawLegend(ctx, soup, pointer)
   }
-  if (pointer) drawBrush(ctx, soup, pointer, dragging, view.trail)
+  if (pointer && !showsSystemCursor(api)) {
+    drawBrush(ctx, soup, pointer, dragging, view.trail)
+  }
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
 }

@@ -16,11 +16,10 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 ## Next actions
 
-1. **Chapter 7 by hand** (`pnpm dev`, `/chapter-7`; `pnpm screenshots chapter-7 chapter-7-death`): the start and stop (`spinUp`, `spinDown` in `src/chapters/chapter-7/sim/parameters.js`), whether 30 ticks a second feels as smooth as the mockup's 60 frames, the zoom (little food is in sight at 2.6×), the death words' length. Then decide whether the mockup can go.
-2. **Chapter 7's batch for criterion 4:** the line's mean flagellum with a steering bot against none, same seeds (cell phase technical design, Players and batches).
-3. **Chapter 6** (step 13): its goal (draft: 20 cells in open water) waits for its batches; when it exists, decide whether chapters 6 and 7 share one soup.
-4. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
-5. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
+1. **Chapter 7 by hand** (`pnpm dev`, `/chapter-7`; `pnpm screenshots chapter-7 chapter-7-death chapter-7-panels`): the swimmer tooltip at the choice, "Change cell" (C), the cell cycle (does 10 s between divisions feel right, is the copy ring readable), the legend (L) and the line's flagellum in Traits (O), the other cells' smell glow (does it explain their runs and tumbles, or clutter?), the start and stop (`spinUp`, `spinDown` in `src/chapters/chapter-7/sim/parameters.js`), whether 30 ticks a second feels as smooth as the mockup's 60 frames, the zoom (little food is in sight at 2.6×), the death words' length. Then decide whether the mockup can go.
+2. **Chapter 6** (step 13): its goal (draft: 20 cells in open water) waits for its batches; when it exists, decide whether chapters 6 and 7 share one soup.
+3. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
+4. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
 
 ## To watch
 

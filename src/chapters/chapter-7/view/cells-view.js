@@ -3,7 +3,8 @@ import { GENOME_LENGTH } from "../sim/genome.js"
 
 /**
  * How chapter 7's life looks, close up: each cell a rod-shaped membrane with its
- * chromosome as a ring of coloured bands inside and a flagellum behind; the food as
+ * chromosome as a ring of coloured bands inside, its copy growing round it, and a
+ * flagellum behind; the food as
  * coloured dots; the viruses as tiny six-sided heads with a tail; a cell bursting as
  * pieces of membrane flying apart; a cell dividing as two daughters pinching apart
  * (`shownAt`, `drawDivisions`). Drawn in the tank's units with z growing upwards,
@@ -17,9 +18,11 @@ const BURST_PIECES = 9
 const FOOD_RADIUS = 1.3
 const HAND_RING = 1.75 // the hand's ring, in cell radii
 const KIN_RING = 2.1
+const PHAGE_SCALE = 1.4 // bigger than life, so they can be seen and dodged
 const DIVIDING = 24 // ticks a division takes to draw: 0.8 seconds at 1×
 const PINCHED = 0.2 // how far apart the daughters are drawn at first, of where they are
 const RIPPLE = 2.4 // how far the ring round a division spreads, in cell radii
+const COPY = { radius: 0.64, width: 1, alpha: 0.75 } // the chromosome's copy, round the first
 const SWELL = { from: 0.75, by: 0.18 } // a cell swells from this store, up to this much bigger, as division nears
 
 /**
@@ -169,6 +172,7 @@ export function drawCell(ctx, soup, index, player) {
     ctx.arc(0, 0, radius * 0.42, from, from + TAU / GENOME_LENGTH)
     ctx.stroke()
   }
+  drawCopy(ctx, soup, index, radius)
   ctx.restore()
 
   if (!infected) return
@@ -197,12 +201,34 @@ export function drawCell(ctx, soup, index, player) {
   ctx.restore()
 }
 
+/**
+ * The chromosome's copy, being made: a thinner ring of the same bands round the
+ * first, drawn round as the cell's cycle goes on (`cycleTicks` since its birth); a
+ * whole ring once the copy is done, so a cell with its ring closed but no copy yet
+ * shows what it is waiting for.
+ */
+function drawCopy(ctx, { cells, params, tick }, index, radius) {
+  const copied = clamp01((tick - cells.bornAt[index]) / params.cycleTicks)
+  const bands = Math.floor(copied * GENOME_LENGTH)
+  const offset = index * GENOME_LENGTH
+  const { bricks } = theme.drop
+  ctx.lineWidth = COPY.width
+  for (let band = 0; band < bands; band++) {
+    ctx.strokeStyle = withAlpha(bricks[cells.genome[offset + band]], COPY.alpha)
+    ctx.beginPath()
+    const from = (band / GENOME_LENGTH) * TAU
+    ctx.arc(0, 0, radius * COPY.radius, from, from + TAU / GENOME_LENGTH)
+    ctx.stroke()
+  }
+}
+
 /** A virus: a six-sided head and a tail with legs, the tail along `angle`. */
 export function drawPhage(ctx, x, z, angle) {
   const { parasite } = theme.drop
   ctx.save()
   ctx.translate(x, z)
   ctx.rotate(angle)
+  ctx.scale(PHAGE_SCALE, PHAGE_SCALE)
   ctx.strokeStyle = withAlpha(parasite, 0.9)
   ctx.fillStyle = withAlpha(parasite, 0.35)
   ctx.lineWidth = 0.6
@@ -279,23 +305,6 @@ export function drawHand(ctx, soup, index, held) {
   ctx.shadowColor = hand
   ctx.shadowBlur = held ? 10 : 4
   storeArc(ctx, x, z, radius, fullness)
-  ctx.restore()
-}
-
-/** The other daughter, just born: a dashed ring that fades, to switch to it. */
-export function drawChoice(ctx, soup, index) {
-  const { params, choice } = soup
-  ctx.save()
-  ctx.strokeStyle = withAlpha(
-    theme.drop.hand,
-    0.6 * (choice.ticks / params.choiceTicks),
-  )
-  ctx.setLineDash([3, 3])
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  const [x, z] = shownAt(soup, index)
-  ctx.arc(x, z, params.cellRadius * HAND_RING, 0, TAU)
-  ctx.stroke()
   ctx.restore()
 }
 

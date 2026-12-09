@@ -1,3 +1,4 @@
+import { showsSystemCursor } from "../../../view/card-view.js"
 import { drawGutter } from "../../../view/desk.js"
 import { drawSourceTimers } from "../../../view/labels.js"
 import {
@@ -146,7 +147,9 @@ export function renderSoup(entity, ctx, api) {
     if (entity.observatory) drawObservatory(ctx, soup, view.traits)
     if (entity.legend) drawLegend(ctx, soup, pointer)
   }
-  if (pointer) drawBrush(ctx, soup, pointer, dragging, view.trail)
+  if (pointer && !showsSystemCursor(api)) {
+    drawBrush(ctx, soup, pointer, dragging, view.trail)
+  }
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
 }

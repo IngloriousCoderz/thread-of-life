@@ -2,7 +2,7 @@
   "name": "Capitolo 7: Corri e capriola",
   "intro": {
     "title": "Corri e capriola",
-    "text": "La tua linea è diventata cellule, e le copie del loro genoma hanno messo un [flagello](flagellum): una coda che gira e spinge. Ora le cellule si muovono da sole, quindi non mescoli più l'acqua. Sei una cellula.\n\nTieni premuto per nuotare dritto. Lascia, e ogni secondo circa la cellula fa una capriola verso una nuova direzione: tieni di nuovo premuto quando punta verso un posto buono. I batteri veri trovano il cibo proprio così. L'anello d'oro è la tua scorta di cibo: quando si chiude, la cellula si divide. Attento ai virus che galleggiano nell'acqua.",
+    "text": "La tua linea è diventata cellule, e le copie del loro genoma hanno messo un [flagello](flagellum): una coda che gira e spinge. Ora le cellule si muovono da sole, quindi non mescoli più l'acqua. Sei una cellula.\n\nTieni premuto per nuotare dritto. Lascia, e ogni secondo circa la cellula fa una capriola verso una nuova direzione: tieni di nuovo premuto quando punta verso un posto buono. I batteri veri trovano il cibo proprio così. L'anello d'oro è la tua scorta di cibo: quando è chiuso e la cellula ha copiato il suo genoma, si divide. Attento ai virus che galleggiano nell'acqua.",
     "goal": "Obiettivo: dividerti 3 volte prima che la tua cellula muoia."
   },
   "complete": {
@@ -12,13 +12,37 @@
   "goal": "Obiettivo: dividerti 3 volte in una vita.",
   "progress": "Divisioni in questa vita: {{count}} su {{goal}}",
   "hint": "Tieni premuto per nuotare dritto · lascia per fare una capriola",
-  "twin": "La tua cellula si è divisa: premi la gemella cerchiata per seguire lei",
-  "candidate": "scorta {{store}}% · flagello {{flagellum}} su 6",
+  "candidate": "scorta {{store}}% · {{swimmer}}",
   "death": {
     "starved": "La tua cellula ha finito il cibo ed è scoppiata.",
     "virus": "Un virus ha toccato la tua cellula ed è entrato. I macchinari della cellula stessa ne hanno fatto copie finché non è scoppiata, e i nuovi virus galleggiano via: i virus nascono solo dentro le cellule. Ogni giorno uccidono moltissimi batteri.",
     "divided": "Prima si è divisa {{count}} delle 3 volte, e {{descendants}} dei suoi discendenti sono vivi, cerchiati d'oro. La linea continua.",
     "undivided": "È morta prima di dividersi, come molte cellule. Altre della linea vivono ancora.",
-    "choose": "Scegli una cellula con cui continuare: l'arco intorno a ognuna è quanto cibo ha in scorta."
+    "choose": "Scegli una cellula con cui continuare: l'arco intorno a ognuna è quanto cibo ha in scorta.",
+    "released": "Hai lasciato andare la tua cellula: nuota avanti senza di te, un batterio fra tanti."
+  },
+  "swimmer": {
+    "none": "senza flagello: va alla deriva",
+    "slow": "nuotatrice lenta",
+    "medium": "nuotatrice media",
+    "fast": "nuotatrice veloce"
+  },
+  "observatory": {
+    "title": "Il flagello della tua linea",
+    "flagellum": {
+      "name": "Lunghezza del flagello",
+      "high": "lungo: nuota veloce",
+      "low": "nessuno: va alla deriva"
+    }
+  },
+  "legend": {
+    "you": "Anello dorato: la tua cellula. L'arco luminoso è il cibo che ha in scorta: quando l'anello è chiuso e il genoma copiato, la cellula si divide",
+    "cell": "Una cellula: la coda è il suo [flagello](flagellum), e più è lungo più la cellula nuota veloce; l'anello colorato all'interno è il suo [genoma](genome)",
+    "hungry": "Una membrana pallida e sottile: una cellula affamata, vicina a scoppiare",
+    "scent": "Un bagliore caldo: una cellula che sente il cibo farsi più ricco, e allora nuota avanti; quando l'odore svanisce fa una capriola. È la [chemiotassi](chemotaxis)",
+    "food": "Puntini colorati: mattoni, il cibo delle cellule. Spuntano a chiazze, e dove una cellula scoppia",
+    "virus": "Un virus: galleggia nell'acqua, ed entra in ogni cellula che tocca",
+    "infected": "Una cellula che trema: un virus è entrato, e la cellula ne fa copie finché scoppia",
+    "copy": "Un secondo anello, più sottile: la copia del genoma, che cresce; ci vogliono circa 10 secondi, quindi una cellula piena di cibo può dover aspettare"
   }
 }

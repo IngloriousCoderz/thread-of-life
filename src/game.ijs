@@ -28,7 +28,13 @@ import { gameControls } from "./types/game-controls.ijs"
 import { hud } from "./types/hud.ijs"
 import { soupType, START_SEED, startTank } from "./types/soup.ijs"
 import { startChapter, story } from "./types/story.ijs"
-import { CardButton, renderCard, shownCard, Veil } from "./view/card-view.js"
+import {
+  CardButton,
+  renderCard,
+  showsSystemCursor,
+  SoupButton,
+  Veil,
+} from "./view/card-view.js"
 import { ContentsEntry } from "./view/contents.js"
 import { Stage, STAGE_ENTITY } from "./view/stage.js"
 import { theme } from "./view/theme.js"
@@ -67,14 +73,15 @@ export default {
   types: {
     ...controlTypes(),
     // the engine finds what the pointer is over and presses it; the cursor is the
-    // system's own, a hand over anything to press, and hidden while playing, when
-    // the brush's ring is the pointer
+    // system's own on cards, over anything to press (a hand) and over an open
+    // panel, and hidden elsewhere while playing, when the brush's ring is the pointer
     Mouse: [{ render: renderCursor }, mouse(), hover()],
     Touch: touch(),
     I18n,
     Game: [gameControls, ...story(CHAPTERS)],
     Card: { render: renderCard },
     CardButton,
+    SoupButton,
     // the cover's buttons, drawn by the stage (`view/stage.js`), pressed here
     CoverButton: Veil,
     ContentsEntry,
@@ -94,6 +101,7 @@ export default {
       KeyN: "seedNext",
       KeyR: "recordingSave",
       KeyO: "observatoryToggle",
+      KeyC: "cellRelease",
       KeyL: "legendToggle",
       Escape: "menuOpen",
     }),
@@ -131,6 +139,7 @@ export default {
       legend: false, // whether the panel saying what things are is open
       pausedForPanel: false, // whether the legend or the observatory paused it
       msPerTick: 0,
+      releasable: false, // whether the player may let their cell go now (chapter 7)
     },
 
     // the look's start screen and the way into the game, behind the plate
@@ -142,6 +151,7 @@ export default {
       dragging: false,
       strokes: [],
       presses: [],
+      release: false,
     },
 
     hud: {
@@ -160,9 +170,9 @@ export default {
   },
 }
 
-/** The system's cursor while a card is up; none while playing, the brush is the pointer. */
+/** The system's cursor where it shows (`showsSystemCursor`); none elsewhere while playing, the brush is the pointer. */
 function renderCursor(entity, ctx, api) {
-  if (shownCard(api)) {
+  if (showsSystemCursor(api)) {
     renderSystemCursor(entity, ctx)
     return
   }

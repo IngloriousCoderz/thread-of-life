@@ -2,7 +2,7 @@
   "hud": {
     "tick": "Tick {{tick}}",
     "paused": "In pausa",
-    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  R: salva registrazione  O: caratteri  L: legenda",
+    "keys": "trascina: mescola  ← →: velocità  spazio: pausa  esc: menu\nT: vasca  N: seme  R: salva registrazione  O: caratteri  L: legenda  C: cambia cellula",
     "replay": "Replica {{run}}/{{runs}}",
     "replayDiverged": "{{count}} diverse dalla registrazione",
     "replayOver": "Replica finita, Esc: schermata iniziale"
@@ -62,7 +62,10 @@
   },
   "controls": {
     "title": "Comandi",
-    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nL: legenda, cosa vedi\nR: salva una registrazione della partita"
+    "text": "Trascina: mescola l'acqua\n← →: più lento, più veloce\nSpazio: pausa\nEsc: menu\nO: i caratteri della tua linea\nL: legenda, cosa vedi\nC: lascia andare la tua cellula e scegline un'altra (capitolo 7)\nR: salva una registrazione della partita"
+  },
+  "observatory": {
+    "button": "Caratteri"
   },
   "legend": {
     "title": "Cosa vedi",
@@ -127,5 +130,8 @@
     "depth": "{{depth}} m",
     "surface": "superficie",
     "vent": "sorgente, 2.500 m"
+  },
+  "release": {
+    "button": "Cambia cellula"
   }
 }

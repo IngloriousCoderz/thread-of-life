@@ -4,6 +4,7 @@ import {
   removeFrom,
 } from "@inglorious/utils/data-structures/pool.js"
 
+import { separate } from "../../../sim/solid.js"
 import { addPatch, forBricksNear } from "./food.js"
 import {
   copyGenome,
@@ -133,8 +134,9 @@ export function cellUnder({ cells, params }, x, z) {
 }
 
 /**
- * Every cell living one tick: steering, moving, eating, living. Cells born this tick
- * wait for the next; those that died are taken out at the end.
+ * Every cell living one tick: steering, moving, eating, living; then the cells,
+ * solid, are pushed apart. Cells born this tick wait for the next; those that died
+ * are taken out at the end.
  */
 export function stepCells(soup, run, rng) {
   const { cells } = soup
@@ -148,6 +150,13 @@ export function stepCells(soup, run, rng) {
     eat(soup, index)
     live(soup, index, rng)
   }
+  // cells are solid: two never overlap
+  separate(cells, soup.grid, {
+    radius: soup.params.cellRadius,
+    width: soup.params.width,
+    depth: soup.params.depth,
+    skip: (index) => cells.dead[index],
+  })
   for (let index = cells.count - 1; index >= 0; index--) {
     if (cells.dead[index]) removeFrom(cells, index)
   }

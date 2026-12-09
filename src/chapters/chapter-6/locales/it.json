@@ -1,0 +1,46 @@
+{
+  "name": "Capitolo 6: In mare aperto",
+  "intro": {
+    "title": "In mare aperto",
+    "text": "I geni dentro le tue protocellule si sono uniti in un solo anello, un cromosoma: la tua stirpe ora è fatta di cellule. Mangiano i mattoni della sorgente calda, e lontano da essa muoiono di fame. Ma la sorgente si sta raffreddando: fra due minuti sarà spenta, e con lei ogni cellula che le sta intorno.\n\nAlcune cellule hanno una [pompa](pump) nella membrana, una borchia blu: con questa una cellula fa i propri mattoni dall'[idrogeno](hydrogen), i puntini grigi che una sorgente fredda libera dall'altra parte dell'acqua. Vicino alla sorgente calda non ce n'è, e una pompa costa soltanto. Trascina le cellule fino alla sorgente fredda prima che quella calda si spenga: quelle senza pompa muoiono di fame, quelle con una si dividono e fondano una colonia. Punta una cellula per leggerla; L apre la legenda, O le pompe della tua stirpe.",
+    "goal": "Obiettivo: una colonia di 20 cellule alla sorgente fredda."
+  },
+  "complete": {
+    "title": "Una colonia tutta sua",
+    "text": "Venti cellule vivono e si dividono alla sorgente fredda, nutrite dalle loro pompe, mentre quella calda si spegne. Non potevi sceglierle: le cellule che hai portato erano miste, quelle senza pompa sono morte di fame, quelle con una si sono divise. Lì le pompe continuano ad aumentare, un errore di copia alla volta. Il capitolo 6 è completo."
+  },
+  "goal": "Obiettivo: una colonia di 20 cellule alla sorgente fredda.",
+  "progress": "Cellule nella colonia: {{count}} di {{goal}}",
+  "hint": {
+    "wait": "Nessuna cellula ha ancora una pompa: aspetta, o accelera (→), mentre le copie cambiano",
+    "carry": "La sorgente si spegne: porta le cellule con una borchia blu tra i puntini grigi, l'idrogeno delle loro pompe",
+    "colony": "Le cellule che brillano sono la tua colonia: nate alla sorgente fredda, nutrite dalle loro pompe. Portagliene altre",
+    "dead": "La sorgente è spenta: ora vivono solo le cellule alla sorgente fredda"
+  },
+  "tip": {
+    "none": "Nessuna pompa: vive solo dei mattoni della sorgente",
+    "enough": "Pompe: {{pump}} su 6. Dove c'è idrogeno la nutrono; qui costano soltanto",
+    "fed": "Pompe: {{pump}} su 6, vive di idrogeno: le sue figlie saranno la tua colonia",
+    "colony": "Pompe: {{pump}} su 6, nata alla sorgente fredda: è della tua colonia",
+    "store": "Scorta: {{store}}% di quanto le serve per dividersi",
+    "full": "Scorta piena: si divide appena intorno c'è spazio"
+  },
+  "legend": {
+    "source": "La sorgente calda: rilascia mattoni, il cibo delle cellule. Si sta raffreddando: l'anello intorno è il tempo che le resta",
+    "bricks": "Puntini: mattoni, portati dalla corrente; le cellule li mangiano",
+    "seep": "Una macchia grigia: una sorgente fredda. I puntini grigi intorno sono [idrogeno](hydrogen), che le pompe trasformano in mattoni",
+    "cell": "Una cellula: la sua [membrana](membrane), e dentro il suo [genoma](genome), un anello nei colori dei suoi mattoni",
+    "hungry": "Una membrana pallida e sottile: una cellula affamata, vicina a morire di fame",
+    "dividing": "Due cellule che si separano: una divisione. Una cellula si divide quando la scorta è piena, se intorno c'è spazio; ogni figlia ne prende metà",
+    "weak": "Una borchia blu: una [pompa](pump), che fa mattoni dall'idrogeno; vicino alla sorgente calda, dove non ce n'è, costa soltanto",
+    "free": "Più pompe: più cibo dove l'idrogeno è scarso, per un costo poco più alto",
+    "colony": "Un bagliore e un anello dorati: una cellula della tua colonia, nata alla sorgente fredda e nutrita dalle sue pompe"
+  },
+  "observatory": {
+    "title": "Le pompe della tua stirpe",
+    "seep": "Pompe nell'idrogeno",
+    "source": "Pompe altrove",
+    "high": "6 pompe: fa tutto il suo cibo",
+    "low": "nessuna"
+  }
+}

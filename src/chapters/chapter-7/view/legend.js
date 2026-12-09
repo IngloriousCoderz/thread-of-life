@@ -5,7 +5,7 @@ import { createRng } from "@inglorious/utils/math/rng.js"
 import { drawLegend as drawPanel } from "../../../view/legend.js"
 import { theme } from "../../../view/theme.js"
 import { addRandomCell, createCells } from "../sim/cells.js"
-import { createFood } from "../sim/food.js"
+import { createFood, HYDROGEN } from "../sim/food.js"
 import { drawCell, drawFood, drawHand, drawPhage } from "./cells-view.js"
 
 /**
@@ -34,6 +34,7 @@ const ENTRIES = [
   { key: "copy", draw: sample(copying) },
   { key: "hungry", draw: sample(cell(HUNGRY)) },
   { key: "scent", draw: sample(smelling) },
+  { key: "hydrogen", draw: sample(gas) },
   { key: "food", draw: sample(food) },
   { key: "virus", draw: sample(virus) },
   { key: "infected", draw: sample(infected) },
@@ -104,7 +105,14 @@ function food(ctx) {
   drawFood(ctx, foodSample)
 }
 
+/** Hydrogen, scattered. */
+function gas(ctx) {
+  gasSample ??= scatteredFood(HYDROGEN)
+  drawFood(ctx, gasSample)
+}
+
 let foodSample = null
+let gasSample = null
 
 /** A virus, its tail down to the right. */
 function virus(ctx) {
@@ -139,12 +147,13 @@ function cellSoup(params, { x = FORWARD, store }) {
   return soup
 }
 
-function scatteredFood() {
+/** Motes scattered round the middle: bricks of every kind, or all of `kind`. */
+function scatteredFood(kind = null) {
   const rng = createRng(SAMPLE_SEED)
   const sample = { food: createFood(BRICKS) }
   for (let brick = 0; brick < BRICKS; brick++) {
     const index = addTo(sample.food)
-    sample.food.type[index] = brick % theme.drop.bricks.length
+    sample.food.type[index] = kind ?? brick % theme.drop.bricks.length
     sample.food.x[index] = (rng.random() - 0.5) * BRICK_SPREAD
     sample.food.z[index] = (rng.random() - 0.5) * BRICK_SPREAD
   }

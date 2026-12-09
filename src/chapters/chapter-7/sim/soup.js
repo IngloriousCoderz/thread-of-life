@@ -70,7 +70,7 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
   for (let patch = 0; patch < params.patchesAtStart; patch++) {
     const x = rng.random() * width
     const z = rng.random() * depth
-    addPatch(soup, x, z, params.patchSize, params.patchBricks, rng)
+    addPatch(soup, x, z, params.patchSize, params.patchBricks, rng, true)
   }
   for (let phage = 0; phage < params.phagesAtStart; phage++) {
     addPhage(soup, rng.random() * width, rng.random() * depth, rng)

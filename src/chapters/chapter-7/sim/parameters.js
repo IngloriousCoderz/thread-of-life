@@ -4,7 +4,7 @@ import { WORLD_PARAMETERS } from "../../../sim/parameters.js"
  * Starting values for chapter 7's soup: the world's water, still, with one weak vent
  * in a corner, and on it cells that swim by run and tumble, food as single bricks,
  * and the viruses that float between them. Tuned with the run-and-tumble mockup
- * (`mockups/run-and-tumble.js`, 60 frames a second), here per tick (30 a second): see
+ * (60 frames a second, since removed), here per tick (30 a second): see
  * docs/cell-phase-technical-design.md.
  *
  * Distances in tank units, speeds in units per tick, rates and chances per tick.
@@ -53,12 +53,12 @@ export const DEFAULT_PARAMETERS = {
   tumbleFalling: 0.12,
   tumbleAnyway: 0.05,
 
-  // Food: single bricks, from the vent, sprinkled thin everywhere, in patches now and
-  // then, and from every cell that dies; they wear away
+  // Food: hydrogen sprinkled thin everywhere and in patches now and then; bricks
+  // from the vent and from every cell that dies; they wear away
   maxFood: 5000,
   ventRate: 0.4, // bricks per tick
   ventSpread: 20,
-  sprinkle: 3, // bricks per tick anywhere
+  sprinkle: 3, // hydrogen per tick anywhere
   patchEvery: 50, // ticks
   patchSize: 34,
   patchBricks: 90,

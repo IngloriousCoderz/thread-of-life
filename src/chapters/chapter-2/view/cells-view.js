@@ -1,6 +1,6 @@
 import { t } from "../../../i18n.js"
 import { rgbOf, theme, withAlpha } from "../../../view/theme.js"
-import { cellRadius } from "../sim/protocells.js"
+import { membraneRadius } from "../sim/protocells.js"
 
 /**
  * How protocells look: a pale yellow membrane, the colour of the lipids it is made
@@ -16,7 +16,6 @@ import { cellRadius } from "../sim/protocells.js"
  * replicator left, bursts in a red ring, wider and slower than a birth's.
  */
 
-const PADDING = 4
 const FLASH_FRAMES = 40
 const BURST_FRAMES = 70
 const BURST_REACH = 36 // how far an overrun protocell's ring spreads
@@ -81,7 +80,7 @@ export function drawCells(ctx, { agents, cells, params }, highlighted = -1) {
     ).join(", ")
     const x = cells.x[cell]
     const y = -cells.z[cell]
-    const radius = cellRadius(params, cells.members[cell]) + PADDING
+    const radius = membraneRadius(params, cells.members[cell])
     const thickness = 1 + cells.membrane[cell] / params.membraneLipids
 
     ctx.fillStyle = `rgba(${color}, ${0.12 + 0.1 * warmed[cell]})`
@@ -197,7 +196,7 @@ export function describeCell({ cells, params }, cell) {
 /** The protocell under a point, if any. */
 export function cellUnder({ cells, params }, [x, , z]) {
   for (let cell = cells.count - 1; cell >= 0; cell--) {
-    const radius = cellRadius(params, cells.members[cell]) + PADDING
+    const radius = membraneRadius(params, cells.members[cell])
     if (Math.hypot(cells.x[cell] - x, cells.z[cell] - z) <= radius) return cell
   }
   return -1

@@ -249,6 +249,57 @@ export function updateMotes(motes, soup, ticks, random) {
   }
 }
 
+/**
+ * Motes of one field, such as chapter 6's hydrogen: as the bricks' (`updateMotes`),
+ * born in proportion to `field` and carried by the current.
+ */
+export function updateFieldMotes(motes, soup, field, ticks, random) {
+  const { fields, grid, params } = soup
+  const peak = peakOf(field)
+  for (let mote = 0; mote < motes.count; mote++) {
+    if (motes.life[mote] && motes.age[mote] < motes.life[mote]) {
+      const x = motes.x[mote]
+      const z = motes.z[mote]
+      motes.x[mote] = x + sample(fields.u, grid, x, z) * ticks
+      motes.z[mote] = z + sample(fields.v, grid, x, z) * ticks
+      motes.age[mote] += ticks
+      continue
+    }
+    motes.life[mote] = 0
+    if (!peak) continue
+    for (let attempt = 0; attempt < RESPAWN_TRIES; attempt++) {
+      const x = random() * params.width
+      const z = random() * params.depth
+      if (random() < sample(field, grid, x, z) / peak) {
+        motes.x[mote] = x
+        motes.z[mote] = z
+        motes.age[mote] = 0
+        motes.life[mote] =
+          MOTE_LIFE[0] + random() * (MOTE_LIFE[1] - MOTE_LIFE[0])
+        break
+      }
+    }
+  }
+}
+
+/** Motes of one field in one colour, fading in and out as the bricks'. */
+export function drawFieldMotes(ctx, motes, color) {
+  ctx.save()
+  ctx.fillStyle = color
+  for (let mote = 0; mote < motes.count; mote++) {
+    if (!motes.life[mote]) continue
+    const progress = motes.age[mote] / motes.life[mote]
+    ctx.globalAlpha = MOTE_ALPHA * Math.sin(Math.PI * Math.min(progress, 1))
+    ctx.fillRect(
+      motes.x[mote] - MOTE_SIZE / 2,
+      -motes.z[mote] - MOTE_SIZE / 2,
+      MOTE_SIZE,
+      MOTE_SIZE,
+    )
+  }
+  ctx.restore()
+}
+
 function drawFields(ctx, soup, current, lipids) {
   const { width, depth } = soup.params
   const peaks = paintFields(soup, current.image.data, current.scale, lipids)

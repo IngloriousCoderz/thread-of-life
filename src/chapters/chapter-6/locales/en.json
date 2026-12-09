@@ -1,0 +1,46 @@
+{
+  "name": "Chapter 6: Out in the open",
+  "intro": {
+    "title": "Out in the open",
+    "text": "The genes inside your protocells have linked into one ring, a chromosome: your line is made of cells now. They eat the bricks of the hot source, and starve away from it. But the source is cooling down: in two minutes it will be dead, and every cell near it with it.\n\nSome cells have a [pump](pump) in their membrane, a blue stud: with it a cell makes its own bricks from [hydrogen](hydrogen), the grey dots a cool seep gives off across the water. By the source there is none, and a pump only costs. Drag cells to the seep before the source dies: those without a pump starve, those with one divide and start a colony. Point at a cell to read it; L opens the legend, O your line's pumps.",
+    "goal": "Goal: a colony of 20 cells at the seep."
+  },
+  "complete": {
+    "title": "A colony of its own",
+    "text": "Twenty cells live and divide at the seep, fed by their own pumps, while the source dies. You couldn't pick them: the cells you carried were a mix, those without a pump starved, and those with one divided. There pumps keep adding up, one copying error at a time. Chapter 6 is complete."
+  },
+  "goal": "Goal: a colony of 20 cells at the seep.",
+  "progress": "Cells in the colony: {{count}} of {{goal}}",
+  "hint": {
+    "wait": "No cell has a pump yet: wait, or speed up (→), while copies change",
+    "carry": "The source is dying: drag cells with a blue stud to the grey dots, the hydrogen their pumps feed on",
+    "colony": "Glowing cells are your colony: born at the seep, fed by their pumps. Bring them company",
+    "dead": "The source is dead: only cells at the seep can live now"
+  },
+  "tip": {
+    "none": "No pump: it lives only on the source's bricks",
+    "enough": "Pumps: {{pump}} of 6. Where there is hydrogen they feed it; here they only cost",
+    "fed": "Pumps: {{pump}} of 6, living on hydrogen: its daughters will be your colony",
+    "colony": "Pumps: {{pump}} of 6, born at the seep: one of your colony",
+    "store": "Store: {{store}}% of what it needs to divide",
+    "full": "Store full: it divides as soon as there is room around it"
+  },
+  "legend": {
+    "source": "The hot source: it gives off bricks, the cells' food. It is cooling down: the ring round it is the time it has left",
+    "bricks": "Dots: bricks, carried by the current; the cells eat them",
+    "seep": "A grey spot: a cool seep. The grey dots round it are [hydrogen](hydrogen), which pumps turn into bricks",
+    "cell": "A cell: its [membrane](membrane), and inside its [genome](genome), a ring in the colours of its bricks",
+    "hungry": "A pale, thin membrane: a hungry cell, close to starving",
+    "dividing": "Two cells pulling apart: a division. A cell divides once its store is full, if there is room around it; each daughter takes half",
+    "weak": "A blue stud: a [pump](pump), making bricks from hydrogen; by the source, where there is none, it only costs",
+    "free": "More pumps: more food where hydrogen is thin, for a little more cost",
+    "colony": "A gold glow and ring: a cell of your colony, born at the seep and fed by its pumps"
+  },
+  "observatory": {
+    "title": "Your line's pumps",
+    "seep": "Pumps in the hydrogen",
+    "source": "Pumps elsewhere",
+    "high": "6 pumps: makes all its food",
+    "low": "none"
+  }
+}

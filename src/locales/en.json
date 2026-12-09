@@ -57,7 +57,7 @@
   },
   "gameOver": {
     "title": "Your line has died out",
-    "text": "No replicator is left to copy itself. Nothing can bring the line back: evolution gives no second chances. But you can start the chapter again.",
+    "text": "No one of your line is left to make copies. Nothing can bring the line back: evolution gives no second chances. But you can start the chapter again.",
     "retry": "Try again"
   },
   "controls": {
@@ -119,6 +119,14 @@
     "chemotaxis": {
       "name": "Chemotaxis",
       "text": "Moving towards food by smell. A bacterium can't see where food is: it only feels whether things smell better or worse than a moment ago, and keeps swimming while they get better."
+    },
+    "pump": {
+      "name": "Pump",
+      "text": "A protein in a cell's membrane that pushes hydrogen ions out. As they flow back in, like water through a mill, they power the making of bricks from hydrogen and carbon dioxide. At a hot vent, the rock's own flow did this for the first cells, whose membranes were still leaky: there a pump of their own only cost. Pumps, and tighter membranes, let them leave."
+    },
+    "hydrogen": {
+      "name": "Hydrogen",
+      "text": "The lightest gas. Where seawater soaks into certain rocks, they give it off: the sea floor seeps it out, but the open sea has hardly any. With carbon dioxide, which is everywhere, it is the simplest food there is, for a cell with pumps. Many bacteria still live on it today."
     }
   },
   "contents": {

@@ -7,7 +7,13 @@
 const TANK = { width: 800, depth: 600 }
 const LOAD_SETTLE_MS = 3000
 // Close-ups taken at a higher device scale, so the picture is big enough to read.
-const SCALES = { strands: 3, protocell: 2, parasite: 3, infected: 3 }
+const SCALES = {
+  strands: 3,
+  protocell: 2,
+  parasite: 3,
+  infected: 3,
+  "chapter-6": 2,
+}
 // Scenarios that need a particular seed: on seed 12 a membrane forms by tick 8,000.
 const SEEDS = { protocell: 12 }
 // Scenarios in a tank other than their chapter's.
@@ -28,6 +34,7 @@ const LANGUAGES = {
   "title-it": "it",
   "game-over-it": "it",
   "chapter-1-it": "it",
+  "chapter-6-it": "it",
   "chapter-7-it": "it",
   "legend-it": "it",
   "legend-1-it": "it",
@@ -70,6 +77,8 @@ const CHAPTER_5 = [
   "legend-vent",
   "glossary",
 ]
+// Chapter 6's, the cells carried out with the brush.
+const CHAPTER_6 = ["chapter-6", "chapter-6-it"]
 // Chapter 7's, the cells steered by hand.
 const CHAPTER_7 = [
   "chapter-7",
@@ -101,6 +110,7 @@ const ON_CARD = [
   "chapter-4-vent",
   "chapter-5",
   "chapter-5-it",
+  ...CHAPTER_6,
   "chapter-7",
   "chapter-7-it",
   "glossary-card",
@@ -154,32 +164,6 @@ const SCENARIOS = {
   async "mockup-dive"(context) {
     await SCENARIOS["mockup-cover"](context)
   },
-  // The run-and-tumble mockup (mockups/run-and-tumble.html): the player's cell
-  // settled after a few runs; held down, running; let go, tumbling; the whole tank.
-  async "mockup-tumble"({ page, shoot }) {
-    await shoot("mockup-tumble")
-    await page.mouse.move(450, 350)
-    await page.mouse.down()
-    await page.waitForTimeout(700)
-    await shoot("mockup-tumble-running")
-    await page.mouse.up()
-    await page.waitForTimeout(400)
-    await shoot("mockup-tumble-tumbling")
-    await page.keyboard.press("KeyZ")
-    await page.waitForTimeout(200)
-    await shoot("mockup-tumble-whole")
-  },
-  // The same mockup, the player's cell dying: a virus on it, the burst close up, then the tank
-  // with its descendants ringed and the words saying it is how things go.
-  async "mockup-tumble-death"({ page, shoot }) {
-    await page.keyboard.press("KeyK")
-    await page.waitForTimeout(1000)
-    await shoot("mockup-tumble-death-infected")
-    await page.waitForTimeout(700)
-    await shoot("mockup-tumble-death-burst")
-    await page.waitForTimeout(3000)
-    await shoot("mockup-tumble-death-choosing")
-  },
   async "mockup-cover"({ page, shoot, name }) {
     const moments = [
       ["play", 0],
@@ -200,6 +184,71 @@ const SCENARIOS = {
       await shoot(`${name}-${target}-${Math.round(t * 100)}`)
     }
   },
+  // Chapter 6's opening, a protocell's replicators linking into the founder's
+  // chromosome; its title card; its cells a few seconds in; at 16× a minute or so
+  // later, crowding the source; a drag carrying some out; paused, the tip over a
+  // cell, the legend and the observatory; its closing card.
+  async "chapter-6"({ page, at, shoot }) {
+    const it = page.url().includes("lang=it") ? "-it" : ""
+    if (!it) {
+      // the address starts on the title card: played from the chapters' list, it
+      // opens first
+      await page.evaluate(() => {
+        const store = window.engine._store
+        store.notify("menuOpen")
+        store.notify("chaptersOpen")
+        store.notify("chapterPlay", 5)
+      })
+      for (const [label, ms] of [
+        ["loose", 1000],
+        ["linking", 1500],
+        ["firming", 1200],
+        ["pulling-back", 1300],
+      ]) {
+        await page.waitForTimeout(ms)
+        await shoot(`chapter-6-opening-${label}`)
+      }
+    }
+    await page.waitForFunction(
+      () => window.engine._store.getEntity("game").state === "intro",
+    )
+    await shoot(`chapter-6-intro${it}`)
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(2500)
+    await shoot(`chapter-6-play${it}`)
+    if (it) return
+    for (let step = 0; step < 4; step++) await page.keyboard.press("ArrowRight")
+    await page.waitForTimeout(6000)
+    await shoot("chapter-6-crowd")
+    await page.mouse.move(...at(230, 300))
+    await page.mouse.down()
+    await page.mouse.move(...at(620, 300), { steps: 30 })
+    await page.mouse.up()
+    await page.waitForTimeout(150)
+    await shoot("chapter-6-carried")
+    await page.mouse.move(...at(200, 330))
+    await page.waitForTimeout(100)
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(200)
+    await shoot("chapter-6-tip")
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(300)
+    await shoot("chapter-6-legend")
+    await page.keyboard.press("KeyL")
+    await page.keyboard.press("KeyO")
+    await page.waitForTimeout(300)
+    await shoot("chapter-6-observatory")
+    await page.keyboard.press("KeyO")
+    await page.keyboard.press("Space")
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await page.waitForTimeout(500)
+    await shoot("chapter-6-complete")
+  },
+
+  async "chapter-6-it"(context) {
+    await SCENARIOS["chapter-6"](context)
+  },
+
   // Chapter 7's title card; the player's cell a few seconds in; held, running; let
   // go, gliding to a stop and tumbling; its closing card.
   async "chapter-7"({ page, at, shoot }) {
@@ -1170,9 +1219,6 @@ export default {
     if (name === "mockup-cover") return "mockups/book-cover.html?shot"
     if (name === "mockup-webgl") return "mockups/book-webgl.html?shot"
     if (name === "mockup-dive") return "mockups/vent-dive.html?shot"
-    if (name === "mockup-tumble") return "mockups/run-and-tumble.html?shot"
-    if (name === "mockup-tumble-death")
-      return "mockups/run-and-tumble.html?shot"
     if (MOCKUPS[name])
       return `mockups/chapter-2.html?shot&theme=${MOCKUPS[name]}`
     const extra =
@@ -1186,9 +1232,11 @@ export default {
           ? 3
           : CHAPTER_5.includes(name)
             ? 5
-            : CHAPTER_7.includes(name)
-              ? 7
-              : 4
+            : CHAPTER_6.includes(name)
+              ? 6
+              : CHAPTER_7.includes(name)
+                ? 7
+                : 4
     const path =
       AT_ROOT.includes(name) || name === "opening" ? "" : `chapter-${chapter}`
     const theme = VENT.includes(name) ? "vent" : "book"

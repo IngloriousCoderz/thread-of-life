@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url"
 
 const TRAITS = ["speed", "fidelity", "stability", "affinity"]
 const SYMBOLS = ["A", "B", "C", "D"]
+const TICKS_PER_SECOND = 30
 
 if (argv[1] === fileURLToPath(import.meta.url)) {
   const file = argv[2]
@@ -19,6 +20,7 @@ if (argv[1] === fileURLToPath(import.meta.url)) {
 /** @param {{ chapter?: string, runs: Object[], ticks?: number }} batch */
 export function printReport({ chapter, runs, ticks }) {
   if (chapter === "chapter-1") return firstStrand(runs, ticks)
+  if (chapter === "chapter-6") return pumps(runs)
   if (chapter === "chapter-7") return steering(runs)
   const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
   const length = ticks ?? Math.max(...runs.map((run) => run.ticks))
@@ -640,8 +642,6 @@ function last(run) {
   return run.samples.at(-1)
 }
 
-const TICKS_PER_SECOND = 30
-
 /**
  * Chapter 1: does herding make the first replicator, and does it happen without a
  * player? For each tank and player, how many runs reach the goal, when (median, in
@@ -761,6 +761,90 @@ function steering(runs) {
   table(
     ["tank", "player", "mean diff", "diffs", "spread of none over seeds"],
     rows,
+  )
+}
+
+/**
+ * Chapter 6: the pump's gradient (criterion 1) and colonies in open water by player
+ * (criterion 2). Pumps in steps of the region, 0 to 6; bands by distance from the
+ * nearest vent, 100 wide.
+ */
+function pumps(runs) {
+  const groups = groupBy(runs, (run) => `${run.environment} ${run.player}`)
+  section(
+    "The seep (goal: a colony of 20, born of mothers living on their pumps and living on theirs; mean, [min-max] over seeds)",
+  )
+  table(
+    [
+      "tank",
+      "player",
+      "runs",
+      "goal",
+      "median goal s",
+      "extinct",
+      "final cells",
+      "in hydrogen",
+      "born fed",
+      "colony",
+      "births",
+      "starved",
+      "dragged",
+    ],
+    [...groups].map(([, group]) => {
+      const times = group
+        .filter((run) => run.goalAt !== null)
+        .map((run) => run.goalAt / TICKS_PER_SECOND)
+      return [
+        group[0].environment,
+        group[0].player,
+        group.length,
+        `${times.length}/${group.length}`,
+        times.length ? fixed(median(times), 0) : "-",
+        group.filter((run) => run.extinctAt !== null).length,
+        spread(group.map((run) => last(run).cells)),
+        spread(group.map((run) => last(run).hydrogen)),
+        spread(group.map((run) => last(run).settled)),
+        spread(group.map((run) => last(run).colony)),
+        spread(group.map((run) => last(run).births)),
+        spread(group.map((run) => last(run).starved)),
+        fixed(mean(group.map((run) => run.dragged)), 0),
+      ]
+    }),
+  )
+
+  section(
+    "Pump by distance from the nearest vent (mean over the last half of each game, cells in brackets)",
+  )
+  table(
+    [
+      "tank",
+      "player",
+      "all",
+      ...runs[0].samples[0].bands.map((_, index) => `band ${index}`),
+    ],
+    [...groups].map(([, group]) => {
+      const late = group.flatMap((run) =>
+        run.samples.slice(Math.floor(run.samples.length / 2)),
+      )
+      const band = (index) => {
+        const cells = late.map((sample) => sample.bands[index].cells)
+        const weighted = late.reduce(
+          (sum, sample) =>
+            sum + (sample.bands[index].pump ?? 0) * sample.bands[index].cells,
+          0,
+        )
+        const total = cells.reduce((sum, count) => sum + count, 0)
+        return total
+          ? `${fixed(weighted / total, 2)} (${fixed(total / late.length, 0)})`
+          : "-"
+      }
+      return [
+        group[0].environment,
+        group[0].player,
+        fixed(mean(late.map((sample) => sample.pump)), 2),
+        ...late[0].bands.map((_, index) => band(index)),
+      ]
+    }),
   )
 }
 

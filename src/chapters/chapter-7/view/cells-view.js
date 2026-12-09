@@ -4,8 +4,8 @@ import { GENOME_LENGTH } from "../sim/genome.js"
 /**
  * How chapter 7's life looks, close up: each cell a rod-shaped membrane with its
  * chromosome as a ring of coloured bands inside, its copy growing round it, and a
- * flagellum behind; the food as
- * coloured dots; the viruses as tiny six-sided heads with a tail; a cell bursting as
+ * flagellum behind; the food as dots, grey for hydrogen and coloured for
+ * bricks; the viruses as tiny six-sided heads with a tail; a cell bursting as
  * pieces of membrane flying apart; a cell dividing as two daughters pinching apart
  * (`shownAt`, `drawDivisions`). Drawn in the tank's units with z growing upwards,
  * as the soup is (`soup-view.js` flips the context). It reads the soup and never
@@ -89,11 +89,12 @@ function divisionShare(tick, bornAt) {
   return linear * linear * (3 - 2 * linear) // eased: slow to start, slow to settle
 }
 
-/** The food: bricks as dots in their colours, one path per kind. */
+/** The food: dots, grey for hydrogen, bricks in their colours, one path per kind. */
 export function drawFood(ctx, { food }) {
-  const { bricks } = theme.drop
-  for (let type = 0; type < bricks.length; type++) {
-    ctx.fillStyle = withAlpha(bricks[type], 0.75)
+  const { bricks, hydrogen } = theme.drop
+  const colors = [...bricks, hydrogen] // hydrogen's kind comes after the bricks'
+  for (let type = 0; type < colors.length; type++) {
+    ctx.fillStyle = withAlpha(colors[type], 0.75)
     ctx.beginPath()
     for (let index = 0; index < food.count; index++) {
       if (food.type[index] !== type) continue

@@ -57,7 +57,7 @@
   },
   "gameOver": {
     "title": "La tua linea si è estinta",
-    "text": "Non resta nessun replicatore che possa copiarsi. Niente può riportare in vita la linea: l'evoluzione non dà seconde possibilità. Ma puoi ricominciare il capitolo.",
+    "text": "Della tua linea non resta nessuno che faccia copie. Niente può riportare in vita la linea: l'evoluzione non dà seconde possibilità. Ma puoi ricominciare il capitolo.",
     "retry": "Riprova"
   },
   "controls": {
@@ -119,6 +119,14 @@
     "chemotaxis": {
       "name": "Chemiotassi",
       "text": "Andare verso il cibo seguendo l'odore. Un batterio non vede dov'è il cibo: sente solo se l'odore è migliore o peggiore di un attimo prima, e continua a nuotare finché migliora."
+    },
+    "pump": {
+      "name": "Pompa",
+      "text": "Una proteina nella membrana di una cellula che spinge fuori ioni di idrogeno. Quando rientrano, come l'acqua in un mulino, danno l'energia per fare mattoni da idrogeno e anidride carbonica. Alle sorgenti calde era il flusso della roccia stessa a farlo per le prime cellule, dalle membrane ancora porose: lì una pompa propria costava soltanto. Le pompe, e membrane più strette, hanno permesso loro di andarsene."
+    },
+    "hydrogen": {
+      "name": "Idrogeno",
+      "text": "Il gas più leggero. Dove l'acqua di mare penetra in certe rocce, queste lo liberano: il fondale ne trasuda, ma il mare aperto ne ha pochissimo. Con l'anidride carbonica, che è ovunque, è il cibo più semplice che ci sia, per una cellula con le pompe. Molti batteri ne vivono ancora oggi."
     }
   },
   "contents": {

@@ -6,10 +6,13 @@ import {
 } from "@inglorious/utils/data-structures/pool.js"
 
 import { BRICK_TYPES } from "../../../sim/environment.js"
+import { separate } from "../../../sim/solid.js"
 import { cellAt, reflect } from "../../../sim/space.js"
 import { GENOME_LENGTH, hasReplicase } from "./genome.js"
 
 export const NO_HOST = -1
+
+const MEMBRANE = 4 // the membrane's own thickness, beyond where its replicators stay
 
 const UNIT_VARIANCE = Math.sqrt(6) // randomBinomial has a variance of 1/6
 
@@ -52,6 +55,11 @@ export function cellRadius(params, members) {
   return params.cellRadius * Math.sqrt(Math.max(1, members) / 2)
 }
 
+/** How far a protocell's membrane reaches: where it touches another, as both are solid. */
+export function membraneRadius(params, members) {
+  return cellRadius(params, members) + MEMBRANE
+}
+
 /**
  * Adds a protocell at a point, with the lipids of its membrane.
  * @returns {number} Its index, or -1 if there is no room.
@@ -69,8 +77,9 @@ export function addCell(cells, x, z, membrane, tick) {
 
 /**
  * Protocells drift with the current like the replicators, but their own wandering
- * is weaker, since they are bigger. Walls bounce them back. Each remembers how far it
- * moved, so the replicators inside can move with it.
+ * is weaker, since they are bigger. Walls bounce them back. They are solid: two
+ * never overlap. Each remembers how far it moved, so the replicators inside can
+ * move with it.
  */
 export function moveCells({ cells, fields, grid, params }, rng) {
   const { width, depth, wanderSpeed, wanderPersistence, cellWander } = params
@@ -96,6 +105,17 @@ export function moveCells({ cells, fields, grid, params }, rng) {
     cells.x[cell] = nextX
     cells.z[cell] = nextZ
   }
+
+  let largest = 0
+  for (let cell = 0; cell < cells.count; cell++)
+    largest = Math.max(largest, membraneRadius(params, cells.members[cell]))
+  separate(cells, grid, {
+    radius: (cell) => membraneRadius(params, cells.members[cell]),
+    largest,
+    width,
+    depth,
+    moved: { dx: cells.dx, dz: cells.dz },
+  })
 }
 
 /**

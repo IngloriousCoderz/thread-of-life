@@ -9,17 +9,20 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 | 0–8 | Foundations to the soup phase: world, replicators, protocells, parasites, chapters 1–5, recording    | Done    |
 | 9   | Observatory and recorded playtests                                                                   | Skipped |
 | 10  | The cell phase's design                                                                              | Done    |
-| 11  | Run and tumble as a mockup (`mockups/run-and-tumble.html`)                                           | Done    |
-| 12  | Chapter 7, run and tumble, in the game (ahead of chapter 6)                                          | To try  |
-| 13  | Chapter 6, the pump: cells' `sim/`, batches for emergence and agency; then the control switch into 7 | To do   |
+| 11  | Run and tumble as a mockup (removed once chapter 7 was accepted)                                     | Done    |
+| 12  | Chapter 7, run and tumble, in the game (ahead of chapter 6)                                          | Done    |
+| 13  | Chapter 6, the pump: cells' `sim/`, batches for emergence and agency; then the control switch into 7 | Doing   |
 | 14  | Chapters 8–9 and the ending                                                                          | To do   |
 
 ## Next actions
 
-1. **Chapter 7 by hand** (`pnpm dev`, `/chapter-7`; `pnpm screenshots chapter-7 chapter-7-death chapter-7-panels`): the swimmer tooltip at the choice, "Change cell" (C), the cell cycle (does 10 s between divisions feel right, is the copy ring readable), the legend (L) and the line's flagellum in Traits (O), the other cells' smell glow (does it explain their runs and tumbles, or clutter?), the start and stop (`spinUp`, `spinDown` in `src/chapters/chapter-7/sim/parameters.js`), whether 30 ticks a second feels as smooth as the mockup's 60 frames, the zoom (little food is in sight at 2.6×), the death words' length. Then decide whether the mockup can go.
-2. **Chapter 6** (step 13): its goal (draft: 20 cells in open water) waits for its batches; when it exists, decide whether chapters 6 and 7 share one soup.
-3. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
-4. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
+1. **Chapter 6 by hand, migration or extinction** (`/chapter-6`): the source is full for 30 s at 1× and dead at 2 minutes; nobody playing dies out, the carrier makes the colony in about 1.5 minutes of soup, a random stirrer in 2 of 8 (journal, "Chapter 6, a source that dies in 2 minutes"). Enough time for a person, and does the decline show? Do the grey motes read as food for pumps, and the timer ring (small, under the crowd) as the source's time left? Then whether chapters 6 and 7 share one soup.
+2. **A tuning panel:** a panel in the game to change a chapter's parameters while it runs (source lifespan and fade, brick decay, rates), so the user tunes by hand instead of waiting on batches.
+3. **Sources that die too late and too slowly (chapters 2–6):** the crowd follows a source's strength, so a slow fade reads as nothing happening. Chapter 6's source should start dying at once (the last change kept it full for 30 s: undo that). Chapters 3–5: shorter lives, a fade over most of the life (`sourceFade` about 0.75), maybe `brickDecay` 0.002; replicator breakdown stays (chapter 2's cycle needs it); then the batches again (journal, "Chapter 6, a source that dies in 2 minutes").
+4. **Chapter 7 by hand:** its patches are grey hydrogen now, bricks only from the vent and burst cells. Its cells draw no pump studs yet: add them if the link with chapter 6 doesn't read.
+5. **Solid protocells by hand:** chapters 2–5's protocells now push each other apart; check they still read right, and chapter 7's cells.
+6. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
+7. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
 
 ## To watch
 
@@ -36,10 +39,11 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 Generic code goes to forge as soon as it works here; only code still being tuned waits. Once forge publishes it, the game adopts it and drops its copy.
 
-| What                                                                  | Where it is now                                        | Destination                                                                           | When                                       |
-| --------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Stam-style current and conservative transport                         | `src/sim/fluid.js`, `src/sim/transport.js`             | `@inglorious/utils/physics`, as pure functions; the settling current as an option     | After tuning                               |
-| Drawing a field as a smoothed image                                   | `paintFields`/`drawFields` in `src/view/world-view.js` | `@inglorious/renderer-2d/crowds/`, with colours passed as a function                  | After tuning                               |
-| Dots carried by a field and born in proportion to a concentration     | `updateMotes` in `src/view/world-view.js`              | Together with field drawing                                                           | With the item above                        |
-| `zoomOn`, a camera easing between the whole view and a point close up | `src/view/world-view.js`                               | `@inglorious/renderer-2d/system/`, with the view's size in place of the soup's params | Once the other chapters' spotlights use it |
-| A bucketed index of particles (a linked list per bucket)              | `src/chapters/chapter-7/sim/food.js`                   | `@inglorious/utils/data-structures/`, beside `pool.js`                                | Once chapter 6 needs one too               |
+| What                                                                  | Where it is now                                        | Destination                                                                           | When                                                                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Stam-style current and conservative transport                         | `src/sim/fluid.js`, `src/sim/transport.js`             | `@inglorious/utils/physics`, as pure functions; the settling current as an option     | After tuning                                                                                           |
+| Drawing a field as a smoothed image                                   | `paintFields`/`drawFields` in `src/view/world-view.js` | `@inglorious/renderer-2d/crowds/`, with colours passed as a function                  | After tuning                                                                                           |
+| Dots carried by a field and born in proportion to a concentration     | `updateMotes` in `src/view/world-view.js`              | Together with field drawing                                                           | With the item above                                                                                    |
+| `zoomOn`, a camera easing between the whole view and a point close up | `src/view/world-view.js`                               | `@inglorious/renderer-2d/system/`, with the view's size in place of the soup's params | Once the other chapters' spotlights use it                                                             |
+| A bucketed index of particles (a linked list per bucket)              | `src/chapters/chapter-7/sim/food.js`                   | `@inglorious/utils/data-structures/`, beside `pool.js`                                | Chapter 6 has one too (`indexCells` in its `sim/cells.js`), and `src/sim/solid.js`: compare, then move |
+| Solid discs pushed apart (`separate`)                                 | `src/sim/solid.js`                                     | `@inglorious/utils/physics`, with the bucketed index                                  | After a first try by hand of the solid protocells                                                      |

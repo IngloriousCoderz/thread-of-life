@@ -2,7 +2,7 @@
   "name": "Chapter 7: Run and tumble",
   "intro": {
     "title": "Run and tumble",
-    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. You are one cell.\n\nHold down to swim straight. Let go, and every second or so the cell tumbles to a new heading: hold again when it points somewhere good. Real bacteria find food just like this. The gold ring is your store of food: when it is closed and the cell has copied its genome, it divides. Beware of the viruses floating in the water.",
+    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. Their [pumps](pump) still feed them on [hydrogen](hydrogen), the grey dots seeping from the sea floor in patches, and a cell that bursts leaves bricks behind: food too. You are one cell.\n\nHold down to swim straight. Let go, and every second or so the cell tumbles to a new heading: hold again when it points somewhere good. Real bacteria find food just like this. The gold ring is your store of food: when it is closed and the cell has copied its genome, it divides. Beware of the viruses floating in the water.",
     "goal": "Goal: divide 3 times before your cell dies."
   },
   "complete": {
@@ -40,7 +40,8 @@
     "cell": "A cell: its tail is the [flagellum](flagellum), and the longer it is the faster the cell swims; the coloured ring inside is its [genome](genome)",
     "hungry": "A pale, thin membrane: a hungry cell, close to bursting",
     "scent": "A warm glow: a cell smelling food getting richer, so it swims on; when the smell fades it tumbles. This is [chemotaxis](chemotaxis)",
-    "food": "Coloured dots: bricks, the cells' food. They spring up in patches, and where a cell bursts",
+    "hydrogen": "Grey dots: [hydrogen](hydrogen), which the cells' pumps turn into food. It seeps up thinly everywhere, and in patches",
+    "food": "Coloured dots: bricks, ready-made food. The vent gives some off, and a cell leaves them where it bursts",
     "virus": "A virus: it floats in the water, and gets into any cell it touches",
     "infected": "A trembling cell: a virus got in, and the cell is making copies of it until it bursts",
     "copy": "A second, thinner ring: the copy of the genome, growing; it takes about 10 seconds, so a cell full of food may still have to wait"

@@ -46,6 +46,9 @@ export const THEMES = {
       // blue, violet, green, pink: hues a quarter turn apart, clear of heat's
       // amber, the lipids' yellow and the parasites' red
       bricks: ["#4aa8ff", "#b98cff", "#59d98e", "#ff7eb6"],
+      // hydrogen, the gas pumps feed on (chapters 6 and 7): a grey, the bricks' hues
+      // left out
+      hydrogen: "#a7b1bb",
       parasite: "#ff3b30",
       // rival lines (step 5d, dropped), kept for their tanks: a cold teal
       rival: "#7fd8c8",
@@ -83,6 +86,7 @@ export const THEMES = {
       lipids: "#b8f06a",
       mineral: "#4a5560",
       bricks: ["#3dc8ff", "#b68cff", "#6cf08a", "#ff8ad0"],
+      hydrogen: "#9fb2bf",
       parasite: "#ff2e63",
       rival: "#6fe3d6",
       ink: "#cfe9f2",

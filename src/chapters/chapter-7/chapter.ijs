@@ -11,8 +11,7 @@ import { renderSoup } from "./view/soup-view.js"
  * hunger or of a virus. When it does, the player picks the cell to carry on with.
  * See docs/cell-phase-technical-design.md, Chapter 7.
  *
- * It is numbered 7 though it follows chapter 5: chapter 6, the pump, is still to be
- * built. Its soup is its own (`sim/`); the player steers it with `handOf`, the
+ * Its soup is its own (`sim/`); the player steers it with `handOf`, the
  * brush's hold and presses, rather than with strokes. Nothing is lost while any cell
  * lives. The player may let their cell go (C or the button) to choose another,
  * giving up the life's divisions. Its observatory shows the line's flagellum, its legend what the close-up
@@ -20,7 +19,6 @@ import { renderSoup } from "./view/soup-view.js"
  */
 export const chapter7 = {
   key: "chapter-7",
-  number: 7,
   tank: "base",
   heights: { intro: 478, complete: 260 },
   isComplete: (soup) => soup.goalReached,

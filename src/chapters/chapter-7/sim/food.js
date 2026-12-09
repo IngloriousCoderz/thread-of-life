@@ -7,9 +7,11 @@ import {
 import { BRICK_TYPES } from "../../../sim/environment.js"
 
 /**
- * Food: single bricks in the water, a pool of particles as chapter 1's. They come
- * from the vent, sprinkled thin everywhere, in patches now and then, and from every
- * cell that dies; they jiggle about and wear away. A cell eats those it touches.
+ * Food: single motes in the water, a pool of particles as chapter 1's. Hydrogen
+ * (`HYDROGEN`), which the cells' pumps turn into bricks, comes sprinkled thin
+ * everywhere and in patches now and then, seeping from the sea floor; bricks of the
+ * four kinds come from the vent and from every cell that dies. Both jiggle about
+ * and wear away, and a cell eats those it touches, one as good as the other.
  *
  * Which bricks are near a point is found through a grid of buckets rebuilt each tick,
  * a linked list per bucket in two typed arrays, kept here rather than in the soup
@@ -18,6 +20,9 @@ import { BRICK_TYPES } from "../../../sim/environment.js"
 
 const BUCKET = 20
 const NONE = -1
+
+/** The kind of a mote of hydrogen, after the four kinds of brick. */
+export const HYDROGEN = BRICK_TYPES
 
 export function createFood(capacity) {
   return createPool(capacity, {
@@ -28,18 +33,21 @@ export function createFood(capacity) {
   })
 }
 
-/** A brick at `x, z`, if there is room; one of the four kinds, at random. */
-export function addBrick(soup, x, z, rng) {
+/**
+ * A mote of food at `x, z`, if there is room: hydrogen with `gas`, else a brick of
+ * one of the four kinds, at random.
+ */
+export function addBrick(soup, x, z, rng, gas = false) {
   const { food, params } = soup
   const index = addTo(food)
   if (index < 0) return
   food.x[index] = clamp(x, 0, params.width)
   food.z[index] = clamp(z, 0, params.depth)
-  food.type[index] = rng.random(BRICK_TYPES - 1)
+  food.type[index] = gas ? HYDROGEN : rng.random(BRICK_TYPES - 1)
 }
 
-/** `count` bricks scattered round `x, z`, thicker in the middle. */
-export function addPatch(soup, x, z, size, count, rng) {
+/** `count` motes scattered round `x, z`, thicker in the middle: hydrogen with `gas`. */
+export function addPatch(soup, x, z, size, count, rng, gas = false) {
   for (let brick = 0; brick < count; brick++) {
     const angle = rng.random() * Math.PI * 2
     const distance = Math.sqrt(rng.random()) * size
@@ -48,6 +56,7 @@ export function addPatch(soup, x, z, size, count, rng) {
       x + Math.cos(angle) * distance,
       z + Math.sin(angle) * distance,
       rng,
+      gas,
     )
   }
 }
@@ -64,6 +73,7 @@ export function stepFood(soup, rng) {
       params.patchSize,
       params.patchBricks,
       rng,
+      true,
     )
   }
   const [vent] = environment.sources
@@ -78,7 +88,7 @@ export function stepFood(soup, rng) {
   }
   const sprinkled = params.sprinkle + rng.random() - 0.5
   for (let brick = 0; brick < sprinkled; brick++) {
-    addBrick(soup, rng.random() * width, rng.random() * depth, rng)
+    addBrick(soup, rng.random() * width, rng.random() * depth, rng, true)
   }
   const wander = params.foodWander
   for (let index = 0; index < food.count; index++) {

@@ -375,7 +375,24 @@ describe("game", () => {
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
     pressButton(game, "next-chapter")
-    game.check(game.entity("game").chapter === 5, "chapter 7, the cells'")
+    game.check(game.entity("game").chapter === 5, "chapter 6, the cells'")
+    game.check(game.entity("soup").kind === "chapter-6", "with its own soup")
+    game.check(
+      game.entity("game").state === "opening",
+      "opening on its founder",
+    )
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening.kind === "chromosome",
+      "a chromosome",
+    )
+    for (let second = 0; second < 8; second++) game.advance(1)
+    game.check(game.entity("game").state === "intro", "then its title card")
+
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 6, "chapter 7")
     game.check(game.entity("soup").kind === "chapter-7", "with its own soup")
 
     game.press("Space").advance(0.1)

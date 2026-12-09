@@ -33,6 +33,7 @@ const BOOK = {
   first: 214,
   pitch: 50,
   slot: 40,
+  span: 250, // the most the entries may take: more chapters sit closer
   back: [605, 556],
 }
 const CHART = {
@@ -44,6 +45,7 @@ const CHART = {
   pitch: 58,
   right: 720,
   slot: 44,
+  span: 290,
   bottom: 590,
   back: [690, 556],
 }
@@ -51,6 +53,16 @@ const BACK_SIZE = [150, 32]
 const ENTRY_SIZE = 15
 const NAME_LINE = 20
 const STATION = 6
+
+/** The distance between entries: closer when there are more than fit at the usual one. */
+function pitchOf({ pitch, span }, count) {
+  return Math.min(pitch, span / count)
+}
+
+/** An entry's height, a little short of the distance between entries. */
+function slotOf(layout, count) {
+  return Math.min(layout.slot, pitchOf(layout, count) - 2)
+}
 
 /**
  * Where the chapters' entries are, for `count` chapters, and the Back button: each
@@ -62,15 +74,15 @@ export function contentsPlaces(count) {
     book
       ? {
           x: (BOOK.left + BOOK.right) / 2,
-          y: BOOK.first + index * BOOK.pitch + 4,
+          y: BOOK.first + index * pitchOf(BOOK, count) + 4,
           width: BOOK.right - BOOK.left,
-          height: BOOK.slot,
+          height: slotOf(BOOK, count),
         }
       : {
           x: (CHART.line - 16 + CHART.right) / 2,
-          y: CHART.first + index * CHART.pitch,
+          y: CHART.first + index * pitchOf(CHART, count),
           width: CHART.right - CHART.line + 16,
-          height: CHART.slot,
+          height: slotOf(CHART, count),
         },
   )
   const [x, y] = book ? BOOK.back : CHART.back
@@ -120,7 +132,7 @@ function drawContentsPage(ctx, { count }, width, depth) {
 
   ctx.textAlign = "left"
   drawPart(ctx, t("title.part"), t("title.partName"), BOOK.left, BOOK.part)
-  const next = BOOK.first + count * BOOK.pitch + 22
+  const next = BOOK.first + count * pitchOf(BOOK, count) + 22
   drawPart(
     ctx,
     t("contents.part2"),
@@ -168,7 +180,7 @@ function drawChart(ctx, { count, reached }, width, depth) {
   ctx.fillText(t("chapters.title"), line - 40, CHART.heading)
 
   // the line: lit down to the chapter the player has reached, faint beyond
-  const lit = CHART.first + Math.min(reached, count - 1) * CHART.pitch
+  const lit = CHART.first + Math.min(reached, count - 1) * pitchOf(CHART, count)
   ctx.lineWidth = 2
   ctx.strokeStyle = withAlpha(button.stroke, 0.8)
   ctx.beginPath()
@@ -190,7 +202,7 @@ function drawChart(ctx, { count, reached }, width, depth) {
   ctx.fillText(t("dive.vent"), line - 16, CHART.bottom - 6)
 
   drawPart(ctx, t("title.part"), t("title.partName"), line + 24, CHART.part)
-  const next = CHART.first + count * CHART.pitch + 30
+  const next = CHART.first + count * pitchOf(CHART, count) + 30
   drawPart(
     ctx,
     t("contents.part2"),

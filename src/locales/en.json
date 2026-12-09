@@ -108,6 +108,14 @@
     "source": {
       "name": "Hot source",
       "text": "A crack in the sea floor where hot water gushes out, like a kettle at the bottom of the sea. A little heat opens strands up; too much breaks them."
+    },
+    "flagellum": {
+      "name": "Flagellum",
+      "text": "A long thin tail that a cell spins like a propeller. Spinning one way, it pushes the cell straight ahead; the other way, the cell tumbles in place and ends up facing somewhere new."
+    },
+    "chemotaxis": {
+      "name": "Chemotaxis",
+      "text": "Moving towards food by smell. A bacterium can't see where food is: it only feels whether things smell better or worse than a moment ago, and keeps swimming while they get better."
     }
   },
   "contents": {

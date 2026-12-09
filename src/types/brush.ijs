@@ -8,9 +8,10 @@ const FIRST_FINGER = 0
 
 /**
  * The player's brush: where the pointer is (`pointer`, null once a finger lifts),
- * whether it is `dragging`, and the `strokes` drawn since the last turn of the
- * world's clock, which the soup takes at its `tick` (see `soupType`) while this
- * clears them.
+ * whether it is `dragging`, and the `strokes` drawn and the `presses` made since the
+ * last turn of the world's clock, which the soup takes at its `tick` (see
+ * `soupType`) while this clears them. A soup the hand stirs reads the strokes; one
+ * where the hand is on a cell (chapter 7) reads the presses and whether it is held.
  *
  * A finger that comes down on a card, or on a page over the soup, puts the pointer
  * there too, so a word of the glossary opens while it rests on it (`glossary.js`).
@@ -32,6 +33,13 @@ export function brushType() {
         }
       },
 
+      // a press on the scene, where it was on the page
+      sceneDragStart(entity, position, api) {
+        if (api.getEntity("game").paused) return
+        const [x, , z] = position
+        entity.presses.push({ x: round(x), z: round(z) })
+      },
+
       touchStart(entity, { index, position }) {
         if (index === FIRST_FINGER) entity.pointer = position
       },
@@ -40,6 +48,7 @@ export function brushType() {
       // state as the previous event left it
       tick(entity) {
         entity.strokes = []
+        entity.presses = []
       },
     },
     sceneDrag(),

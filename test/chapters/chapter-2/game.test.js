@@ -374,6 +374,12 @@ describe("game", () => {
 
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 5, "chapter 7, the cells'")
+    game.check(game.entity("soup").kind === "chapter-7", "with its own soup")
+
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
     game.check(!game.entity("next-chapter"), "the last chapter has no next")
   })
 

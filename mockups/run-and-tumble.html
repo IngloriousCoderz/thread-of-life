@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mockup – run and tumble: steering one cell</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #05090f;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      nav {
+        position: fixed;
+        right: 8px;
+        bottom: 8px;
+        display: flex;
+        gap: 4px;
+        font:
+          12px system-ui,
+          sans-serif;
+        opacity: 0.85;
+      }
+      nav[hidden] {
+        display: none;
+      }
+      nav button {
+        font: inherit;
+        padding: 3px 8px;
+        cursor: pointer;
+      }
+      nav button[aria-pressed="true"] {
+        background: #e8c872;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <!-- hidden with ?shot, for screenshots; the keys in brackets do the same -->
+    <nav>
+      <button data-key="KeyS" data-toggle="steer">S Steer (eukaryote)</button>
+      <button data-key="KeyT" data-toggle="taste">T Taste glow</button>
+      <button data-key="KeyZ" data-toggle="whole">Z Whole tank</button>
+      <button data-key="KeyK">K Die now</button>
+      <button data-key="KeyR">R Restart</button>
+    </nav>
+    <script type="module" src="./run-and-tumble.js"></script>
+  </body>
+</html>

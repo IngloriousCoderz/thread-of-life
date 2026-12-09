@@ -1,0 +1,24 @@
+{
+  "name": "Chapter 7: Run and tumble",
+  "intro": {
+    "title": "Run and tumble",
+    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. You are one cell.\n\nHold down to swim straight. Let go, and every second or so the cell tumbles to a new heading: hold again when it points somewhere good. Real bacteria find food just like this. The gold ring is your store of food: when it closes, your cell divides. Beware of the viruses floating in the water.",
+    "goal": "Goal: divide 3 times before your cell dies."
+  },
+  "complete": {
+    "title": "Three divisions",
+    "text": "Your cell divided three times, and its daughters swim on with it. You steered it by feeling whether food was getting richer or poorer, and turning when it got worse: this is [chemotaxis](chemotaxis), the way bacteria still find their food. And they never coast: at their size water is as thick as honey, and a bacterium that stops swimming stops dead, within less than the width of an atom. Chapter 7 is complete."
+  },
+  "goal": "Goal: divide 3 times in one life.",
+  "progress": "Divisions in this life: {{count}} of {{goal}}",
+  "hint": "Hold to swim straight · let go to tumble",
+  "twin": "Your cell divided: press the ringed twin to follow it instead",
+  "candidate": "store {{store}}% · flagellum {{flagellum}} of 6",
+  "death": {
+    "starved": "Your cell ran out of food and burst.",
+    "virus": "A virus touched your cell and got in. The cell's own machinery made copies of it until it burst, and the new viruses float on: viruses are made only inside cells. They kill a great many bacteria every day.",
+    "divided": "It divided {{count}} of the 3 times first, and {{descendants}} of its descendants are alive, ringed in gold. The line goes on.",
+    "undivided": "It died before dividing, as many cells do. Others of the line live on.",
+    "choose": "Choose a cell to carry on with: the arc round each is how much food it has stored."
+  }
+}

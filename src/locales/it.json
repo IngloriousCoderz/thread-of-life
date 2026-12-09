@@ -108,6 +108,14 @@
     "source": {
       "name": "Sorgente calda",
       "text": "Una crepa nel fondo del mare da cui sgorga acqua calda, come un bollitore in fondo al mare. Un po' di caldo apre i filamenti; troppo li rompe."
+    },
+    "flagellum": {
+      "name": "Flagello",
+      "text": "Una coda lunga e sottile che la cellula fa girare come un'elica. Girando in un verso spinge la cellula dritta avanti; nell'altro la cellula fa una capriola sul posto e si ritrova rivolta altrove."
+    },
+    "chemotaxis": {
+      "name": "Chemiotassi",
+      "text": "Andare verso il cibo seguendo l'odore. Un batterio non vede dov'è il cibo: sente solo se l'odore è migliore o peggiore di un attimo prima, e continua a nuotare finché migliora."
     }
   },
   "contents": {

@@ -20,6 +20,7 @@ import { chapter2 } from "./chapters/chapter-2/chapter.ijs"
 import { chapter3 } from "./chapters/chapter-3/chapter.ijs"
 import { chapter4 } from "./chapters/chapter-4/chapter.ijs"
 import { chapter5 } from "./chapters/chapter-5/chapter.ijs"
+import { chapter7 } from "./chapters/chapter-7/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { brushType } from "./types/brush.ijs"
@@ -41,8 +42,15 @@ const GRAPH_WIDTH = 200 // the population graph, with its margin
 const MAX_TICKS_PER_FRAME = 16
 
 // The chapters, in order, from chapter 1: its own soup of bricks, then chapter 2's
-// soup in different tanks.
-export const CHAPTERS = [chapter1, chapter2, chapter3, chapter4, chapter5]
+// soup in different tanks, then the cells' (chapter 7; chapter 6 is still to come).
+export const CHAPTERS = [
+  chapter1,
+  chapter2,
+  chapter3,
+  chapter4,
+  chapter5,
+  chapter7,
+]
 // The simulations the chapters play, by key.
 const SOUPS = Object.fromEntries(CHAPTERS.map(({ soup }) => [soup.key, soup]))
 // The chapter in the address, or -1 for the start screen, which has no soup.
@@ -118,6 +126,7 @@ export default {
       tank: startTank(FIRST.soup.tanks, FIRST.tank),
       seed: START_SEED,
       strokes: [],
+      hand: null, // what a soup steered by hand takes this tick (chapter 7's)
       observatory: false, // whether the panel of the line's traits is open
       legend: false, // whether the panel saying what things are is open
       pausedForPanel: false, // whether the legend or the observatory paused it
@@ -132,6 +141,7 @@ export default {
       pointer: null,
       dragging: false,
       strokes: [],
+      presses: [],
     },
 
     hud: {

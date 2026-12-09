@@ -1,10 +1,16 @@
 # Thread of Life
 
-A game made with the [Inglorious Engine](https://inglorious.dev/engine/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
+_A book of life you play._ An educational game about evolution, told as an old naturalist's book open on a desk: each chapter is a plate where life happens under a microscope, and you learn evolution by living it rather than reading about it. Its first part, _Out of the Goo_, goes from a warm soup of loose bricks to the first cells.
 
-An educational game about evolution, told as a book: _Out of the Goo_ is its first part. You start as the environment of a primordial soup, stirring currents so replicating molecules meet what they need, and selection takes it from there. The design and the plan are in [`docs/`](docs/): start from [`docs/action-plan.md`](docs/action-plan.md).
+- **You start as the water.** Four billion years ago nothing could copy itself. Drag to stir the soup: herd bricks onto a clay surface until a strand long enough to copy itself appears (chapter 1).
+- **Then the strand copies itself, with mistakes.** You never choose a mutation and never pick a winner: you carry replicators through the heat and the cold, to new hot springs before theirs dies down, into bubbles of fat that become the first protocells, and away from the pirate copies that would drain them (chapters 2–5). The environment selects; you only decide who gets where.
+- **Then the cells move by themselves, and you become one.** Hold to swim, let go to tumble, as real bacteria do: feel whether food is getting richer, dodge the viruses, and divide three times before your cell dies, as it always does, of hunger or of a virus. Then pick another cell of your line and carry on (chapter 7).
 
-Space pauses, the right and left arrows speed the soup up and down (1×, 4×, 16×).
+Four rules run under every chapter: mutations are random, the environment selects, nothing learned in a life is inherited, and there is no ladder of progress. Each step is presented as one of science's hypotheses, and every chapter closes on what really happened. In English and Italian; it plays in the browser, installed as an app, and on phones.
+
+Made with the [Inglorious Engine](https://inglorious.dev/engine/). The design, the plan and the history are in [`docs/`](docs/): start from [`docs/action-plan.md`](docs/action-plan.md).
+
+**Controls:** drag (or hold, from chapter 7) with the mouse or a finger; Space pauses; the right and left arrows speed the soup up and down (1×, 4×, 16×); L the legend, O the traits, Esc the menu, R saves a recording (drop the file on the game to replay it).
 
 ## Getting started
 
@@ -19,23 +25,26 @@ pnpm dev
 | `pnpm test`        | Runs the tests in `test/` once                                                         |
 | `pnpm test:watch`  | Runs the tests again on every save                                                     |
 | `pnpm simulate`    | Runs the soup without a renderer, timing it                                            |
+| `pnpm batch`       | Runs the soup many times, tanks × simulated players × seeds, and reports               |
 | `pnpm screenshots` | Plays the game in Chrome and saves screenshots to `screenshots/`; fails on page errors |
 | `pnpm build`       | Builds the game into `dist/`, ready to deploy                                          |
 | `pnpm preview`     | Serves the build                                                                       |
 | `pnpm lint`        | Checks the code                                                                        |
 | `pnpm format`      | Formats the code                                                                       |
 
-With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.com/reduxjs/redux-devtools) show every event and entity.
+`/chapter-3?tank=<name>&seed=<n>` opens a chapter in a tank and seed; `?debug=1` adds timings and the testing keys to the HUD. With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.com/reduxjs/redux-devtools) show every event and entity.
 
 ## How it works
 
-- `src/sim/` is the world every chapter shares, as plain JavaScript with no engine: tank, current, heat, bricks, lipids, sources and brush (`createWorld`, `stepWorld`).
-- `src/game.ijs` hosts it in the engine, putting together the types in `src/types/` (the `soup` entity holds the whole simulation in typed arrays, runs it at a fixed tick rate and draws it; the HUD; pause, speed and language) and the current chapter.
-- `src/view/` draws the world, the place names and the chapter cards.
-- `src/chapters/chapter-1/` is the first chapter, bricks bonding into the first replicator, with a soup of its own. `src/chapters/chapter-2/` is the replicators' chapter, whose soup chapters 3 to 5 play too: in `sim/` its soup (`createSoup({ seed })` makes the state, `stepSoup(soup)` moves it on one tick, the same seed always gives the same soup) with replicators, protocells, metrics, simulated players and tanks; in `view/` how they look, the tooltips and the population graph; in `chapter.ijs` its title card, goal (the first stable protocell) and closing card; in `locales/` its texts.
-- `src/i18n.js` translates every text the player reads with [@inglorious/i18n](https://www.npmjs.com/package/@inglorious/i18n): interface texts in `src/locales/`, each chapter's in its own `locales/`. English and Italian; L switches language, `?lang=it` picks it from the address.
-- `test/` checks the simulation directly and the game frame by frame with `createGame`.
-- `scripts/simulate.js` runs the simulation in Node, for timing and, later, batch runs.
+- `src/sim/` is the world every chapter shares, as plain JavaScript: tank, current, heat, bricks, lipids, sources and brush (`createWorld`, `stepWorld`). Every simulation is deterministic: the same seed and the same inputs give the same soup, which the tests, the batches and the replays rely on.
+- `src/chapters/<chapter>/` is what each chapter adds: `chapter.ijs` (its tank, goal and cards), `sim/` (its life: `createSoup({ seed })`, `stepSoup(soup, input)`), `view/` (how it looks), `locales/` (its texts). Chapter 1 has its own soup of bricks; chapter 2's soup of replicators and protocells is played by chapters 2–5; chapter 7 has its own soup of cells.
+- `src/types/` holds the engine types: the soup entity, which runs the chapter's simulation at a fixed tick and records it; the story's state machine (cards, menu, chapters); the brush; the HUD. `src/game.ijs` puts them together.
+- `src/view/` draws the world, the book, the cards and the panels; `src/i18n.js` translates every text the player reads.
+- `test/` checks the simulations directly and the whole game frame by frame with `createGame`; `scripts/` runs the simulations in Node for timing and batches.
+
+### Why an engine, and not plain JavaScript
+
+The mockups in `mockups/` are plain JavaScript, and for a one-screen toy that is enough. The game uses the Inglorious Engine for what a toy does not need: a clock apart from the frame rate (30 ticks a second on any screen, with pause and 1×/4×/16×); recording and replay of every game, so a tester's report is a file that plays back; the story (cards, menu, cutscenes, game over) as a declared state machine; one input for mouse, finger and keys; tests that play the whole game headless; one serialisable state for saving and debugging; and the forge's renderer, utilities, translations and native-app tooling. The simulation and its drawing stay plain JavaScript inside it, where speed matters. The trade-offs are in the [technical design](docs/primordial-soup-technical-design.md), Architecture on the Inglorious Engine.
 
 ## Learn more
 
@@ -50,92 +59,7 @@ With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.c
 
 The game is a Progressive Web App: once deployed over HTTPS, browsers offer to install it, and it then opens fullscreen and plays without a connection. `pnpm build` makes the icons from `public/logo.png` and the service worker; `pnpm preview` serves the build to try it locally. A new deploy reaches players on their next visit. The name and colors are in `VitePWA` in `vite.config.js`.
 
-## Mobile Setup
-
-This project includes Capacitor for Android and iOS support.
-
-Please note that mobile development depends on external platform tooling that is not installed or managed by the CLI. If the app does not just work after scaffolding, it is usually because one or more native prerequisites are missing on the machine.
-
-### Android
-
-Before you run the native apps, make sure you have:
-
-- Android Studio installed with the Android SDK: https://developer.android.com/studio
-- A Java Development Kit compatible with Capacitor. Capacitor is currently known to work reliably with JDK 21, so prefer JDK 21 over newer versions if you run into Java compatibility errors.
-- The SDK path available via ANDROID_HOME (for example, on macOS this is often $HOME/Library/Android/sdk)
-
-On macOS, the following shell variables are commonly needed:
-
-```bash
-export JAVA_HOME="/path/to/jdk-21"
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-export PATH="$ANDROID_HOME/platform-tools:$PATH"
-```
-
-### iOS
-
-For iOS you also need the Apple toolchain and device setup on a Mac:
-
-- Xcode from the App Store
-- iOS development tools and simulator components (this can be very large, often multiple GB)
-- A valid Apple Developer team / signing identity in Xcode
-- Device trust setup for your iPhone in Settings > General > VPN & Device Management
-
-The most common first-time setup commands are:
-
-```bash
-sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer
-sudo xcodebuild -license accept
-```
-
-If you are using a physical device, you may also need to approve the developer certificate on the device and ensure the app is signed with a valid team.
-
-### Official resources
-
-- Android: https://capacitorjs.com/docs/android
-- iOS: https://capacitorjs.com/docs/ios
-- Android Studio: https://developer.android.com/studio
-- Xcode: https://developer.apple.com/xcode/
-
-Then create the native projects you need, once. Each starts with your logo as its icon and splash screen:
-
-```bash
-pnpm mobile:init:android
-pnpm mobile:init:ios
-```
-
-Then sync and open the native project:
-
-```bash
-pnpm mobile:sync
-pnpm mobile:android
-# or
-pnpm mobile:ios
-```
-
-### Live reload on a device
-
-`pnpm mobile:dev:ios` or `pnpm mobile:dev:android` runs the app on a phone or emulator against the dev server on this computer: every file you save reloads on the device, as `pnpm dev` does in the browser. The phone must be on the same Wi-Fi network. Pick a device with `--target <id>` (`pnpm cap run ios --list` lists them). Ctrl+C stops both, and the next `pnpm mobile:sync` or `pnpm mobile:ios` runs the built app again.
-
-### Native settings
-
-Leave `android/` and `ios/` to the tools: what the app needs from them is in `native` in `package.json`, and `inglorious-capacitor configure` writes it into both projects after every `cap sync`. Set `native.ios.teamId` to your Apple Developer Team ID, so Xcode signs the app without asking. `native.ios.infoPlist` adds Info.plist entries, such as the text iOS shows when the app asks for the microphone (`NSMicrophoneUsageDescription`), and `native.android.permissions` adds Android permissions, such as `android.permission.RECORD_AUDIO`. With routing, `native.ios.swipeBack` lets a swipe from the left edge go back, as in other iOS apps. `ITSAppUsesNonExemptEncryption: false` tells App Store Connect that the app uses no encryption beyond HTTPS: remove it if that stops being true.
-
-### Icons and splash screens
-
-`pnpm mobile:assets` makes every icon and splash screen from `public/logo.svg` or `public/logo.png`, centred on `native.assets.background` (white by default) and, for the dark splash screen, `native.assets.backgroundDark`. `iconScale` and `splashScale` set the logo's width as a share of the icon (0.6) and of the splash screen (0.3). Run it again after changing the logo, and commit the result.
-
-### Store listing images
-
-With the app running (`pnpm dev`), `pnpm mobile:listing-assets` captures the screens listed in `listing.config.js` at the sizes App Store Connect and Play Console ask for, and makes the promotional images (Google Play's feature graphic, a header and a search results card, from the logo, the app's name, `promo.tagline` and framed screenshots) and Google Play's 512px icon, all in `listing-assets/`. It drives your installed Chrome. Add `locales` (and `localeParam`, if the app reads the language from links) for one set per language, `signIn` to sign a demo account in first, `storage` to answer prompts such as analytics consent before the app starts, and `prepare` on a screen to bring it to the state worth showing. Seed the local backend with realistic demo data first: real users must never appear in store screenshots.
-
-### Releasing
-
-The version users see comes from `package.json`, the same on the web, Android and iOS. The build number is shared by both native apps and must go up with every store upload.
-
-1. Describe each change as you make it with `pnpm changeset`. When a release is due, `pnpm release:version` raises the version and writes `CHANGELOG.md`. Skip this to upload another build of the same version, for example to TestFlight.
-2. Run `pnpm mobile:release`. It copies the version into both native projects, raises the build number, builds with the production values in `.env` (ignoring `.env.local`), and syncs. Commit what it changed.
-3. Upload. In Xcode, use **Product → Archive**, then **Distribute App → Custom → App Store Connect → Upload**, and untick **Manage Version and Build Number** so the store gets the project's build number. In Android Studio, use **Build → Generate Signed App Bundle**.
+The native apps for Android and iOS (Capacitor), their icons, store images and releases: see [`docs/mobile-and-release.md`](docs/mobile-and-release.md).
 
 ## Git hooks
 

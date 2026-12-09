@@ -1,0 +1,24 @@
+{
+  "name": "Capitolo 7: Corri e capriola",
+  "intro": {
+    "title": "Corri e capriola",
+    "text": "La tua linea è diventata cellule, e le copie del loro genoma hanno messo un [flagello](flagellum): una coda che gira e spinge. Ora le cellule si muovono da sole, quindi non mescoli più l'acqua. Sei una cellula.\n\nTieni premuto per nuotare dritto. Lascia, e ogni secondo circa la cellula fa una capriola verso una nuova direzione: tieni di nuovo premuto quando punta verso un posto buono. I batteri veri trovano il cibo proprio così. L'anello d'oro è la tua scorta di cibo: quando si chiude, la cellula si divide. Attento ai virus che galleggiano nell'acqua.",
+    "goal": "Obiettivo: dividerti 3 volte prima che la tua cellula muoia."
+  },
+  "complete": {
+    "title": "Tre divisioni",
+    "text": "La tua cellula si è divisa tre volte, e le sue figlie nuotano con lei. L'hai guidata sentendo se il cibo aumentava o diminuiva, e girando quando peggiorava: è la [chemiotassi](chemotaxis), il modo in cui i batteri trovano ancora oggi il cibo. E non vanno mai per inerzia: alla loro scala l'acqua è densa come il miele, e un batterio che smette di nuotare si ferma di colpo, in meno della larghezza di un atomo. Il capitolo 7 è completo."
+  },
+  "goal": "Obiettivo: dividerti 3 volte in una vita.",
+  "progress": "Divisioni in questa vita: {{count}} su {{goal}}",
+  "hint": "Tieni premuto per nuotare dritto · lascia per fare una capriola",
+  "twin": "La tua cellula si è divisa: premi la gemella cerchiata per seguire lei",
+  "candidate": "scorta {{store}}% · flagello {{flagellum}} su 6",
+  "death": {
+    "starved": "La tua cellula ha finito il cibo ed è scoppiata.",
+    "virus": "Un virus ha toccato la tua cellula ed è entrato. I macchinari della cellula stessa ne hanno fatto copie finché non è scoppiata, e i nuovi virus galleggiano via: i virus nascono solo dentro le cellule. Ogni giorno uccidono moltissimi batteri.",
+    "divided": "Prima si è divisa {{count}} delle 3 volte, e {{descendants}} dei suoi discendenti sono vivi, cerchiati d'oro. La linea continua.",
+    "undivided": "È morta prima di dividersi, come molte cellule. Altre della linea vivono ancora.",
+    "choose": "Scegli una cellula con cui continuare: l'arco intorno a ognuna è quanto cibo ha in scorta."
+  }
+}

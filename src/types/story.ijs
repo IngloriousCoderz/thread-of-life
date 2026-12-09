@@ -235,7 +235,12 @@ export function story(chapters) {
     scenes({
       title: () => coverCards(),
       intro: (game) =>
-        storyCards(chapterOf(game), "intro", [BEGIN], game.chapter + 1),
+        storyCards(
+          chapterOf(game),
+          "intro",
+          [BEGIN],
+          numberOf(chapterOf(game), game.chapter),
+        ),
       complete: (game) =>
         storyCards(
           chapterOf(game),
@@ -263,14 +268,25 @@ export function story(chapters) {
       gameOver: () => gameOverCards([RETRY, TO_TITLE]),
       controls: () => controlsCards([BACK]),
       howTo: (game) =>
-        storyCards(chapterOf(game), "intro", [BACK], game.chapter + 1, "howTo"),
+        storyCards(
+          chapterOf(game),
+          "intro",
+          [BACK],
+          numberOf(chapterOf(game), game.chapter),
+          "howTo",
+        ),
       playing: (game) => panelButtons(chapterOf(game)),
       spotlight: () => [SKIP_SPOTLIGHT],
       opening: () => [SKIP_OPENING],
       sandbox: (game) => panelButtons(chapterOf(game)),
       turning: (game) => [
         ...(game.turning.show === "intro"
-          ? storyCards(chapterOf(game), "intro", [BEGIN], game.chapter + 1)
+          ? storyCards(
+              chapterOf(game),
+              "intro",
+              [BEGIN],
+              numberOf(chapterOf(game), game.chapter),
+            )
           : []),
         ...(game.turning.show === "chapters"
           ? contentsCards(chapters, game.completed)
@@ -544,19 +560,27 @@ function contentsCards(chapters, completed) {
   })
   return [
     card,
-    ...chapters.map(({ key }, index) => ({
+    ...chapters.map(({ key, number }, index) => ({
       type: "ContentsEntry",
       id: `play-${key}`,
       label: `${key}.name`,
       event: "chapterPlay",
       payload: index,
-      number: index + 1,
+      number: number ?? index + 1,
       done: completed.includes(index),
       reached: index === reached,
       ...place(entries[index]),
     })),
     { type: "CardButton", ...BACK, ...place(back) },
   ]
+}
+
+/**
+ * A chapter's number as the player reads it: its place, counted from 1, unless it
+ * says otherwise, as one does when chapters before it are still to be built.
+ */
+export function numberOf({ number }, index) {
+  return number ?? index + 1
 }
 
 /** The spotlight is over, or skipped: the closing card, over the paused soup. */

@@ -54,6 +54,7 @@ export function soupType(soups) {
   /** A new soup for the entity's kind, tank and seed, noted in the address so a reload keeps it. */
   function restart(entity) {
     entity.strokes = []
+    entity.hand = null
     if (!entity.kind) {
       entity.soup = null
       return
@@ -76,9 +77,11 @@ export function soupType(soups) {
       seed,
       founder: founded ? founder : null,
     }),
-    input: ({ strokes }) => (strokes.length ? { strokes } : null),
+    input: ({ strokes, hand }) =>
+      strokes.length || hand ? { strokes, ...(hand && { hand }) } : null,
     useInput(entity, input) {
       entity.strokes = input?.strokes ?? []
+      entity.hand = input?.hand ?? null
     },
     replayRun(entity, { kind, tank, seed, founder }) {
       Object.assign(entity, { kind, tank, seed, founder })
@@ -146,11 +149,14 @@ export function soupType(soups) {
       // when the game is created
       if (!entity.soup || shownCard(api)) {
         entity.strokes = []
+        entity.hand = null
         return
       }
       const started = performance.now()
-      soups[entity.kind].stepSoup(entity.soup, { strokes: entity.strokes })
+      const { strokes, hand } = entity
+      soups[entity.kind].stepSoup(entity.soup, { strokes, hand })
       entity.strokes = []
+      entity.hand = null
       const ms = performance.now() - started
       entity.msPerTick += (ms - entity.msPerTick) * SMOOTHING
     },
@@ -160,24 +166,35 @@ export function soupType(soups) {
     },
   }
 
-  return [soup, recording, brushStrokes]
+  return [soup, recording, brushStrokes(soups)]
 }
 
 /**
  * Takes the brush's strokes at each tick, before the recording notes them; in a
  * replay the recording puts the player's in their place. The brush draws them on
  * the page: in a tank drawn zoomed in they are shorter in the tank's units.
+ *
+ * A soup steered by hand (its `handOf(soup, brush)`, chapter 7's) takes the
+ * brush's hold and presses as its `hand` instead, in the tank's units, or null when
+ * there is nothing to say, so a recording stays small.
  */
-function brushStrokes(type) {
-  return {
+function brushStrokes(soups) {
+  return (type) => ({
     tick(entity, dt, api) {
-      const strokes = api.getEntity("brush")?.strokes ?? []
-      entity.strokes = entity.soup
-        ? inTank(strokes, tankScale(entity.soup.params))
-        : strokes
+      const brush = api.getEntity("brush")
+      const strokes = brush?.strokes ?? []
+      const { soup, kind } = entity
+      const handOf = soup && soups[kind]?.handOf
+      // the hand stirs the water, or steers a cell, not both
+      entity.strokes = handOf
+        ? []
+        : soup
+          ? inTank(strokes, tankScale(soup.params))
+          : strokes
+      entity.hand = (handOf && brush && handOf(soup, brush)) ?? null
       type.tick?.(entity, dt, api)
     },
-  }
+  })
 }
 
 function inTank(strokes, scale) {

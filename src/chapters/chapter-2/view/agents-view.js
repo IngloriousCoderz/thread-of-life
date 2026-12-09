@@ -289,29 +289,52 @@ function strandPoints({ agents, tick }) {
     buffer = new Float32Array(agents.count * stride * 2)
   }
   for (let index = 0; index < agents.count; index++) {
-    const id = agents.id[index]
-    const angle =
-      hash(id) * Math.PI * 2 + tick * TUMBLE * (hash(id + 7919) * 2 - 1)
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    const length = strandLength(agents, index)
-    const phase = hash(id + 104729) * Math.PI * 2 + tick * WRIGGLE
-    const x = agents.x[index]
-    const y = -agents.z[index]
     const offset = index * stride
-    const first = firstSymbol(agents, index)
-    const middle = (first + GENOME_LENGTH) / 2
+    const frame = frameOf(agents, tick, index)
     for (let point = 0; point <= GENOME_LENGTH; point++) {
-      const along = ((point - middle) / (GENOME_LENGTH - first)) * length
-      const bend =
-        Math.sin((point / GENOME_LENGTH) * WAVES * Math.PI * 2 + phase) * WIGGLE
-      buffer[offset + point * 2] = x + dx * along - dy * bend
-      buffer[offset + point * 2 + 1] = y + dy * along + dx * bend
+      const [x, y] = pointOf(frame, point)
+      buffer[offset + point * 2] = x
+      buffer[offset + point * 2 + 1] = y
     }
-    buffer[offset + stride - 2] = -dy
-    buffer[offset + stride - 1] = dx
+    buffer[offset + stride - 2] = -frame.dy
+    buffer[offset + stride - 1] = frame.dx
   }
   return { buffer, stride }
+}
+
+/**
+ * Where a replicator's strand passes `along` its symbols (from 0 to the genome's
+ * length, so 2.5 is the middle of the third), on the page (y down), as it is drawn
+ * at `tick`: for chapter 2's opening, where chapter 1's bricks settle onto it.
+ */
+export function strandPointAt({ agents, tick }, index, along) {
+  return pointOf(frameOf(agents, tick, index), along)
+}
+
+/** How a replicator's strand lies at `tick`: where, which way, how long and how bent. */
+function frameOf(agents, tick, index) {
+  const id = agents.id[index]
+  const angle =
+    hash(id) * Math.PI * 2 + tick * TUMBLE * (hash(id + 7919) * 2 - 1)
+  const first = firstSymbol(agents, index)
+  return {
+    x: agents.x[index],
+    y: -agents.z[index],
+    dx: Math.cos(angle),
+    dy: Math.sin(angle),
+    length: strandLength(agents, index),
+    phase: hash(id + 104729) * Math.PI * 2 + tick * WRIGGLE,
+    first,
+    middle: (first + GENOME_LENGTH) / 2,
+  }
+}
+
+/** A point of a strand lying as `frame` says, `point` symbols along it. */
+function pointOf({ x, y, dx, dy, length, phase, first, middle }, point) {
+  const along = ((point - middle) / (GENOME_LENGTH - first)) * length
+  const bend =
+    Math.sin((point / GENOME_LENGTH) * WAVES * Math.PI * 2 + phase) * WIGGLE
+  return [x + dx * along - dy * bend, y + dy * along + dx * bend]
 }
 
 let buffer = new Float32Array(0)

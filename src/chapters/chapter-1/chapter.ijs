@@ -1,6 +1,7 @@
 import { createSoup, stepSoup } from "./sim/soup.js"
 import { NOT_YET } from "./sim/strands.js"
 import { TANKS } from "./sim/tanks.js"
+import { copyOf } from "./view/copy.js"
 import { renderSoup } from "./view/soup-view.js"
 
 /**
@@ -11,7 +12,8 @@ import { renderSoup } from "./view/soup-view.js"
  * Chapter 1's design.
  *
  * Its soup is its own (`sim/`): bricks as particles, not chapter 2's replicators.
- * Nothing is ever lost, so there is no game over.
+ * Nothing is ever lost, so there is no game over. Its spotlight shows the finished
+ * strand copying itself (`view/copy.js`).
  *
  * `progress` is how close the soup is to the goal, as a `count` out of a `goal`, for
  * the line under the HUD (`${key}.progress` in the catalogue), as in every chapter.
@@ -21,6 +23,7 @@ export const chapter1 = {
   tank: "grip",
   heights: { intro: 434, complete: 235 },
   isComplete: (soup) => soup.copyingAt !== NOT_YET,
+  spotlight: copyOf,
   progress: ({ longest, params }) => ({
     count: longest,
     goal: params.goalLength,

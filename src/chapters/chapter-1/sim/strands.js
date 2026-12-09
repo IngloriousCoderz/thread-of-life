@@ -197,10 +197,7 @@ export function breakStrands(soup, rng) {
  */
 export function checkGoal(soup) {
   const { strands, params } = soup
-  let longest = 0
-  for (let strand = 1; strand < strands.count; strand++) {
-    if (strands.length[strand] > strands.length[longest]) longest = strand
-  }
+  const longest = longestStrand(strands)
   soup.longest = strands.count ? strands.length[longest] : 0
   if (soup.copyingAt === NOT_YET && soup.longest >= params.goalLength) {
     soup.copyingAt = soup.tick
@@ -209,6 +206,15 @@ export function checkGoal(soup) {
 }
 
 export { NOT_YET }
+
+/** The longest strand's index; the first of them if several are as long. */
+export function longestStrand(strands) {
+  let longest = 0
+  for (let strand = 1; strand < strands.count; strand++) {
+    if (strands.length[strand] > strands.length[longest]) longest = strand
+  }
+  return longest
+}
 
 /** The bricks of a strand, in order. */
 export function strandBricks({ strands }, strand) {

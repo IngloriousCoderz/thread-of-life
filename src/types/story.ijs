@@ -17,7 +17,7 @@ import {
   storyCardHeight,
 } from "../view/card-view.js"
 import { contentsPlaces } from "../view/contents.js"
-import { SPOTLIGHT_LENGTH } from "../view/spotlight.js"
+import { lengthOf } from "../view/spotlight.js"
 import { coverButtonPlaces, turningLength } from "../view/stage.js"
 import { theme, THEME_NAMES, themeSet } from "../view/theme.js"
 
@@ -63,6 +63,12 @@ export function canQuit() {
  *   1's title card or the chapters, or closing back onto it (going back up) from
  *   them or from the game; what it opens onto is already there, drawn on its pages.
  *   Space or a click skips it.
+ * - "opening": before the title card, for chapters with an `opening(soupEntity)`
+ *   that finds something to show (chapter 2: chapter 1's strand becoming its first
+ *   replicator), a short scene over the paused soup, as a spotlight is: see the thing,
+ *   then read about it. It waits for the chapter's soup, then asks the chapter; with
+ *   nothing to show, or once its `phases` are over, the title card. Space, Esc's menu
+ *   aside, or a click skips it.
  * - "intro": the chapter's title card, the soup waiting; Space or "Begin" plays.
  * - "playing": until the chapter's goal is reached.
  * - "spotlight": the goal is reached and the soup stops there: the camera closes in on
@@ -110,15 +116,17 @@ export function story(chapters) {
 
   function start(entity, number, api) {
     entity.chapter = number
-    entity.state = "intro"
     entity.spotlight = null
-    const { tank, soup, founded = false } = chapterOf(entity)
+    const { tank, soup, founded = false, opening } = chapterOf(entity)
+    // what the opening shows is found once the chapter's soup is there
+    entity.opening = opening ? { time: 0, kind: null } : null
+    entity.state = opening ? "opening" : "intro"
     api.notify("chapterStart", {
       soup: soup.key,
       tank,
       founded,
     })
-    api.notify("resume")
+    api.notify(opening ? "pause" : "resume")
     notePageInAddress(
       chapterOf(entity).key,
       chapters.map(({ key }) => key),
@@ -129,6 +137,7 @@ export function story(chapters) {
   function titleOpen(entity, _, api) {
     entity.state = "title"
     entity.spotlight = null
+    entity.opening = null
     api.notify("chapterLeave")
     notePageInAddress(
       "",
@@ -175,7 +184,31 @@ export function story(chapters) {
   /** Retry after a game over: the chapter from the start, playing at once. */
   function retry(entity, _, api) {
     start(entity, entity.chapter, api)
+    entity.opening = null
     entity.state = "playing"
+    api.notify("resume")
+  }
+
+  /**
+   * The opening's seconds, over the paused soup. Its subject is found once the
+   * soup entity plays the chapter's soup; with none, straight to the title card.
+   */
+  function openingUpdate(entity, dt, api) {
+    if (!entity.opening.kind) {
+      const soupEntity = api.getEntity("soup")
+      const chapter = chapterOf(entity)
+      if (soupEntity.kind !== chapter.soup.key || !soupEntity.soup) return
+      const subject = chapter.opening(soupEntity)
+      if (!subject) {
+        closeOpening(entity, null, api)
+        return
+      }
+      entity.opening = { ...subject, time: 0 }
+    }
+    entity.opening.time += dt
+    if (entity.opening.time >= lengthOf(entity.opening)) {
+      closeOpening(entity, null, api)
+    }
   }
 
   function chaptersOpen(entity) {
@@ -233,6 +266,7 @@ export function story(chapters) {
         storyCards(chapterOf(game), "intro", [BACK], game.chapter + 1, "howTo"),
       playing: (game) => panelButtons(chapterOf(game)),
       spotlight: () => [SKIP_SPOTLIGHT],
+      opening: () => [SKIP_OPENING],
       sandbox: (game) => panelButtons(chapterOf(game)),
       turning: (game) => [
         ...(game.turning.show === "intro"
@@ -286,6 +320,12 @@ export function story(chapters) {
           globalThis.close?.()
         },
       },
+      opening: {
+        update: openingUpdate,
+        pauseToggle: closeOpening,
+        openingSkip: closeOpening,
+        menuOpen,
+      },
       intro: {
         pauseToggle: play("playing"),
         begin: play("playing"),
@@ -321,7 +361,8 @@ export function story(chapters) {
       spotlight: {
         update(entity, dt) {
           entity.spotlight.time += dt
-          if (entity.spotlight.time >= SPOTLIGHT_LENGTH) closeSpotlight(entity)
+          if (entity.spotlight.time >= lengthOf(entity.spotlight))
+            closeSpotlight(entity)
         },
         pauseToggle: closeSpotlight,
         spotlightSkip: closeSpotlight,
@@ -524,6 +565,16 @@ function closeSpotlight(entity) {
   entity.spotlight = null
 }
 
+/**
+ * The opening is over, or skipped, or has nothing to show: the title card, which
+ * holds the soup itself, so the soup is no longer paused.
+ */
+function closeOpening(entity, _, api) {
+  entity.state = "intro"
+  entity.opening = null
+  api.notify("resume")
+}
+
 /** A recorded session plays back: the soup alone, running. */
 function replayStart(entity, _, api) {
   entity.state = "replay"
@@ -538,6 +589,11 @@ const SKIP_SPOTLIGHT = {
   position: CARD.position,
   layer: CARD.layer,
   collisions: CARD.collisions,
+}
+const SKIP_OPENING = {
+  ...SKIP_SPOTLIGHT,
+  id: "skip-opening",
+  event: "openingSkip",
 }
 const PLAY = { id: "play", label: "title.play", event: "gameStart" }
 const QUIT = { id: "quit", label: "title.quit", event: "gameQuit" }

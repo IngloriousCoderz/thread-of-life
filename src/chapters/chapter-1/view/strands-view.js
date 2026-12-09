@@ -2,14 +2,14 @@ import { circle, drawBatched } from "@inglorious/renderer-2d/crowds/batch.js"
 
 import { theme, withAlpha } from "../../../view/theme.js"
 import { layOut, reachOf } from "../sim/shape.js"
-import { MAX_LENGTH } from "../sim/strands.js"
+import { longestStrand, MAX_LENGTH } from "../sim/strands.js"
 
 /**
  * How chapter 1's bricks and strands look: every brick a dot in its colour, a strand
  * a supple chain of them. It reads the soup and never changes it.
  */
 
-const BRICK_RADIUS = 3
+export const BRICK_RADIUS = 3
 const WAVE = 0.12 // how far the wave turns each bond, at most, in radians
 const WAVE_SPEED = 0.04 // radians per tick: it runs as the soup turns, and stops when paused
 const WAVE_LENGTH = 0.6 // radians of wave from one bond to the next
@@ -28,14 +28,14 @@ let points = new Float64Array(0) // every strand's bricks, laid out, reused betw
 export function drawStrands(
   ctx,
   { strands, tick },
-  ringed = longestOf(strands),
+  ringed = longestStrand(strands),
 ) {
   const { count, length, bricks, x, z } = strands
   const { BONDS, LONGEST, BRICKS } = stylesOf(theme.drop)
   if (points.length < count * MAX_LENGTH * 2) {
     points = new Float64Array(count * MAX_LENGTH * 2 * 2)
   }
-  const bend = (bond) => WAVE * Math.sin(tick * WAVE_SPEED + bond * WAVE_LENGTH)
+  const bend = waveAt(tick)
   for (let strand = 0; strand < count; strand++) {
     const laid = points.subarray(strand * MAX_LENGTH * 2)
     layOut(
@@ -105,11 +105,19 @@ function stylesOf(drop) {
 
 let styles = {}
 
-/** The longest strand's index. */
-function longestOf(strands) {
-  let longest = 0
-  for (let strand = 1; strand < strands.count; strand++) {
-    if (strands.length[strand] > strands.length[longest]) longest = strand
-  }
-  return longest
+/** A strand's bricks laid out as `drawStrands` draws them, around its centre, z up. */
+export function laidOut({ strands, tick }, strand) {
+  return layOut(
+    strands.bricks,
+    strand * MAX_LENGTH,
+    strands.length[strand],
+    strands.angle[strand],
+    new Float64Array(MAX_LENGTH * 2),
+    waveAt(tick),
+  )
+}
+
+/** The small wave running down every strand at `tick`, as a turn for each bond. */
+function waveAt(tick) {
+  return (bond) => WAVE * Math.sin(tick * WAVE_SPEED + bond * WAVE_LENGTH)
 }

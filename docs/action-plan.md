@@ -14,13 +14,19 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 | 7   | Chapter 1: bricks joining into the first replicator, zoomed in                                                      | Done    |
 | 8   | Game level: input recording and replay                                                                              | Done    |
 | 9   | Observatory and playtests: graphs, sessions with testers; criterion 5: people understand why the population changes | Skipped |
+| 10  | The cell phase design: game design document section (done 9/12/2026), technical design for cells                    | Started |
+| 11  | Run and tumble as a mockup, to test the fun of controlling a cell before any simulation                             | To do   |
+| 12  | Chapter 6, the pump: cells' `sim/`, batches for emergence and agency                                                | To do   |
+| 13  | The control switch, then chapter 7                                                                                  | To do   |
+| 14  | Chapters 8–9 and the ending                                                                                         | To do   |
 
 ## Next actions
 
 1. **Lesson from 5d, to keep in mind:** make fitness matter more, and be visible.
 2. **Step 9 skipped (8/12/2026):** no recorded sessions; friends play and report, and each report is fixed as it comes (Playtest feedback, below). `?debug=1` brings back the technical HUD.
-3. **Spotlights (game design document, Showing what happens):** chapter 4's ending is built; next the chapter 1 → 2 handover (chapter 1's strand copying itself, chapter 2 opening on it brick by brick, before the title card), then the other chapters one at a time, each with a screenshot scenario.
-4. **As friends' feedback comes in:** revisit the split of chapters 2–5 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
+3. **Spotlights (game design document, Showing what happens):** chapter 4's ending and the chapter 1 → 2 handover are built (`pnpm screenshots handover`; to check by hand: the pace, and whether the copy reads beside a strand that curls on itself); the other chapters can come one at a time, each with a screenshot scenario.
+4. **The cell phase (game design document, Second stretch of part 1: the cell):** next, the technical design for cells (step 10), then the run-and-tumble mockup (step 11).
+5. **As friends' feedback comes in:** revisit the split of chapters 2–5 (game design document, Chapters of the soup phase), especially if testers struggle with the brush or with how much the title card asks of them; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
 
 ## Playtest feedback (7/12/2026)
 
@@ -34,7 +40,7 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 - **Done:** "Keep hanging around" on the closing card; cards grow to fit their text (journal, Second playtest). To check: the cards on the tester's old MacBook.
 - **Done:** lighter intros and an everyday-words glossary (journal, Second playtest). To watch: whether the next testers read the card once and know what to do.
 - **Done:** "How to play" in the menu, the cycle's lesson in chapter 2 (journal, Second playtest). To watch: whether the ghost brush alone makes the cycle clear, and whether its label over the source's name reads well.
-- **A traits goal:** more mutation alone does not move the traits; shorter-lived strands do (journal, Second playtest). To decide: which trait, which chapter and which tank.
+- **A traits goal:** set aside (9/12/2026). What was learned: more mutation alone does not move the traits; shorter-lived strands do (journal, Second playtest).
 
 ## The closed book (8/12/2026)
 

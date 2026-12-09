@@ -103,9 +103,10 @@ export default {
       state: CHAPTER >= 0 ? "intro" : "title",
       chapter: Math.max(CHAPTER, 0), // the number of the chapter being played
       spotlight: null, // what the camera closes in on once the goal is reached
+      opening: null, // what a chapter shows before its title card, while it does
       turning: null, // the book opening or closing, while it does
       completed: [], // the chapters completed, by number from 0, read on `create`
-      updatesWhilePaused: true, // the spotlight's seconds run over the paused soup
+      updatesWhilePaused: true, // the spotlight's and the opening's seconds run over the paused soup
     },
 
     soup: {

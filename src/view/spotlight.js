@@ -17,6 +17,9 @@ import { smoothstep } from "@inglorious/utils/math/easing.js"
  * - act: the animation;
  * - rest: a breath, on what came of it;
  * - pullBack: back to the whole tank.
+ *
+ * A spotlight may bring `phases` of its own, some of these lasting longer: a copy
+ * assembling brick by brick needs more time than a division.
  */
 export const SPOTLIGHT_PHASES = {
   closeIn: 1.2,
@@ -37,8 +40,8 @@ const AFTER = 1
  * 0 for the whole tank, 1 close up, for `zoomOn`) and how far the animation has gone
  * (`act`, 0 before it starts, 1 once it is over, eased).
  */
-export function shotAt({ time }) {
-  const { name, progress } = phaseAt(SPOTLIGHT_PHASES, time)
+export function shotAt(spotlight) {
+  const { name, progress } = phaseAt(phasesOf(spotlight), spotlight.time)
   switch (name) {
     case "closeIn":
       return { closeness: progress, act: BEFORE }
@@ -51,6 +54,21 @@ export function shotAt({ time }) {
     default:
       return { closeness: CLOSE - progress, act: AFTER }
   }
+}
+
+/** A spotlight's phases: its own, or the usual ones. */
+export function phasesOf({ phases = SPOTLIGHT_PHASES }) {
+  return phases
+}
+
+/** How many seconds a spotlight, or an opening, lasts: its phases end to end. */
+export function lengthOf(subject) {
+  return durationOf(phasesOf(subject))
+}
+
+/** The opening being played, if any: see the story's "opening" state. */
+export function openingOf(api) {
+  return api?.getEntity("game")?.opening ?? null
 }
 
 /** The spotlight being played, if any: it stays while the menu is open over it. */

@@ -49,6 +49,7 @@ const CHAPTER_2 = [
 // Chapter 1's scenarios, with bricks.
 const CHAPTER_1 = [
   "chapter-1",
+  "handover",
   "chapter-1-it",
   "drag-hint",
   "legend-1",
@@ -566,6 +567,52 @@ const SCENARIOS = {
       width: right - left,
       height: bottom - top,
     })
+  },
+
+  // From chapter 1 to chapter 2: a 32-brick strand is laid in the middle of the tank
+  // and reaches the goal; chapter 1's spotlight shows it copying itself, then chapter
+  // 2's opening shows it becoming the first replicator, before the title card.
+  async handover({ page, shoot }) {
+    await page.keyboard.press("Space") // chapter 1's scenarios start on its card
+    await page.waitForTimeout(500)
+    await page.evaluate(async () => {
+      const { measure } = await import("/src/chapters/chapter-1/sim/strands.js")
+      const { soup } = window.engine._store.getEntity("soup")
+      const { strands } = soup
+      const founder = [..."31415926535897932384626433832795"].map(
+        (digit) => Number(digit) % 4,
+      )
+      strands.bricks.set(founder, 0)
+      strands.length[0] = founder.length
+      strands.x[0] = 400
+      strands.z[0] = 300
+      measure(strands, 0)
+      soup.copyingAt = soup.tick
+      soup.founder = founder
+      window.engine._store.notify("chapterComplete")
+    })
+    for (const [label, ms] of [
+      ["copy-close", 1500],
+      ["copy-assembling", 2000],
+      ["copy-peeling", 1800],
+    ]) {
+      await page.waitForTimeout(ms)
+      await shoot(`handover-${label}`)
+    }
+    await page.waitForTimeout(2000)
+    await page.evaluate(() => window.engine._store.notify("chapterNext"))
+    for (const [label, ms] of [
+      ["strand-building", 900],
+      ["strand-built", 1300],
+      ["strand-becoming", 1000],
+      ["strand-become", 700],
+      ["pulling-back", 800],
+    ]) {
+      await page.waitForTimeout(ms)
+      await shoot(`handover-${label}`)
+    }
+    await page.waitForTimeout(1500)
+    await shoot("handover-intro")
   },
 
   // Chapter 4's spotlight: a protocell of the line, full, is made to divide in the

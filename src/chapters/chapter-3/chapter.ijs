@@ -35,9 +35,9 @@ export const chapter3 = {
     population: countClan(soup.agents),
     needed: POPULATION,
   }),
-  isLost: (soup) =>
-    isLineLost(soup) ||
-    (deadSources(soup) >= GOAL && countClan(soup.agents) < POPULATION),
+  isLost: isLineLost,
+  isTimeUp: (soup) =>
+    deadSources(soup) >= GOAL && countClan(soup.agents) < POPULATION,
   lostCard: "chapter-3.gameOver",
   soup: chapter2.soup,
 }

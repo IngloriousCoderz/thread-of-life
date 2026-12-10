@@ -2,13 +2,17 @@
   "name": "Chapter 5: Pirate copies",
   "intro": {
     "title": "Pirate copies",
-    "text": "Copies are never perfect. Now and then one comes out without the part that does the copying, its [replicase](replicase). It can't copy itself, but its neighbours copy it, even faster than themselves: a [parasite](parasite). Parasites are the shorter strands.\n\nIn open water, parasites spread and can wipe out your line. Inside a [membrane](membrane), they can only use the replicators shut in with them: a sick protocell may die, but it dies alone. So carry your replicators into the lipids.",
-    "goal": "New goal: 10 protocells free of parasites at once."
+    "text": "Copies are never perfect. Now and then one comes out without the part that does the copying, its [replicase](replicase). It can't copy itself, but its neighbours copy it, even faster than themselves: a [parasite](parasite). Parasites are the shorter strands.\n\nIn open water, parasites spread and can wipe out your line. Inside a [membrane](membrane), they can only use the replicators shut in with them: a sick protocell may die, but it dies alone. So carry your replicators into the lipids by the other source, before your own one dies down.",
+    "goal": "New goal: 10 protocells free of parasites at once, before your source dies down, in 3 minutes."
   },
   "complete": {
     "title": "Ten protocells free of parasites",
     "text": "Parasites still arise in your line, and some protocells are lost to them. But each membrane keeps its parasites to itself: the healthy protocells divide on, and your line lives on through them. Chapter 5 is complete."
   },
-  "goal": "Goal: 10 protocells free of parasites at once.",
-  "progress": "Protocells free of parasites: {{count}} of {{goal}}"
+  "goal": "Goal: 10 protocells free of parasites at once, before your source dies down.",
+  "progress": "Protocells free of parasites: {{count}} of {{goal}}",
+  "gameOver": {
+    "title": "Out of time",
+    "text": "Your first source has died down before you had 10 protocells free of parasites. Wrap your replicators in membranes by the other source, and keep cycling the healthy protocells through its heat so they divide. You can start the chapter again."
+  }
 }

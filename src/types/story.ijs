@@ -80,8 +80,9 @@ export function canQuit() {
  *   on, "Next chapter" starts the next one.
  * - "sandbox": playing on after the goal.
  * - "gameOver": the line is lost (the chapter's `isLost`), while playing or playing
- *   on: a card over the paused soup, to try the chapter again from the start, or
- *   go back to the start screen.
+ *   on, or the chapter's time is up before its goal (its `isTimeUp`, while playing:
+ *   its own card, `lostCard`): a card over the paused soup, to try the chapter
+ *   again from the start, or go back to the start screen.
  * - "menu": Esc from any of those pauses under a menu (and so does leaving the tab
  *   while playing or playing on: whoever comes back finds the soup waiting): resume, how to play, next chapter (once
  *   this one is complete), restart the chapter, choose another, the language, the
@@ -271,7 +272,10 @@ export function story(chapters) {
           { text: `${chapterOf(game).key}.goal` },
         ),
       gameOver: (game) =>
-        gameOverCards([RETRY, TO_TITLE], chapterOf(game).lostCard),
+        gameOverCards(
+          [RETRY, TO_TITLE],
+          game.timeUp ? chapterOf(game).lostCard : undefined,
+        ),
       controls: () => controlsCards([BACK]),
       howTo: (game) =>
         storyCards(
@@ -357,10 +361,10 @@ export function story(chapters) {
         tick(entity, _, api) {
           const { soup } = api.getEntity("soup")
           if (!soup) return
-          if (chapterOf(entity).isLost?.(soup)) api.notify("lineLost")
-          else if (chapterOf(entity).isComplete(soup)) {
-            api.notify("chapterComplete")
-          }
+          const chapter = chapterOf(entity)
+          if (chapter.isLost?.(soup)) api.notify("lineLost")
+          else if (chapter.isComplete(soup)) api.notify("chapterComplete")
+          else if (chapter.isTimeUp?.(soup)) api.notify("timeUp")
         },
 
         chapterComplete(entity, _, api) {
@@ -377,6 +381,7 @@ export function story(chapters) {
         },
 
         lineLost: gameOver,
+        timeUp,
         menuOpen,
         visibilityChange: menuOnLeave,
       },
@@ -776,9 +781,9 @@ export function storyCards(
 }
 
 /**
- * The game over card: what happened, and its buttons side by side. A chapter that
- * can be lost otherwise than by dying out says so in its own card (its `lostCard`,
- * a catalogue key with a `title` and a `text`).
+ * The game over card: what happened, and its buttons side by side. A chapter whose
+ * time can run out says so in its own card (its `lostCard`, a catalogue key with a
+ * `title` and a `text`).
  */
 function gameOverCards(buttons, keys = "gameOver") {
   const card = {
@@ -829,10 +834,19 @@ function menuReturn(entity) {
   entity.state = "menu"
 }
 
-/** The line is lost: the game over card, over the paused soup. */
+/**
+ * The line is lost, or the chapter's time is up without its goal (`timeUp`): the
+ * game over card, over the paused soup.
+ */
 function gameOver(entity, _, api) {
   entity.state = "gameOver"
+  entity.timeUp = false
   api.notify("pause")
+}
+
+function timeUp(entity, payload, api) {
+  gameOver(entity, payload, api)
+  entity.timeUp = true
 }
 
 /** A handler that moves the game to a playing state and lets the soup run. */

@@ -372,7 +372,13 @@ describe("game", () => {
     game.notify("chapterComplete").advance(0.1)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 3, "chapter 4")
-    game.check(game.entity("soup").tank === "base", "with lipids")
+    game.check(game.entity("soup").tank === "membranes", "with lipids")
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening?.kind === "countdown",
+      "its source counting down",
+    )
+    game.press("Space") // skips it
 
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
@@ -631,7 +637,7 @@ describe("game over", () => {
     const empty = createSoup({ seed: 1, parameters: { initialAgents: 0 } })
     const alive = createSoup({ seed: 1 })
 
-    for (const chapter of [chapter2, chapter3, chapter5]) {
+    for (const chapter of [chapter2, chapter3, chapter4, chapter5]) {
       expect(chapter.isLost(empty)).toBe(true)
       expect(chapter.isLost(alive)).toBe(false)
     }
@@ -651,6 +657,29 @@ describe("game over", () => {
     game.check(game.entity("game").chapter === 1, "the same chapter")
     game.check(game.entity("soup").soup.tick < 10, "from a fresh soup")
     game.check(!game.entity("game").paused, "running")
+  })
+
+  test("a chapter whose time is up says so on its own card, and only while playing", () => {
+    const game = atChapter("chapter-4")
+    game.press("Space").advance(0.1)
+    game.check(game.entity("game").state === "playing", "playing")
+    const { environment } = game.entity("soup").soup
+    const [dead] = environment.sources.splice(0, 1)
+    environment.sources.push({ ...dead, id: environment.nextSourceId++ })
+    game.advance(0.1)
+    game.check(game.entity("game").state === "gameOver", "game over")
+    game.check(
+      game.entity("gameOver").title === "chapter-4.gameOver.title",
+      "its own card",
+    )
+
+    pressButton(game, "retry")
+    game.check(game.entity("game").state === "playing", "playing again")
+    game.notify("lineLost").advance(0.1)
+    game.check(
+      game.entity("gameOver").title === "gameOver.title",
+      "dying out keeps the usual card",
+    )
   })
 
   test("the line can be lost after the goal too", () => {
@@ -779,7 +808,7 @@ describe("start screen", () => {
     dieDown()
     expect(deadSources(soup)).toBe(1)
     expect(chapter3.isComplete(soup)).toBe(false)
-    expect(chapter3.isLost(soup)).toBe(false)
+    expect(chapter3.isTimeUp(soup)).toBe(false)
     dieDown()
     // 50 replicators to start with: just enough
     expect(chapter3.progress(soup)).toMatchObject({
@@ -787,11 +816,12 @@ describe("start screen", () => {
       needed: 50,
     })
     expect(chapter3.isComplete(soup)).toBe(true)
-    expect(chapter3.isLost(soup)).toBe(false)
+    expect(chapter3.isTimeUp(soup)).toBe(false)
 
     soup.agents.count = 49
     expect(chapter3.isComplete(soup)).toBe(false)
-    expect(chapter3.isLost(soup)).toBe(true)
+    expect(chapter3.isTimeUp(soup)).toBe(true)
+    expect(chapter3.isLost(soup)).toBe(false) // only the time is up: no game over playing on
   })
 
   test("chapter 4 is won once a protocell of the line has divided, and counts them", () => {
@@ -815,6 +845,30 @@ describe("start screen", () => {
     expect(chapter4.progress(soup)).toEqual({ count: 1, goal: 1 })
     inCell(1) // the other half of the division: the counter stays at the goal
     expect(chapter4.progress(soup)).toEqual({ count: 1, goal: 1 })
+  })
+
+  test("chapters 4 and 5 count down 3 minutes on their home source, by the other's lipids", () => {
+    for (const [chapter, tank] of [
+      [chapter4, "membranes"],
+      [chapter5, "parasites"],
+    ]) {
+      expect(chapter.tank).toBe(tank)
+      const soup = createSoup({ seed: 1, parameters: TANKS[tank] })
+      const [home, other] = soup.environment.sources
+      expect(home.born + home.lifespan).toBe(5400)
+      expect(isFading(home, 1)).toBe(true)
+      expect(isFading(other, 5400)).toBe(false)
+      const [lipids] = soup.environment.lipidZones
+      expect(Math.hypot(lipids.x - other.x, lipids.z - other.z)).toBeLessThan(
+        Math.hypot(lipids.x - home.x, lipids.z - home.z),
+      )
+      expect(chapter.isTimeUp(soup)).toBe(false)
+      const { environment } = soup
+      const [dead] = environment.sources.splice(0, 1)
+      environment.sources.push({ ...dead, id: environment.nextSourceId++ })
+      expect(chapter.isTimeUp(soup)).toBe(true)
+      expect(chapter.isLost(soup)).toBe(false)
+    }
   })
 
   test("chapter 5 is won with 10 protocells free of parasites", () => {

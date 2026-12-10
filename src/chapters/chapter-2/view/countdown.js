@@ -6,12 +6,12 @@ import { isFading } from "../../../sim/environment.js"
 import { theme, withAlpha } from "../../../view/theme.js"
 
 /**
- * Chapter 3's opening, before its title card: close on the line's home source, its
+ * Chapters 3 and 4's opening, before the title card: close on the line's home source, its
  * crowd wriggling round it (time runs on in the drawing, not in the soup); the
  * source's countdown is set going, its timer ring sweeping round to full; then the
  * camera pulls back to the whole tank, the ring shrinking to the game's own
  * (`drawSourceTimers`), which carries on running down once the chapter starts: the
- * source is dying from the first tick (tank `migration`). Played over the paused
+ * source is dying from the first tick (tanks `migration` and `membranes`). Played over the paused
  * soup by the story's "opening" state; like a spotlight, it never changes the soup.
  *
  * Its phases, in seconds:
@@ -37,7 +37,7 @@ const RING = { reach: 1.4, width: 2 }
 const GAME_RING = { reach: 0.6, width: 2 } // `drawSourceTimers`', its width on the page
 
 /**
- * What chapter 3 opens on: its first source, where the line starts, if its fade
+ * What chapters 3 and 4 open on: the first source, where the line starts, if its fade
  * has begun (or begins with the next tick).
  */
 export function countdownOf({ soup }) {

@@ -2,13 +2,17 @@
   "name": "Capitolo 5: Copie pirata",
   "intro": {
     "title": "Copie pirata",
-    "text": "Le copie non sono mai perfette. Ogni tanto ne esce una senza la parte che fa le copie, la sua [replicasi](replicase). Non sa copiarsi da sola, ma i vicini la copiano, e perfino più in fretta di se stessi: un [parassita](parasite). I parassiti sono i filamenti più corti.\n\nIn acqua aperta i parassiti si diffondono e possono spazzare via la tua linea. Dentro una [membrana](membrane) possono usare solo i replicatori chiusi con loro: una protocellula malata può morire, ma muore da sola. Quindi porta i tuoi replicatori tra i lipidi.",
-    "goal": "Nuovo obiettivo: 10 protocellule senza parassiti insieme."
+    "text": "Le copie non sono mai perfette. Ogni tanto ne esce una senza la parte che fa le copie, la sua [replicasi](replicase). Non sa copiarsi da sola, ma i vicini la copiano, e perfino più in fretta di se stessi: un [parassita](parasite). I parassiti sono i filamenti più corti.\n\nIn acqua aperta i parassiti si diffondono e possono spazzare via la tua linea. Dentro una [membrana](membrane) possono usare solo i replicatori chiusi con loro: una protocellula malata può morire, ma muore da sola. Quindi porta i tuoi replicatori tra i lipidi accanto all'altra sorgente, prima che la tua si spenga.",
+    "goal": "Nuovo obiettivo: 10 protocellule senza parassiti insieme, prima che la tua sorgente si spenga, fra 3 minuti."
   },
   "complete": {
     "title": "Dieci protocellule senza parassiti",
     "text": "I parassiti nascono ancora nella tua linea, e alcune protocellule si perdono. Ma ogni membrana tiene per sé i suoi parassiti: le protocellule sane continuano a dividersi, e la tua linea vive attraverso di loro. Il capitolo 5 è completo."
   },
-  "goal": "Obiettivo: 10 protocellule senza parassiti insieme.",
-  "progress": "Protocellule senza parassiti: {{count}} su {{goal}}"
+  "goal": "Obiettivo: 10 protocellule senza parassiti insieme, prima che la tua sorgente si spenga.",
+  "progress": "Protocellule senza parassiti: {{count}} su {{goal}}",
+  "gameOver": {
+    "title": "Tempo scaduto",
+    "text": "La tua prima sorgente si è spenta prima che avessi 10 protocellule senza parassiti. Avvolgi i tuoi replicatori nelle membrane accanto all'altra sorgente, e continua a far girare le protocellule sane nel suo caldo, così che si dividano. Puoi ricominciare il capitolo."
+  }
 }

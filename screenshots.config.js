@@ -225,6 +225,27 @@ const SCENARIOS = {
     )
     await context.shoot("chapter-3-too-few")
   },
+  // Chapter 4's: chapter 3's countdown on the home source, then its title card and
+  // the tank, the lipids beside the other source; nobody playing, the time-up card
+  // at 3 minutes.
+  async "chapter-4-opening"(context) {
+    await playOpening(context, 3, "chapter-4-opening", [
+      ["setting", 1700],
+      ["pulling-back", 2600],
+    ])
+    await context.shoot("chapter-4-intro")
+    await context.page.keyboard.press("Space")
+    await context.page.waitForTimeout(3000)
+    await context.shoot("chapter-4-playing")
+    for (let step = 0; step < 4; step++)
+      await context.page.keyboard.press("ArrowRight")
+    await context.page.waitForFunction(
+      () => window.engine._store.getEntity("game").state === "gameOver",
+      null,
+      { timeout: 30000 },
+    )
+    await context.shoot("chapter-4-out-of-time")
+  },
   // Chapter 5's: a copy assembling beside a replicator, dropping its replicase.
   "chapter-5-opening": (context) =>
     playOpening(context, 4, "chapter-5-opening", [

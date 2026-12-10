@@ -16,8 +16,17 @@ const evenSource = {
 // For ever: no lifespan, and no new sources.
 const forEver = { sourcesAlive: 0 }
 
+const membranes = {
+  sources: DEFAULT_PARAMETERS.sources.map((source, index) =>
+    index === 0 ? { ...source, lifespan: 18000, age: 12600 } : source,
+  ),
+  sourcesAlive: 0,
+  lipidZones: [{ x: 520, z: 300, radius: 60, rate: 0.5 }],
+  cellSplit: 5,
+}
+
 export const TANKS = {
-  // The game: hot sources that are born, die down and are replaced (chapter 4).
+  // The game: hot sources that are born, die down and are replaced (chapters 6 and 7).
   base: {},
 
   // The game without lipids, so no protocells: migration alone (chapter 3). Two
@@ -50,9 +59,17 @@ export const TANKS = {
     lipidZones: [],
   },
 
-  // The game with parasites: a copy may drop its replicase (chapter 5), and a few
-  // of the first replicators already have, so parasites are there from the start.
-  parasites: { replicaseLoss: 3, initialParasites: 5 },
+  // Protocells against the clock (chapter 4): the home source dies down from the
+  // first tick, dead at 3 minutes (a life of 18,000 ticks, 5,400 into it at the start,
+  // whose last 30% is its fade); no new source appears. The lipids lie beside the
+  // other source, so the line must be carried there, wrapped, and cycled through its
+  // heat; a protocell divides past 5 replicators, so it can do so in time.
+  membranes,
+
+  // Chapter 4's tank with parasites: a copy may drop its replicase (chapter 5), and
+  // a few of the first replicators already have, so parasites are there from the
+  // start.
+  parasites: { ...membranes, replicaseLoss: 3, initialParasites: 5 },
 
   // Chapter 5's tank with the lipids on the first source, so membranes form among
   // the parasites without a player: for watching protocells get infected.

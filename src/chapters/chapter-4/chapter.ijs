@@ -1,6 +1,8 @@
 import { chapter2, isLineLost } from "../chapter-2/chapter.ijs"
 import { NO_HOST } from "../chapter-2/sim/protocells.js"
 import { isReplicator, PLAYER_CLAN } from "../chapter-2/sim/replicators.js"
+import { countdownOf } from "../chapter-2/view/countdown.js"
+import { deadSources } from "../chapter-3/chapter.ijs"
 
 const GOAL = 1
 
@@ -55,16 +57,20 @@ export function latestDivision({ agents, cells }) {
 }
 
 /**
- * Chapter 4, "Am I getting fat?": the game's `base` tank, chapter 3's with lipids,
- * the fat membranes are made of; won when the player's line lives in a protocell
- * born of a division, the first stable protocell. Its spotlight shows that division.
+ * Chapter 4, "Am I getting fat?": the `membranes` tank, where the home source dies
+ * down from the first tick, dead at 3 minutes, and the lipids, the fat membranes
+ * are made of, lie beside the other source. Won when the player's line lives in a
+ * protocell born of a division, the first stable protocell; lost if the home source
+ * dies first (its own game over card, `lostCard`). Its spotlight shows that
+ * division.
  *
- * It plays chapter 2's soup, which already has protocells: only the tank and the
- * texts differ.
+ * It plays chapter 2's soup, which already has protocells: only the tank, the texts
+ * and its opening differ (chapter 3's `countdown.js`: the home source's countdown).
  */
 export const chapter4 = {
   key: "chapter-4",
-  tank: "base",
+  tank: "membranes",
+  opening: countdownOf,
   heights: { intro: 456, complete: 235 },
   isComplete: (soup) => dividedProtocells(soup) >= GOAL,
   // capped at the goal: both halves of a division count, so one division reads 2
@@ -74,5 +80,7 @@ export const chapter4 = {
   }),
   spotlight: latestDivision,
   isLost: isLineLost,
+  isTimeUp: (soup) => deadSources(soup) > 0,
+  lostCard: "chapter-4.gameOver",
   soup: chapter2.soup,
 }

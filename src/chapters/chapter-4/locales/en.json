@@ -2,13 +2,17 @@
   "name": "Chapter 4: Am I getting fat?",
   "intro": {
     "title": "Am I getting fat?",
-    "text": "Sources still come and go, so keep moving. But there's something new in the soup: [lipids](lipid), tiny bits of fat, the hazy yellow water.\n\nBring your replicators to the lipids, and one may get wrapped in a bubble of fat, a [membrane](membrane): that's a [protocell](protocell). Inside, replicators last longer, but they still need the heat: carry the protocell to a source and back out. With enough lipids and replicators, it splits in two.",
-    "goal": "New goal: a protocell that divides in two."
+    "text": "Your source is already cooling, and this time no new one will bubble up. But there's something new in the soup: [lipids](lipid), tiny bits of fat, the hazy yellow water beside the other source.\n\nCarry your replicators to the lipids, and one may get wrapped in a bubble of fat, a [membrane](membrane): that's a [protocell](protocell). Inside, replicators last longer, but they still need the heat: take the protocell into the source and back out. With enough lipids and replicators, it splits in two.",
+    "goal": "New goal: a protocell that divides in two, before your source dies down, in 3 minutes."
   },
   "complete": {
     "title": "The first stable protocell",
     "text": "One of your protocells has grown and divided in two: its replicators now live, copy and die together, and groups of them are selected as a whole. Chapter 4 is complete."
   },
-  "goal": "Goal: a protocell that divides in two.",
-  "progress": "Protocells that have divided: {{count}} of {{goal}}"
+  "goal": "Goal: a protocell that divides in two, before your source dies down.",
+  "progress": "Protocells that have divided: {{count}} of {{goal}}",
+  "gameOver": {
+    "title": "Out of time",
+    "text": "Your first source has died down, and none of your protocells has divided yet. Carry replicators to the lipids by the other source, then take their protocells into its heat and back out, again and again. You can start the chapter again."
+  }
 }

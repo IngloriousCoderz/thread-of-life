@@ -2,13 +2,17 @@
   "name": "Capitolo 4: Ti sembra che stia ingrassando?",
   "intro": {
     "title": "Ti sembra che stia ingrassando?",
-    "text": "Le sorgenti vanno e vengono ancora, quindi non fermarti. Ma nella zuppa c'è una novità: i [lipidi](lipid), briciole di grasso, l'acqua gialla e velata.\n\nPorta i tuoi replicatori tra i lipidi, e uno potrebbe finire avvolto in una bolla di grasso, una [membrana](membrane): ecco una [protocellula](protocell). Dentro, i replicatori durano di più, ma hanno ancora bisogno del caldo: porta la protocellula a una sorgente e poi di nuovo fuori. Con abbastanza lipidi e replicatori, si divide in due.",
-    "goal": "Nuovo obiettivo: una protocellula che si divida in due."
+    "text": "La tua sorgente si sta già raffreddando, e stavolta non ne nascerà un'altra. Ma nella zuppa c'è una novità: i [lipidi](lipid), briciole di grasso, l'acqua gialla e velata accanto all'altra sorgente.\n\nPorta i tuoi replicatori tra i lipidi, e uno potrebbe finire avvolto in una bolla di grasso, una [membrana](membrane): ecco una [protocellula](protocell). Dentro, i replicatori durano di più, ma hanno ancora bisogno del caldo: porta la protocellula dentro la sorgente e poi di nuovo fuori. Con abbastanza lipidi e replicatori, si divide in due.",
+    "goal": "Nuovo obiettivo: una protocellula che si divida in due, prima che la tua sorgente si spenga, fra 3 minuti."
   },
   "complete": {
     "title": "La prima protocellula stabile",
     "text": "Una delle tue protocellule è cresciuta e si è divisa in due: i suoi replicatori ora vivono, si copiano e muoiono insieme, e i loro gruppi vengono selezionati come un tutt'uno. Il capitolo 4 è completo."
   },
-  "goal": "Obiettivo: una protocellula che si divida in due.",
-  "progress": "Protocellule che si sono divise: {{count}} su {{goal}}"
+  "goal": "Obiettivo: una protocellula che si divida in due, prima che la tua sorgente si spenga.",
+  "progress": "Protocellule che si sono divise: {{count}} su {{goal}}",
+  "gameOver": {
+    "title": "Tempo scaduto",
+    "text": "La tua prima sorgente si è spenta, e nessuna delle tue protocellule si è ancora divisa. Porta i replicatori tra i lipidi accanto all'altra sorgente, poi porta le loro protocellule nel suo caldo e di nuovo fuori, più e più volte. Puoi ricominciare il capitolo."
+  }
 }

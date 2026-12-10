@@ -12,18 +12,23 @@ const INTRO_TICKS = 600 // names stay up for the first 20 seconds at 1×
 export const HOVER_REACH = 10
 const FONT_SIZE = 13
 
-/** The places worth naming, each with its `kind`: sources, mineral surfaces and lipid zones. */
+/**
+ * The places worth naming, each with its `kind`: sources (born already), mineral
+ * surfaces and lipid zones.
+ */
 export function placeLabels({ environment, tick }) {
   return [
-    ...environment.sources.map((place) => {
-      const news = sourceNews(place, tick)
-      return {
-        ...place,
-        kind: "source",
-        name: news ?? t("places.hotSource"),
-        always: Boolean(news),
-      }
-    }),
+    ...environment.sources
+      .filter((place) => tick >= place.born)
+      .map((place) => {
+        const news = sourceNews(place, tick)
+        return {
+          ...place,
+          kind: "source",
+          name: news ?? t("places.hotSource"),
+          always: Boolean(news),
+        }
+      }),
     ...environment.minerals.map((place) => ({
       ...place,
       kind: "mineral",

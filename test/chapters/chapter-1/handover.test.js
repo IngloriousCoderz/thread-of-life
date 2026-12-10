@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest"
 import { createSoup as createBricks } from "@/chapters/chapter-1/sim/soup.js"
 import { longestStrand } from "@/chapters/chapter-1/sim/strands.js"
 import { copyOf } from "@/chapters/chapter-1/view/copy.js"
+import { GENOME_LENGTH } from "@/chapters/chapter-2/sim/genome.js"
 import { createSoup } from "@/chapters/chapter-2/sim/soup.js"
 import {
   FOUNDING_PHASES,
@@ -32,17 +33,20 @@ describe("from chapter 1 to chapter 2", () => {
     expect(lengthOf(subject)).toBeGreaterThan(lengthOf({}))
   })
 
-  test("chapter 2 opens on its first replicator only when founded on a strand", () => {
+  test("chapter 2 opens on chapter 1's strand, or without it on its first replicator's genome", () => {
     const founded = createSoup({ seed: 1, founder: FOUNDER })
     const plain = createSoup({ seed: 1 })
 
     expect(
       foundingOf({ soup: founded, founded: true, founder: FOUNDER }),
     ).toMatchObject({ kind: "founding", founder: FOUNDER })
+    const own = Array.from(plain.agents.genomes.subarray(0, GENOME_LENGTH))
     expect(
       foundingOf({ soup: plain, founded: false, founder: null }),
-    ).toBeNull()
-    expect(foundingOf({ soup: plain, founded: true, founder: null })).toBeNull()
+    ).toMatchObject({ kind: "founding", founder: own })
+    expect(
+      foundingOf({ soup: plain, founded: true, founder: null }),
+    ).toMatchObject({ founder: own })
   })
 
   test("the strand builds up close, becomes the replicator, then the camera pulls back", () => {

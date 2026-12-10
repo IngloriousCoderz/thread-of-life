@@ -32,6 +32,8 @@ Every mechanic must respect these four rules: if a design choice breaks them, th
 
 ## Game structure
 
+**Every chapter meets five rules.** It lasts more than a few seconds and less than too many minutes; doing nothing, or doing the wrong thing, loses; doing the right thing wins; the goal is easy to understand, or explained; and doing nothing feels risky, so the player acts out of a threat, not boredom. A chapter that breaks one is fixed by tuning its parameters, not by adding mechanics.
+
 The game alternates two levels, joined by the passage from one generation to the next.
 
 |                | Action level                                        | Strategic level                                                  |
@@ -48,31 +50,31 @@ The game alternates two levels, joined by the passage from one generation to the
 
 The book is told in chapters, each bringing **one new idea** and its goal. A title card is two short paragraphs and the goal: a light opening, then what to do; the science goes on the closing card, once the player has seen it happen. Glossary definitions use everyday words only. While playing, one line at the top left says how close the goal is.
 
-**Showing what happens.** A card saying a protocell has divided is not seeing it. At the goal the soup freezes, the camera closes in on what reached it, an animation shows what happened, the camera pulls back, then the closing card (the _spotlight_). Openings play before the title card. A click or Space skips either. Proposed for each chapter, with ✓ where built:
+**Showing what happens.** A card saying a protocell has divided is not seeing it. At the goal the soup freezes, the camera closes in on what reached it, an animation shows what happened, the camera pulls back, then the closing card (the _spotlight_). Every chapter has an opening where it is worth it, before the title card, whether the player comes from the chapter before or from the chapters' list. A click or Space skips either. Proposed for each chapter, with ✓ where built:
 
-| Chapter | Opening                                                                                             | Ending                                                                         |
-| ------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1       | —                                                                                                   | The 32-brick strand: a copy assembles along it and peels off ✓                 |
-| 2       | Chapter 1's strand turning into a replicator as the camera pulls back ✓                             | The 100th copy born close up, then the colony around the source                |
-| 3       | The convection ring turning: the cycle the player ran by hand                                       | The second source going cold, the colony alive at its new source               |
-| 4       | The lipid haze                                                                                      | The first division ✓                                                           |
-| 5       | A parasite next to a replicator, the shorter strand plain to see                                    | The 10 healthy protocells lit one by one, an infected one bursting alone       |
-| 6       | A protocell's replicators linking into one ring, the chromosome; the membrane firming into a cell's | A cell dividing far from every source                                          |
-| 7       | The first cell with a flagellum, its tail beating; the brush's gilt ring settles round it           | The line pulled back: hundreds of cells, the player's one of them              |
-| 8       | Green mats in the corner of the tank, bubbling oxygen                                               | The line's cells living on in water the oxygen has filled                      |
-| 9       | A host and a partner side by side, hydrogen passing between them                                    | A partner inside; the host divides, a lodger in each daughter: it is inherited |
+| Chapter | Opening                                                                                                                        | Ending                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 1       | —                                                                                                                              | The 32-brick strand: a copy assembles along it and peels off ✓                 |
+| 2       | Chapter 1's strand (from the chapters' list, the replicator's own genome) turning into a replicator as the camera pulls back ✓ | The 100th copy born close up, then the colony around the source                |
+| 3       | The home source's countdown set going, its crowd round it; it carries on in the game ✓                                         | The second source going cold, the colony alive at its new source               |
+| 4       | The lipid haze                                                                                                                 | The first division ✓                                                           |
+| 5       | A copy assembling beside a replicator; it peels off, drops its replicase and becomes a parasite, its red halo coming ✓         | The 10 healthy protocells lit one by one, an infected one bursting alone       |
+| 6       | A protocell's replicators linking into one ring, the chromosome; the membrane firming into a cell's ✓                          | A cell dividing far from every source                                          |
+| 7       | The player's cell growing its flagellum, limp, then beating; the hand's gilt ring closes in round it ✓                         | The line pulled back: hundreds of cells, the player's one of them              |
+| 8       | Green mats in the corner of the tank, bubbling oxygen                                                                          | The line's cells living on in water the oxygen has filled                      |
+| 9       | A host and a partner side by side, hydrogen passing between them                                                               | A partner inside; the host divides, a lodger in each daughter: it is inherited |
 
 ## Part 1, first stretch: the primordial soup
 
 Replicators do not move by themselves, so the player starts as the environment: a divine touch that makes currents in the soup with a finger or the mouse, bringing replicators to the bricks they need, through the hot-cold cycle near a hot source, onto mineral surfaces; copying errors make variants, and the faster or more stable displace the others without the player choosing who wins.
 
-| Chapter                                      | New idea                                                                                       | What it teaches                                                       | Goal                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------- |
-| 1 "Waiter, there's a replicator in my soup!" | Bricks join into strands on a mineral surface or in a warm pore, and break apart in open water | Chance, conditions and time: nobody designed the first replicator     | A strand 32 bricks long                 |
-| 2 "It's getting hot in here"                 | Copying, by the hot-cold cycle the player runs by hand (a source without its convection ring)  | Copying errors make variants; the fastest and most stable win         | 100 replicators                         |
-| 3 "Get a room!"                              | Short-lived sources and migration; each source's ring now runs the cycle                       | Drift and the founder effect; colonies adapting to their source's mix | The line outlives two sources           |
-| 4 "Am I getting fat?"                        | Lipids and membranes                                                                           | Groups shut in together are selected as a whole                       | The first stable protocell              |
-| 5 "Pirate copies"                            | Parasites                                                                                      | Compartments protect from parasites (stochastic corrector)            | 10 protocells free of parasites at once |
+| Chapter                                      | New idea                                                                                       | What it teaches                                                       | Goal                                                  |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1 "Waiter, there's a replicator in my soup!" | Bricks join into strands on a mineral surface or in a warm pore, and break apart in open water | Chance, conditions and time: nobody designed the first replicator     | A strand 32 bricks long                               |
+| 2 "It's getting hot in here"                 | Copying, by the hot-cold cycle the player runs by hand (a source without its convection ring)  | Copying errors make variants; the fastest and most stable win         | 100 replicators                                       |
+| 3 "Get a room!"                              | Short-lived sources and migration; each source's ring now runs the cycle                       | Drift and the founder effect; colonies adapting to their source's mix | 50 replicators when two sources have died (2 minutes) |
+| 4 "Am I getting fat?"                        | Lipids and membranes                                                                           | Groups shut in together are selected as a whole                       | The first stable protocell                            |
+| 5 "Pirate copies"                            | Parasites                                                                                      | Compartments protect from parasites (stochastic corrector)            | 10 protocells free of parasites at once               |
 
 - **Titles.** Jokes about the chapter's new idea, as in Ratchet & Clank's: the innocent reading literally describes the chapter, so a child reads it straight and only an adult catches the double meaning. Spares: "You don't own the copyright", "All rights reserved"; "Multiple organisms" is saved for part 2.
 - **Chapter 1.** Zoomed in on single bricks. **The player brings bricks together, but chance decides which brick bonds where:** if the player composed the sequence, the first lesson would be the design mistake. No inheritance yet, so no selection: chemistry, presented as one of the hypotheses (clays, Ferris; heated pores, Braun). The finished strand founds chapter 2's line: a strand rich in C founds a stable line, one rich in A a fast one (founder effect). Played for 2–4 minutes.

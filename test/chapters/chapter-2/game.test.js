@@ -15,6 +15,7 @@ import { chapter3, deadSources } from "@/chapters/chapter-3/chapter.ijs"
 import { chapter4 } from "@/chapters/chapter-4/chapter.ijs"
 import { chapter5 } from "@/chapters/chapter-5/chapter.ijs"
 import gameConfig, { CHAPTERS } from "@/game.ijs"
+import { isFading } from "@/sim/environment.js"
 import { hudText } from "@/types/hud.ijs"
 import { SPOTLIGHT_LENGTH } from "@/view/spotlight.js"
 import { toTank } from "@/view/world-view.js"
@@ -351,7 +352,14 @@ describe("game", () => {
 
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 2, "chapter 3")
-    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(game.entity("game").state === "opening", "on its opening")
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening.kind === "countdown",
+      "its source counting down",
+    )
+    game.press("Space")
+    game.check(game.entity("game").state === "intro", "then its title card")
     game.check(
       game.entity("intro").title === "chapter-3.intro.title",
       "its own card",
@@ -371,6 +379,12 @@ describe("game", () => {
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 4, "chapter 5")
     game.check(game.entity("soup").tank === "parasites", "with parasites")
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening?.kind === "parasite",
+      "opening on a parasite's birth",
+    )
+    game.press("Space") // skips it
 
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
@@ -394,6 +408,12 @@ describe("game", () => {
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 6, "chapter 7")
     game.check(game.entity("soup").kind === "chapter-7", "with its own soup")
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening?.kind === "flagellum",
+      "opening on its flagellum",
+    )
+    game.press("Space") // skips it
 
     game.press("Space").advance(0.1)
     game.notify("chapterComplete").advance(0.1)
@@ -561,14 +581,16 @@ describe("game", () => {
     game.press("Escape").advance(0.1)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 2, "chapter 3")
-    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(game.entity("game").state === "opening", "on its opening")
   })
 
   test("the menu restarts the chapter", () => {
     game.advance(2)
     game.press("Escape").advance(0.1)
     pressButton(game, "restart")
-    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(game.entity("game").state === "opening", "on its opening")
+    game.advance(0.1).press("Space")
+    game.check(game.entity("game").state === "intro", "then its title card")
     game.check(game.entity("soup").soup.tick === 0, "with a fresh soup")
     game.check(!game.entity("game").paused, "ready to begin")
   })
@@ -589,7 +611,7 @@ describe("game", () => {
     pressButton(game, "play-chapter-3")
     game.check(game.entity("game").chapter === 2, "chapter 3")
     game.check(game.entity("soup").tank === "migration", "in its tank")
-    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(game.entity("game").state === "opening", "on its opening")
   })
 
   test("Esc on a title card opens the menu too", () => {
@@ -697,7 +719,7 @@ describe("start screen", () => {
     pressButton(game, "play-chapter-5")
     game.check(game.entity("game").chapter === 4, "chapter 5")
     game.check(game.entity("soup").tank === "parasites", "in its tank")
-    game.check(game.entity("game").state === "intro", "on its title card")
+    game.check(game.entity("game").state === "opening", "on its opening")
   })
 
   test("the menu leads back to it", () => {
@@ -736,12 +758,16 @@ describe("start screen", () => {
     localStorage.clear()
   })
 
-  test("chapter 3 is won once the line has outlived two sources", () => {
+  test("chapter 3 ends with two dead sources: won with 50 replicators, lost with fewer", () => {
     const soup = createSoup({ seed: 1, parameters: TANKS.migration })
     expect(soup.environment.lipidZones).toEqual([])
-    expect(soup.environment.sources.map(({ lifespan }) => lifespan)).toEqual([
-      3600, 7200,
-    ])
+    // two one-minute countdowns: the first from the start, the second after it
+    const [first, second] = soup.environment.sources
+    const deadAt = ({ born, lifespan }) => born + lifespan
+    expect([deadAt(first), deadAt(second)]).toEqual([1800, 3600])
+    expect(isFading(first, 1)).toBe(true)
+    expect(isFading(second, 1)).toBe(false)
+    expect(isFading(second, 1801)).toBe(true)
     expect(deadSources(soup)).toBe(0)
     expect(chapter3.isComplete(soup)).toBe(false)
 
@@ -753,8 +779,19 @@ describe("start screen", () => {
     dieDown()
     expect(deadSources(soup)).toBe(1)
     expect(chapter3.isComplete(soup)).toBe(false)
+    expect(chapter3.isLost(soup)).toBe(false)
     dieDown()
+    // 50 replicators to start with: just enough
+    expect(chapter3.progress(soup)).toMatchObject({
+      population: 50,
+      needed: 50,
+    })
     expect(chapter3.isComplete(soup)).toBe(true)
+    expect(chapter3.isLost(soup)).toBe(false)
+
+    soup.agents.count = 49
+    expect(chapter3.isComplete(soup)).toBe(false)
+    expect(chapter3.isLost(soup)).toBe(true)
   })
 
   test("chapter 4 is won once a protocell of the line has divided, and counts them", () => {
@@ -809,13 +846,20 @@ function atChapterOne() {
   return atChapter("chapter-2")
 }
 
-/** A new game, past the start screen and the chapter selector: a chapter's title card. */
+/**
+ * A new game, past the start screen, the chapter selector and the chapter's
+ * opening, if it has one: a chapter's title card.
+ */
 function atChapter(key) {
   const game = createGame(gameConfig)
   game.advance(0.1)
   pressButton(game, "choose")
   game.press("Space").advance(0.1) // past the book opening
   pressButton(game, `play-${key}`)
+  if (game.entity("game").state === "opening") {
+    game.advance(0.1) // the opening finds its subject in the new soup
+    game.press("Space") // and is skipped
+  }
   return game
 }
 

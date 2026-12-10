@@ -25,13 +25,12 @@ export const DEFAULT_PARAMETERS = {
   // for a crowd of about 70 round it, none halfway to the seep
   sourceBrickRate: 8,
   brickDecay: 0.003,
-  // one source, full for its first 30 seconds at 1×, then dying down for 90 (its
-  // bricks falling with it, and the crowd), dead after 2 minutes: no new one comes,
-  // so the line migrates to the seep or dies out. Cooling over its whole life, or
-  // for 5 minutes, it fed a thriving crowd for minutes
+  // one source, dying down from the first tick (its bricks falling with it, and
+  // the crowd), dead after 90 seconds at 1×: no new one comes, so the line
+  // migrates to the seep or dies out
   sourcesAlive: 0,
-  sourceFade: 0.75,
-  sources: [{ x: 150, z: 225, lifespan: 3600 }],
+  sourceFade: 1,
+  sources: [{ x: 150, z: 225, lifespan: 2700 }],
   // A cool seep across the tank, giving off hydrogen as the source gives bricks,
   // lost as fast: food for pumps round it, none halfway to the source. Between the
   // two nobody lives: only the brush carries cells across.
@@ -40,8 +39,9 @@ export const DEFAULT_PARAMETERS = {
   hydrogenDecay: 0.003,
 
   // Cells
-  cellsAtStart: 30, // around the first source, all from one founder
-  cellSpread: 70, // room for them side by side
+  cellsAtStart: 60, // around the first source, all from one founder: as many as
+  // it feeds at full, so the crowd thins as soon as it cools
+  cellSpread: 90, // room for them side by side
   maxCells: 2048,
   wanderSpeed: 0.1, // a replicator's, as chapter 2
   wanderPersistence: 0.95,

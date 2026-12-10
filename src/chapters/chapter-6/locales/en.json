@@ -2,7 +2,7 @@
   "name": "Chapter 6: Out in the open",
   "intro": {
     "title": "Out in the open",
-    "text": "The genes inside your protocells have linked into one ring, a chromosome: your line is made of cells now. They eat the bricks of the hot source, and starve away from it. But the source is cooling down: in two minutes it will be dead, and every cell near it with it.\n\nSome cells have a [pump](pump) in their membrane, a blue stud: with it a cell makes its own bricks from [hydrogen](hydrogen), the grey dots a cool seep gives off across the water. By the source there is none, and a pump only costs. Drag cells to the seep before the source dies: those without a pump starve, those with one divide and start a colony. Point at a cell to read it; L opens the legend, O your line's pumps.",
+    "text": "The genes inside your protocells have linked into one ring, a chromosome: your line is made of cells now. They eat the bricks of the hot source, and starve away from it. But the source is cooling down: in a minute and a half it will be dead, and every cell near it with it.\n\nSome cells have a [pump](pump) in their membrane, a blue stud: with it a cell makes its own bricks from [hydrogen](hydrogen), the grey dots a cool seep gives off across the water. By the source there is none, and a pump only costs. Drag cells to the seep before the source dies: those without a pump starve, those with one divide and start a colony. Point at a cell to read it; L opens the legend, O your line's pumps.",
     "goal": "Goal: a colony of 20 cells at the seep."
   },
   "complete": {

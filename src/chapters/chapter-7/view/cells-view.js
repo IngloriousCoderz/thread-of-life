@@ -286,16 +286,24 @@ export function drawBursts(ctx, { bursts, params }) {
 
 /**
  * The hand's gilt ring round the player's cell: its bright arc is the store, from
- * the top round clockwise, pulsing when low; it glows while held.
+ * the top round clockwise, pulsing when low; it glows while held. The opening draws
+ * it closing in: `spread` times wider, `alpha` faint.
  */
-export function drawHand(ctx, soup, index, held) {
+export function drawHand(
+  ctx,
+  soup,
+  index,
+  held,
+  { spread = 1, alpha = 1 } = {},
+) {
   const { cells, params, tick } = soup
   const { hand } = theme.drop
-  const radius = params.cellRadius * HAND_RING
+  const radius = params.cellRadius * HAND_RING * spread
   const [x, z] = shownAt(soup, index)
   const fullness = clamp01(cells.store[index])
   const pulse = fullness < 0.2 ? 0.5 + 0.5 * Math.sin(tick * 0.5) : 1
   ctx.save()
+  ctx.globalAlpha = alpha
   ctx.strokeStyle = withAlpha(hand, 0.3)
   ctx.lineWidth = 1
   ctx.beginPath()

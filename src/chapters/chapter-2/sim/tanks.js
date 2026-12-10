@@ -20,13 +20,32 @@ export const TANKS = {
   // The game: hot sources that are born, die down and are replaced (chapter 4).
   base: {},
 
-  // The game without lipids, so no protocells: migration alone (chapter 3). Sources
-  // die faster, so the second has died about 4 minutes in at 1×.
+  // The game without lipids, so no protocells: migration alone (chapter 3). Two
+  // one-minute countdowns, one after the other, so the chapter lasts 2 minutes at
+  // 1×: the first source dies down from the first tick and is dead at 1 minute;
+  // the second is full for that minute, then dies down, dead at 2 minutes. Each
+  // starts into a life of 6,000 ticks whose last 30% (`sourceFade`) is its fade.
+  // The third is born up centre as the first dies (a negative `age`), warming up
+  // for 30 seconds, far enough from the first that its crowd does not drift there
+  // on its own; with three listed, no random one appears until two have died.
   migration: {
-    sources: DEFAULT_PARAMETERS.sources.map((source, index) => ({
-      ...source,
-      lifespan: [3600, 7200][index],
-    })),
+    sources: [
+      ...DEFAULT_PARAMETERS.sources.map((source, index) => ({
+        ...source,
+        ...[
+          { lifespan: 6000, age: 4200 },
+          { lifespan: 6000, age: 2400 },
+        ][index],
+      })),
+      {
+        x: 400,
+        z: 500,
+        age: -1800,
+        ramp: 900,
+        lifespan: 9000,
+        proportions: [0.25, 0.25, 0.25, 0.25],
+      },
+    ],
     sourceLife: [6000, 9000],
     lipidZones: [],
   },

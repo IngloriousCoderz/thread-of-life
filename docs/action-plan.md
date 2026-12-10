@@ -16,13 +16,15 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 ## Next actions
 
-1. **Chapter 6 by hand, migration or extinction** (`/chapter-6`): the source is full for 30 s at 1× and dead at 2 minutes; nobody playing dies out, the carrier makes the colony in about 1.5 minutes of soup, a random stirrer in 2 of 8 (journal, "Chapter 6, a source that dies in 2 minutes"). Enough time for a person, and does the decline show? Do the grey motes read as food for pumps, and the timer ring (small, under the crowd) as the source's time left? Then whether chapters 6 and 7 share one soup.
+1. **Chapter 6 by hand, migration or extinction** (`/chapter-6`): the source dies down from the first tick and is dead at 90 s at 1×; 60 cells at start, so the crowd thins at once; nobody playing dies out at about 105 s, the carrier makes the colony in about 96 s (journal, "Chapter 6, a source dying from the start"). Check against the five rules of a fun level (journal, decision log). If it needs tuning, build the tuning panel (item 2) and let the user set the numbers. Then whether chapters 6 and 7 share one soup.
 2. **A tuning panel:** a panel in the game to change a chapter's parameters while it runs (source lifespan and fade, brick decay, rates), so the user tunes by hand instead of waiting on batches.
-3. **Sources that die too late and too slowly (chapters 2–6):** the crowd follows a source's strength, so a slow fade reads as nothing happening. Chapter 6's source should start dying at once (the last change kept it full for 30 s: undo that). Chapters 3–5: shorter lives, a fade over most of the life (`sourceFade` about 0.75), maybe `brickDecay` 0.002; replicator breakdown stays (chapter 2's cycle needs it); then the batches again (journal, "Chapter 6, a source that dies in 2 minutes").
+3. **Sources that die too late and too slowly (chapters 2–6):** the crowd follows a source's strength, so a slow fade reads as nothing happening. Chapters 3–5: shorter lives, a fade over most of the life (`sourceFade` about 0.75), maybe `brickDecay` 0.002; replicator breakdown stays (chapter 2's cycle needs it); then the batches again (journal, "Chapter 6, a source that dies in 2 minutes").
 4. **Chapter 7 by hand:** its patches are grey hydrogen now, bricks only from the vent and burst cells. Its cells draw no pump studs yet: add them if the link with chapter 6 doesn't read.
 5. **Solid protocells by hand:** chapters 2–5's protocells now push each other apart; check they still read right, and chapter 7's cells.
-6. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
-7. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
+6. **Openings by hand:** chapters 2 (also from the chapters' list), 3, 5, 6 and 7 have theirs (screenshot scenarios `chapter-N-opening`); check they read. Chapter 4's (lipids gathering into a membrane) waits.
+7. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
+8. **Chapter 3:** accepted by hand (idle loses, a good player reaches about 112 of 50); raise `POPULATION` towards 70 only if testers find it easy. Next: the same five rules for chapters 4 and 5.
+9. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; tune chapter 3's sources (the second dies about 4 minutes in at 1×).
 
 ## To watch
 

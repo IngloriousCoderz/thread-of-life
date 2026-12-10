@@ -191,13 +191,18 @@ export function story(chapters) {
 
   /**
    * The opening's seconds, over the paused soup. Its subject is found once the
-   * soup entity plays the chapter's soup; with none, straight to the title card.
+   * soup entity plays the chapter's soup, in its tank; with none, straight to the title card.
    */
   function openingUpdate(entity, dt, api) {
     if (!entity.opening.kind) {
       const soupEntity = api.getEntity("soup")
       const chapter = chapterOf(entity)
-      if (soupEntity.kind !== chapter.soup.key || !soupEntity.soup) return
+      // chapters 2–5 share a soup: the new one is there once its tank is too
+      const ready =
+        soupEntity.kind === chapter.soup.key &&
+        soupEntity.tank === chapter.tank &&
+        soupEntity.soup
+      if (!ready) return
       const subject = chapter.opening(soupEntity)
       if (!subject) {
         closeOpening(entity, null, api)
@@ -265,7 +270,8 @@ export function story(chapters) {
           ],
           { text: `${chapterOf(game).key}.goal` },
         ),
-      gameOver: () => gameOverCards([RETRY, TO_TITLE]),
+      gameOver: (game) =>
+        gameOverCards([RETRY, TO_TITLE], chapterOf(game).lostCard),
       controls: () => controlsCards([BACK]),
       howTo: (game) =>
         storyCards(
@@ -769,16 +775,20 @@ export function storyCards(
   return [card, ...cardButtons(card, buttons, "CardButton")]
 }
 
-/** The game over card: what happened, and its buttons side by side. */
-function gameOverCards(buttons) {
+/**
+ * The game over card: what happened, and its buttons side by side. A chapter that
+ * can be lost otherwise than by dying out says so in its own card (its `lostCard`,
+ * a catalogue key with a `title` and a `text`).
+ */
+function gameOverCards(buttons, keys = "gameOver") {
   const card = {
     ...CARD,
     id: "gameOver",
-    title: "gameOver.title",
-    text: "gameOver.text",
+    title: `${keys}.title`,
+    text: `${keys}.text`,
     size: [
       CARD_WIDTH,
-      Math.max(GAME_OVER_HEIGHT, storyCardHeight({ text: t("gameOver.text") })),
+      Math.max(GAME_OVER_HEIGHT, storyCardHeight({ text: t(`${keys}.text`) })),
     ],
   }
   return [card, ...cardButtons(card, buttons, "CardButton")]

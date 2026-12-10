@@ -53,6 +53,10 @@ const CHAPTER_2 = [
   "complete-it",
   "menu",
   "menu-it",
+  "chapter-2-opening",
+  "chapter-3-opening",
+  "chapter-5-opening",
+  "chapter-7-opening",
 ]
 // Chapter 1's scenarios, with bricks.
 const CHAPTER_1 = [
@@ -103,6 +107,10 @@ const ON_CARD = [
   ...CHAPTER_1,
   "intro",
   "intro-it",
+  "chapter-2-opening",
+  "chapter-3-opening",
+  "chapter-5-opening",
+  "chapter-7-opening",
   "chapter-3",
   "chapter-3-it",
   "chapter-4",
@@ -184,6 +192,56 @@ const SCENARIOS = {
       await shoot(`${name}-${target}-${Math.round(t * 100)}`)
     }
   },
+  // Chapter 2's opening played without chapter 1, from the chapters' list: the
+  // first replicator's own genome built brick by brick, then becoming it.
+  "chapter-2-opening": (context) =>
+    playOpening(context, 1, "chapter-2-opening", [
+      ["build", 1200],
+      ["become", 1800],
+      ["pulling-back", 1400],
+    ]),
+  // Chapter 3's: the home source's countdown set going, then the game's own ring
+  // running on once the chapter starts, and later the third source up centre.
+  async "chapter-3-opening"(context) {
+    await playOpening(context, 2, "chapter-3-opening", [
+      ["home", 700],
+      ["setting", 1000],
+      ["set", 1300],
+      ["pulling-back", 1300],
+    ])
+    await context.page.keyboard.press("Space")
+    await context.page.waitForTimeout(5000)
+    await context.shoot("chapter-3-opening-playing")
+    // at 16×, about 80 seconds in: the first source dead, the third up centre
+    await context.page.keyboard.press("ArrowRight")
+    await context.page.keyboard.press("ArrowRight")
+    await context.page.waitForTimeout(4700)
+    await context.shoot("chapter-3-third-source")
+    // nobody playing: at 2 minutes the second source dies, too few are left
+    await context.page.waitForFunction(
+      () => window.engine._store.getEntity("game").state === "gameOver",
+      null,
+      { timeout: 15000 },
+    )
+    await context.shoot("chapter-3-too-few")
+  },
+  // Chapter 5's: a copy assembling beside a replicator, dropping its replicase.
+  "chapter-5-opening": (context) =>
+    playOpening(context, 4, "chapter-5-opening", [
+      ["copying", 1500],
+      ["copied", 1200],
+      ["dropping", 1000],
+      ["pulling-back", 1700],
+    ]),
+  // Chapter 7's: the player's cell growing its flagellum, the ring closing in.
+  "chapter-7-opening": (context) =>
+    playOpening(context, 6, "chapter-7-opening", [
+      ["bare", 600],
+      ["growing", 1200],
+      ["beating", 1400],
+      ["ring", 1200],
+      ["pulling-back", 1000],
+    ]),
   // Chapter 6's opening, a protocell's replicators linking into the founder's
   // chromosome; its title card; its cells a few seconds in; at 16× a minute or so
   // later, crowding the source; a drag carrying some out; paused, the tip over a
@@ -1250,4 +1308,24 @@ export default {
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
   },
+}
+
+/**
+ * Plays chapter `number`'s opening (counting from 0) from the chapters' list,
+ * shooting `name-label` after each wait in `moments`, then waits for its title card.
+ */
+async function playOpening({ page, shoot }, number, name, moments) {
+  await page.evaluate((chapter) => {
+    const store = window.engine._store
+    store.notify("menuOpen")
+    store.notify("chaptersOpen")
+    store.notify("chapterPlay", chapter)
+  }, number)
+  for (const [label, ms] of moments) {
+    await page.waitForTimeout(ms)
+    await shoot(`${name}-${label}`)
+  }
+  await page.waitForFunction(
+    () => window.engine._store.getEntity("game").state === "intro",
+  )
 }

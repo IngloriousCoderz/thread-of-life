@@ -203,6 +203,8 @@ describe("chapter 7 in the game", () => {
     game.advance(0.1)
     game.notify("chaptersOpen").advance(3)
     game.notify("chapterPlay", 6).advance(0.1)
+    game.check(game.entity("game").state === "opening", "its opening")
+    game.advance(0.1).press("Space") // skipped
     game.check(game.entity("soup").kind === "chapter-7", "chapter 7's soup")
     game.press("Space").advance(0.1) // begin
 
@@ -223,6 +225,8 @@ describe("chapter 7 in the game", () => {
     game.advance(0.1)
     game.notify("chaptersOpen").advance(3)
     game.notify("chapterPlay", 6).advance(0.1)
+    game.check(game.entity("game").state === "opening", "its opening")
+    game.advance(0.1).press("Space") // skipped
     game.press("Space").advance(0.1) // begin
     game.check(Boolean(game.entity("release-button")), "it has the button")
 

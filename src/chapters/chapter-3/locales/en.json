@@ -3,12 +3,16 @@
   "intro": {
     "title": "Get a room!",
     "text": "Good news: the water now stirs itself. Around each [hot source](source), warm water rises and cool water sinks, taking your replicators round the loop you did by hand.\n\nBad news: sources don't last. When one dies down, a new one bubbles up somewhere else. Carry a few replicators over before their home goes cold.",
-    "goal": "New goal: keep your line alive until two sources have died down. No need for 100 replicators this time."
+    "goal": "New goal: when two sources have died down, about 2 minutes from now, have at least 50 replicators."
   },
   "complete": {
     "title": "A new home",
-    "text": "Two sources have died down, and your line lives on. The few replicators you carried away founded each new colony: whatever they happened to carry, the whole colony carries now, and its source's bricks decide which variants thrive there. Chapter 3 is complete."
+    "text": "Two sources have died down, and your line lives on, 50 strong or more. The few replicators you carried away founded each new colony: whatever they happened to carry, the whole colony carries now, and its source's bricks decide which variants thrive there. Chapter 3 is complete."
   },
-  "goal": "Goal: keep your line alive while two sources die down.",
-  "progress": "Sources died down: {{count}} of {{goal}}"
+  "goal": "Goal: have at least 50 replicators when two sources have died down.",
+  "progress": "Sources died down: {{count}} of {{goal}} · replicators: {{population}} of {{needed}}",
+  "gameOver": {
+    "title": "Too few to carry on",
+    "text": "Two sources have died down, and fewer than 50 of your replicators are left, or none. Replicators left at a cold source stop copying and dwindle away: carry some to a new source while the old one cools. You can start the chapter again."
+  }
 }

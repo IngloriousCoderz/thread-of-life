@@ -1,6 +1,7 @@
 import { PLAYING } from "./sim/cells.js"
 import { createSoup, stepSoup, throughCamera } from "./sim/soup.js"
 import { TANKS } from "./sim/tanks.js"
+import { flagellumOf } from "./view/flagellum.js"
 import { renderSoup } from "./view/soup-view.js"
 
 /**
@@ -11,7 +12,8 @@ import { renderSoup } from "./view/soup-view.js"
  * hunger or of a virus. When it does, the player picks the cell to carry on with.
  * See docs/cell-phase-technical-design.md, Chapter 7.
  *
- * Its soup is its own (`sim/`); the player steers it with `handOf`, the
+ * Its `opening` shows the player's cell growing its flagellum
+ * (`view/flagellum.js`). Its soup is its own (`sim/`); the player steers it with `handOf`, the
  * brush's hold and presses, rather than with strokes. Nothing is lost while any cell
  * lives. The player may let their cell go (C or the button) to choose another,
  * giving up the life's divisions. Its observatory shows the line's flagellum, its legend what the close-up
@@ -20,6 +22,7 @@ import { renderSoup } from "./view/soup-view.js"
 export const chapter7 = {
   key: "chapter-7",
   tank: "base",
+  opening: flagellumOf,
   heights: { intro: 478, complete: 260 },
   isComplete: (soup) => soup.goalReached,
   progress: ({ life, params }) => ({

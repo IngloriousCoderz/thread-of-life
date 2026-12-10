@@ -3,12 +3,16 @@
   "intro": {
     "title": "Prendetevi una stanza!",
     "text": "La buona notizia: ora l'acqua si mescola da sola. Attorno a ogni [sorgente calda](source) l'acqua calda sale e quella fresca scende, e porta i tuoi replicatori nel giro che prima facevi a mano.\n\nLa cattiva notizia: le sorgenti non durano. Quando una si spegne, ne spunta una nuova da un'altra parte. Porta lì qualche replicatore prima che la loro casa si raffreddi.",
-    "goal": "Nuovo obiettivo: tieni in vita la tua linea finché due sorgenti non si saranno spente. Stavolta non servono 100 replicatori."
+    "goal": "Nuovo obiettivo: quando due sorgenti si saranno spente, fra circa 2 minuti, abbi almeno 50 replicatori."
   },
   "complete": {
     "title": "Una nuova casa",
-    "text": "Due sorgenti si sono spente, e la tua linea vive ancora. I pochi replicatori che hai portato via hanno fondato ogni nuova colonia: quello che avevano per caso, ora lo ha tutta la colonia, e i mattoni della sua sorgente decidono quali varianti ci prosperano. Il capitolo 3 è completo."
+    "text": "Due sorgenti si sono spente, e la tua linea vive ancora, con 50 replicatori o più. I pochi replicatori che hai portato via hanno fondato ogni nuova colonia: quello che avevano per caso, ora lo ha tutta la colonia, e i mattoni della sua sorgente decidono quali varianti ci prosperano. Il capitolo 3 è completo."
   },
-  "goal": "Obiettivo: sopravvivi a due sorgenti che si spengono.",
-  "progress": "Sorgenti spente: {{count}} su {{goal}}"
+  "goal": "Obiettivo: abbi almeno 50 replicatori quando due sorgenti si saranno spente.",
+  "progress": "Sorgenti spente: {{count}} su {{goal}} · replicatori: {{population}} su {{needed}}",
+  "gameOver": {
+    "title": "Troppo pochi per andare avanti",
+    "text": "Due sorgenti si sono spente, e dei tuoi replicatori ne restano meno di 50, o nessuno. I replicatori rimasti presso una sorgente fredda smettono di copiarsi e si estinguono pian piano: portane qualcuno a una sorgente nuova mentre la vecchia si raffredda. Puoi ricominciare il capitolo."
+  }
 }

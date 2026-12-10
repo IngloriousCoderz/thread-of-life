@@ -38,8 +38,8 @@ export const WORLD_PARAMETERS = {
   lipidDecay: 0.0005,
 
   // Hot sources come and go. Those listed here are there from the start, at full
-  // strength and `age` ticks into their life (0 if not given), and live `lifespan`
-  // ticks, for ever if not given; new ones appear in free spots while fewer than
+  // strength and `age` ticks into their life (0 if not given; below 0, born that
+  // many ticks after the start), and live `lifespan` ticks, for ever if not given; new ones appear in free spots while fewer than
   // `sourcesAlive` are alive, with a random mix of bricks.
   sources: [
     {

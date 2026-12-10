@@ -4,12 +4,14 @@ import { lerp } from "@inglorious/utils/math/linear-interpolation.js"
 
 import { theme, withAlpha } from "../../../view/theme.js"
 import { layOut } from "../../chapter-1/sim/shape.js"
+import { GENOME_LENGTH } from "../sim/genome.js"
 import { agentPosition } from "../sim/soup.js"
 import { strandPointAt } from "./agents-view.js"
 
 /**
- * Chapter 2's opening, before its title card: chapter 1's strand, close up, brick by
- * brick in its colours as chapter 1 left it, shrinks onto the soup's first
+ * Chapter 2's opening, before its title card: chapter 1's strand (or, played
+ * without chapter 1, the first replicator's genome), close up, brick by brick in
+ * its colours as chapter 1 left it, shrinks onto the soup's first
  * replicator, a copy of it, whose bands are those same bricks; then the camera pulls
  * back to the whole tank, where it is one of many. Played over the paused soup by the
  * story's "opening" state; like a spotlight, it never changes the soup.
@@ -43,17 +45,17 @@ const WAVE_LENGTH = 0.6 // radians of wave from one bond to the next
 const POP = 0.25 // how long a brick takes to appear, in bricks' worth of the build
 
 /**
- * What chapter 2 opens on: its soup's first replicator, when the soup is founded on
- * chapter 1's strand, with that strand's bricks; null when it is not, played without
- * chapter 1.
+ * What chapter 2 opens on: its soup's first replicator, built brick by brick from
+ * chapter 1's strand when the soup is founded on it, else from the replicator's own
+ * genome (chapter 2 played without chapter 1); null with no replicator.
  */
 export function foundingOf({ soup, founded, founder }) {
-  if (!founded || !founder?.length || !soup?.agents.count) return null
-  return {
-    kind: "founding",
-    founder: Array.from(founder),
-    phases: FOUNDING_PHASES,
-  }
+  if (!soup?.agents.count) return null
+  const strand =
+    founded && founder?.length
+      ? Array.from(founder)
+      : Array.from(soup.agents.genomes.subarray(0, GENOME_LENGTH))
+  return { kind: "founding", founder: strand, phases: FOUNDING_PHASES }
 }
 
 /**
@@ -74,7 +76,7 @@ export function foundingShot(soup, opening, scale) {
         ? smoothstep(progress)
         : 1
   return {
-    shown: become < 1 ? withoutFirst(soup) : soup,
+    shown: become < 1 ? withoutAgent(soup, 0) : soup,
     focus: agentPosition(soup, 0),
     zoom: ZOOM / scale,
     closeness: name === "pullBack" ? 1 - progress : 1,
@@ -141,10 +143,10 @@ export function drawFounding(ctx, soup, opening, { built, become }) {
   ctx.restore()
 }
 
-/** The soup with its first replicator out of sight, for drawing: the bricks stand in for it. */
-function withoutFirst(soup) {
+/** The soup with one replicator out of sight, for drawing: an opening stands in for it. */
+export function withoutAgent(soup, index) {
   const { agents } = soup
   const x = Float64Array.from(agents.x)
-  x[0] = -1e6
+  x[index] = -1e6
   return { ...soup, agents: { ...agents, x } }
 }

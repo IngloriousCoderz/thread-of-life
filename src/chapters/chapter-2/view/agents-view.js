@@ -136,6 +136,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
   const { agents } = soup
   const { drop } = theme
   const halos = halosOf(drop)
+  const alpha = ctx.globalAlpha // the caller's, which an opening may dim
   const points = strandPoints(soup)
   const states = []
   for (let index = 0; index < agents.count; index++) {
@@ -184,7 +185,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
   for (let type = 0; type < BRICK_TYPES; type++) {
     ctx.strokeStyle = drop.bricks[type]
     ctx.fillStyle = drop.bricks[type]
-    ctx.globalAlpha = 1
+    ctx.globalAlpha = alpha
     ctx.lineWidth = STRAND_WIDTH
     ctx.beginPath()
     for (let index = 0; index < agents.count; index++) {
@@ -205,7 +206,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
     // opened by warm water, its second strand stands apart, faint; a copy
     // assembles over it
     ctx.lineWidth = STRAND_WIDTH / 2
-    ctx.globalAlpha = OPENED_ALPHA
+    ctx.globalAlpha = OPENED_ALPHA * alpha
     const opened = []
     ctx.beginPath()
     states.forEach((state, index) => {
@@ -234,7 +235,7 @@ export function drawAgents(ctx, soup, highlighted = -1) {
       })
     }
     ctx.fill()
-    ctx.globalAlpha = 1
+    ctx.globalAlpha = alpha
 
     // the copy, assembling beside it
     const copies = []

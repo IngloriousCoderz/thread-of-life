@@ -4,6 +4,7 @@ import { t } from "../../../i18n.js"
 import { showsSystemCursor } from "../../../view/card-view.js"
 import { wrap } from "../../../view/cover.js"
 import { drawGutter } from "../../../view/desk.js"
+import { openingOf } from "../../../view/spotlight.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import {
   drawStats,
@@ -23,6 +24,7 @@ import {
   drawPhages,
   shownAt,
 } from "./cells-view.js"
+import { flagellumShot } from "./flagellum.js"
 import { drawLegend } from "./legend.js"
 import {
   createTraitHistory,
@@ -35,7 +37,9 @@ import {
  * player's cell (the soup's `camera`), the hand's gilt ring round it, its arc the
  * cell's store. When the cell dies: its burst, close up, then the whole tank, a few
  * words on what happened, and every cell's store, the player's descendants ringed in
- * gold, to choose the next. It reads the soup and never changes it.
+ * gold, to choose the next. Before the title card, its opening (`flagellum.js`): the
+ * player's cell growing its flagellum, the hand's ring closing in round it. It
+ * reads the soup and never changes it.
  */
 
 const HINT_LIVES = 1 // the hint shows through the first life
@@ -66,10 +70,15 @@ const SWIMMERS = [
 let view
 
 export function renderSoup(entity, ctx, api) {
-  const { soup } = entity
-  if (!soup) return
+  const { soup: real } = entity
+  if (!real) return
   const started = performance.now()
-  const brush = api.getEntity("brush")
+  const opening = openingOf(api)?.kind === "flagellum" ? openingOf(api) : null
+  const shot = opening ? flagellumShot(real, opening) : null
+  const soup = shot ? shot.shown : real
+  const brush = opening
+    ? { pointer: null, dragging: false }
+    : api.getEntity("brush")
   view = prepareView(view, soup, () => ({ traits: createTraitHistory() }))
   const ticks = Math.min(soup.tick - view.tick, 64)
   view.tick = soup.tick
@@ -79,7 +88,8 @@ export function renderSoup(entity, ctx, api) {
   ctx.save()
   const { camera } = soup
   ctx.translate(PAGE.width / 2, -PAGE.depth / 2)
-  ctx.scale(camera.zoom, camera.zoom)
+  const zoom = shot ? shot.zoom : camera.zoom
+  ctx.scale(zoom, zoom)
   ctx.translate(-camera.x, camera.z)
   drawWorld(ctx, soup, view, ticks, undefined, () => {
     ctx.save()
@@ -103,9 +113,12 @@ export function renderSoup(entity, ctx, api) {
     soup.state === CHOOSING && pointer
       ? cellUnder(soup, pointer.x, pointer.z)
       : -1
-  if (player >= 0) drawHand(ctx, soup, player, brush.dragging)
+  if (player >= 0 && (!shot || shot.ring)) {
+    drawHand(ctx, soup, player, brush.dragging, shot?.ring)
+  }
   if (soup.state === CHOOSING) drawCandidates(ctx, soup, under)
   ctx.restore()
+  if (opening) return
 
   // the words make way for a panel; the tip goes over them
   const panelOpen = entity.observatory || entity.legend

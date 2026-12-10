@@ -12,6 +12,7 @@ import {
   isFree,
   pumpByDistance,
 } from "@/chapters/chapter-6/sim/metrics.js"
+import { DEFAULT_PARAMETERS } from "@/chapters/chapter-6/sim/parameters.js"
 import { createPlayer, playerInput } from "@/chapters/chapter-6/sim/players.js"
 import { createSoup, runSoup, stepSoup } from "@/chapters/chapter-6/sim/soup.js"
 import { BRICK_TYPES } from "@/sim/environment.js"
@@ -62,7 +63,7 @@ describe("chapter 6's genome", () => {
 describe("chapter 6's cells", () => {
   test("the first cells are one founder's line, with 0 or 1 pump each", () => {
     const { cells } = createSoup({ seed: 3 })
-    expect(cells.count).toBe(30)
+    expect(cells.count).toBe(DEFAULT_PARAMETERS.cellsAtStart)
     const pumps = new Set()
     for (let index = 0; index < cells.count; index++) {
       pumps.add(Math.round(cells.pump[index] * 6))

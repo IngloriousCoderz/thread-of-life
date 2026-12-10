@@ -1,7 +1,7 @@
 // Chapter 6's tanks, as overrides of its DEFAULT_PARAMETERS.
 
 export const TANKS = {
-  // The game: one source dead after 2 minutes at 1×, a seep across the tank.
+  // The game: one source dying from the start, dead after 90 s at 1×, a seep across the tank.
   base: {},
 
   // The source for ever: food never runs out, so nothing pushes the line to the

@@ -30,6 +30,7 @@ import {
   drawCells,
   noticeCells,
 } from "./cells-view.js"
+import { countdownShot, drawCountdown } from "./countdown.js"
 import { drawCycleHint, showsCycleHint } from "./cycle-hint.js"
 import { divisionFocus, posedDivision } from "./division.js"
 import { drawFounding, foundingShot } from "./founding.js"
@@ -40,6 +41,7 @@ import {
   drawObservatory,
   recordTraits,
 } from "./observatory.js"
+import { drawParasiteBirth, parasiteShot } from "./parasite-birth.js"
 import { agentUnder, drawLabels } from "./tooltips.js"
 
 /**
@@ -49,9 +51,11 @@ import { agentUnder, drawLabels } from "./tooltips.js"
  * in still water the lesson of the hot-cold cycle (`cycle-hint.js`). It reads the
  * soup and never changes it.
  *
- * Before the title card of a soup founded on chapter 1's strand, the opening
- * (`founding.js`): that strand, brick by brick, becomes the soup's first replicator,
- * a copy of it, and the camera pulls back to the whole tank, where it is one of many.
+ * Before a chapter's title card, its opening, by `kind`: chapter 2's (`founding.js`),
+ * chapter 1's strand, brick by brick, becoming the soup's first replicator, a copy
+ * of it; chapter 3's (`countdown.js`), the home source's countdown ring running
+ * down; chapter 5's (`parasite-birth.js`), a copy dropping its
+ * replicase, a parasite. Each ends with the camera pulling back to the whole tank.
  *
  * In a spotlight (`view/spotlight.js`) the camera closes in on what reached the goal
  * and plays it, with nothing else on top: a protocell's division (`division.js`).
@@ -66,7 +70,7 @@ export function renderSoup(entity, ctx, api) {
   const { soup } = entity
   if (!soup) return
   const spotlight = spotlightOf(api)
-  const opening = openingOf(api)?.kind === "founding" ? openingOf(api) : null
+  const opening = OPENINGS[openingOf(api)?.kind] ? openingOf(api) : null
   const cutscene = spotlight || opening
   const brush = api.getEntity("brush")
   const pointer = cutscene ? null : brush.pointer
@@ -93,9 +97,11 @@ export function renderSoup(entity, ctx, api) {
   const shot = spotlight
     ? spotlightShot(soup, spotlight)
     : opening
-      ? foundingShot(soup, opening, scale)
+      ? OPENINGS[opening.kind].shot(soup, opening, scale)
       : wholeTank(soup)
-  const { shown, focus, zoom, closeness } = shot
+  const { focus, zoom, closeness } = shot
+  const shown = shot.shown ?? soup
+  const world = shot.world ?? soup
   const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
   ctx.scale(scale, scale)
@@ -107,7 +113,7 @@ export function renderSoup(entity, ctx, api) {
   // whatever the camera does
   drawWorld(
     ctx,
-    soup,
+    world,
     view,
     ticks,
     { from: soup.params.lipidThreshold, to: soup.params.membraneLipids },
@@ -120,12 +126,15 @@ export function renderSoup(entity, ctx, api) {
   )
   drawEffects(ctx, view.events)
   const agent = inTank ? agentUnder(soup, inTank) : -1
+  ctx.save()
+  ctx.globalAlpha = shot.crowd ?? 1
   drawCells(ctx, shown, inTank && agent < 0 ? cellUnder(soup, inTank) : -1)
   // the division being shown would flash where it ends up before it happens
   if (spotlight) view.cells.flashes.length = 0
   drawCellFlashes(ctx, view.cells)
   drawAgents(ctx, shown, agent)
-  if (opening) drawFounding(ctx, soup, opening, shot)
+  ctx.restore()
+  if (opening) OPENINGS[opening.kind].draw(ctx, soup, opening, shot)
   ctx.restore()
   // names and timers keep their size, so they wait for the camera to pull back
   if (closeness === 0) {
@@ -152,6 +161,13 @@ export function renderSoup(entity, ctx, api) {
   }
 
   drawStats.ms = drawStats.ms * 0.9 + (performance.now() - started) * 0.1
+}
+
+/** Each opening's camera and pose (`shot`), and what it draws over the soup. */
+const OPENINGS = {
+  founding: { shot: foundingShot, draw: drawFounding },
+  countdown: { shot: countdownShot, draw: drawCountdown },
+  parasite: { shot: parasiteShot, draw: drawParasiteBirth },
 }
 
 /** The camera on the whole tank, the soup as it is. */

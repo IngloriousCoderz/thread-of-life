@@ -104,7 +104,7 @@ No rule rewards protocells directly: if they spread, it is because their replica
 
 Agents have continuous positions; fields live on a hidden grid (64 × 48 cells of 12.5 units) read by interpolation, the classic Stable Fluids approach. On screen there are no cells, only a blurred liquid.
 
-- **Fluid:** a velocity field pulled towards a settling current, with viscosity, semi-Lagrangian self-advection, a deterministic projection (20 red-black Gauss-Seidel iterations), damping and a speed cap. Walls let no water through. A push becomes a swirl and dies out in a few seconds.
+- **Fluid:** a velocity field pulled towards a settling current, with viscosity, semi-Lagrangian self-advection, a deterministic projection (20 red-black Gauss-Seidel iterations), damping and a speed cap. Walls let no water through. A push becomes a swirl and dies out in a few seconds. Forge's `stepCurrent` (`@inglorious/utils/physics/fluid.js`); heat, bricks and lipids are carried by its `transport` (`physics/transport.js`), which loses nothing.
 - **Convection rings:** beside each source a ring of water turns (radius 100, 1 unit per tick), off-centre so it carries water from the hot core to cool water and back: the thermal cycle runs by itself. Built from a Gaussian stream function, so it never piles up water. Without rings the line dies out unless the player does the cycle by hand (chapter 2).
 - **Background current:** weak seed-dependent swirls; off (speed 0) because it carried replicators between sources without the player. The code stays for experiments.
 - **Agent movement:** the interpolated current plus a meandering wander (0.1 units per tick, persistence 0.95); walls bounce agents back.

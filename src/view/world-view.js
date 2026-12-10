@@ -1,5 +1,4 @@
 import { sample } from "@inglorious/utils/data-structures/field.js"
-import { smoothstep } from "@inglorious/utils/math/easing.js"
 
 import { BRICK_TYPES } from "../sim/environment.js"
 import { WORLD_PARAMETERS } from "../sim/parameters.js"
@@ -390,22 +389,6 @@ function drawMotes(ctx, motes) {
     }
   }
   ctx.restore()
-}
-
-/**
- * A camera close on a point of the tank, for pulling back: with `closeness` 1 the
- * point is at the middle of the view, `zoom` times larger; with 0 the view is the
- * whole tank, as usual; in between it eases from one to the other. Call between
- * `ctx.save()` and `ctx.restore()`.
- */
-export function zoomOn(ctx, { params }, [x, , z], zoom, closeness) {
-  const eased = smoothstep(closeness)
-  const scale = 1 + (zoom - 1) * eased
-  const anchorX = x + (params.width / 2 - x) * eased
-  const anchorY = -z + (-params.depth / 2 + z) * eased
-  ctx.translate(anchorX, anchorY)
-  ctx.scale(scale, scale)
-  ctx.translate(-x, z)
 }
 
 /**

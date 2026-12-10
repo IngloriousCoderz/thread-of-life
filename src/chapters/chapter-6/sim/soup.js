@@ -1,6 +1,6 @@
 import { createRng } from "@inglorious/utils/math/rng.js"
+import { separateDiscs } from "@inglorious/utils/physics/disc.js"
 
-import { separate } from "../../../sim/solid.js"
 import { createWorld, stepWorld } from "../../../sim/world.js"
 import { addCell, createCells, stepCells } from "./cells.js"
 import { GENOME_LENGTH, REGIONS, writeFounder, writeTrait } from "./genome.js"
@@ -29,7 +29,7 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
   const rng = createRng(seed)
   const soup = createWorld({ seed, params }, rng)
   soup.hydrogen = createHydrogen(soup.grid, params)
-  soup.cells = createCells(params.maxCells, soup.grid.cells)
+  soup.cells = createCells(params.maxCells)
   soup.vents = []
   noteVents(soup)
 
@@ -67,7 +67,7 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
   }
   // solid from the start: settled apart before the first tick
   for (let pass = 0; pass < SETTLING; pass++) {
-    separate(soup.cells, soup.grid, {
+    separateDiscs(soup.cells, {
       radius: params.cellRadius,
       width: params.width,
       depth: params.depth,

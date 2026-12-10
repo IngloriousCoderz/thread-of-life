@@ -1,3 +1,5 @@
+import { zoomOn } from "@inglorious/renderer-2d/zoom.js"
+
 import { showsSystemCursor } from "../../../view/card-view.js"
 import { drawGutter } from "../../../view/desk.js"
 import { drawPlaceLabels, placeLabels } from "../../../view/labels.js"
@@ -8,7 +10,6 @@ import {
   drawWorld,
   PAGE,
   prepareView,
-  zoomOn,
 } from "../../../view/world-view.js"
 import { copyFocus, drawCopy } from "./copy.js"
 import { drawHint, showsHint } from "./drag-hint.js"
@@ -45,7 +46,13 @@ export function renderSoup(entity, ctx, api) {
   const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
   if (closeness > 0) {
-    zoomOn(ctx, soup, copyFocus(soup, spotlight), SPOTLIGHT_ZOOM, closeness)
+    zoomOn(
+      ctx,
+      [soup.params.width, soup.params.depth],
+      copyFocus(soup, spotlight),
+      SPOTLIGHT_ZOOM,
+      closeness,
+    )
   }
   // the book's fold shades the water, under the strands, so they stay bright, and
   // stays put on the page whatever the camera does

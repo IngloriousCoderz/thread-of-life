@@ -2,6 +2,8 @@ import {
   createField,
   createGrid,
 } from "@inglorious/utils/data-structures/field.js"
+import { pushCurrent, stepCurrent } from "@inglorious/utils/physics/fluid.js"
+import { measureFlow, transport } from "@inglorious/utils/physics/transport.js"
 import { v } from "@inglorious/utils/v.js"
 
 import {
@@ -11,8 +13,6 @@ import {
   updateSources,
   wear,
 } from "./environment.js"
-import { pushCurrent, stepCurrent } from "./fluid.js"
-import { measureFlow, transport } from "./transport.js"
 
 /**
  * The world every chapter plays in: the tank, its current, heat, bricks and lipids,
@@ -55,7 +55,7 @@ export function createWorld({ seed, params }, rng) {
 export function stepWorld(soup, input, rng) {
   updateSources(soup, rng)
   brush(soup, input.strokes)
-  stepCurrent(soup)
+  current(soup)
   feed(soup)
   carry(soup)
   wear(soup)
@@ -66,11 +66,27 @@ export function tankSize({ params }) {
   return v(params.width, 0, params.depth)
 }
 
+/**
+ * The current settles towards the environment's background. `maxSpeed` is in cells
+ * per tick, so concentrations never jump a cell.
+ */
+function current({ fields, grid, params, environment }) {
+  const { damping, viscosity, maxSpeed, pressureIterations } = params
+  stepCurrent(fields.u, fields.v, grid, {
+    damping,
+    viscosity,
+    maxSpeed: maxSpeed * grid.cellSize,
+    pressureIterations,
+    backgroundU: environment.backgroundU,
+    backgroundV: environment.backgroundV,
+  })
+}
+
 /** Each stroke pushes the current along the drag, around where it passed. */
-function brush(soup, strokes) {
-  const { brushRadius, brushStrength } = soup.params
+function brush({ fields, grid, params }, strokes) {
+  const { brushRadius, brushStrength } = params
   for (const { x, z, dx, dz } of strokes) {
-    pushCurrent(soup, {
+    pushCurrent(fields.u, fields.v, grid, {
       x,
       z,
       dx: dx * brushStrength,

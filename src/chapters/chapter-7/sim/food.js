@@ -3,6 +3,11 @@ import {
   createPool,
   removeFrom,
 } from "@inglorious/utils/data-structures/pool.js"
+import {
+  createSpatialIndex,
+  forEachNear,
+  indexPoints,
+} from "@inglorious/utils/data-structures/spatial-index.js"
 
 import { BRICK_TYPES } from "../../../sim/environment.js"
 
@@ -13,13 +18,11 @@ import { BRICK_TYPES } from "../../../sim/environment.js"
  * four kinds come from the vent and from every cell that dies. Both jiggle about
  * and wear away, and a cell eats those it touches, one as good as the other.
  *
- * Which bricks are near a point is found through a grid of buckets rebuilt each tick,
- * a linked list per bucket in two typed arrays, kept here rather than in the soup
- * because it is rebuilt from it.
+ * Which bricks are near a point is found through a spatial index rebuilt each tick,
+ * kept here rather than in the soup because it is rebuilt from it.
  */
 
 const BUCKET = 20
-const NONE = -1
 
 /** The kind of a mote of hydrogen, after the four kinds of brick. */
 export const HYDROGEN = BRICK_TYPES
@@ -115,29 +118,19 @@ export function clearFood(soup, rng) {
   }
 }
 
-let index = null
+const index = createSpatialIndex()
 
 /** Sorts the bricks into buckets, for `forBricksNear`. */
 export function indexFood({ food, params }) {
-  const columns = Math.ceil(params.width / BUCKET) + 1
-  const rows = Math.ceil(params.depth / BUCKET) + 1
-  if (!index || index.columns !== columns || index.rows !== rows) {
-    index = {
-      columns,
-      rows,
-      head: new Int32Array(columns * rows),
-      next: new Int32Array(food.capacity),
-    }
-  }
-  if (index.next.length < food.capacity) {
-    index.next = new Int32Array(food.capacity)
-  }
-  index.head.fill(NONE)
-  for (let brick = 0; brick < food.count; brick++) {
-    const bucket = bucketOf(food.x[brick], food.z[brick])
-    index.next[brick] = index.head[bucket]
-    index.head[bucket] = brick
-  }
+  indexPoints(
+    index,
+    food.x,
+    food.z,
+    food.count,
+    params.width,
+    params.depth,
+    BUCKET,
+  )
 }
 
 /**
@@ -145,28 +138,11 @@ export function indexFood({ food, params }) {
  * `x, z`, once `indexFood` has sorted them.
  */
 export function forBricksNear({ food }, x, z, radius, visit) {
-  const reach = Math.ceil(radius / BUCKET)
-  const column = Math.floor(x / BUCKET)
-  const row = Math.floor(z / BUCKET)
-  for (let c = column - reach; c <= column + reach; c++) {
-    if (c < 0 || c >= index.columns) continue
-    for (let r = row - reach; r <= row + reach; r++) {
-      if (r < 0 || r >= index.rows) continue
-      for (
-        let brick = index.head[c * index.rows + r];
-        brick !== NONE;
-        brick = index.next[brick]
-      ) {
-        if (food.eaten[brick]) continue
-        const distance = Math.hypot(food.x[brick] - x, food.z[brick] - z)
-        if (distance < radius) visit(brick, distance)
-      }
-    }
-  }
-}
-
-function bucketOf(x, z) {
-  return Math.floor(x / BUCKET) * index.rows + Math.floor(z / BUCKET)
+  forEachNear(index, x, z, radius, (brick) => {
+    if (food.eaten[brick]) return
+    const distance = Math.hypot(food.x[brick] - x, food.z[brick] - z)
+    if (distance < radius) visit(brick, distance)
+  })
 }
 
 function clamp(value, low, high) {

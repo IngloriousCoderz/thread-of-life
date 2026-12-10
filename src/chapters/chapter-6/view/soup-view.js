@@ -1,3 +1,5 @@
+import { zoomOn } from "@inglorious/renderer-2d/zoom.js"
+
 import { t } from "../../../i18n.js"
 import { showsSystemCursor } from "../../../view/card-view.js"
 import { drawGutter } from "../../../view/desk.js"
@@ -15,7 +17,6 @@ import {
   tankScale,
   toTank,
   updateFieldMotes,
-  zoomOn,
 } from "../../../view/world-view.js"
 import { colonyCells, inColony, isFree } from "../sim/metrics.js"
 import { cellUnder, drawCells } from "./cells-view.js"
@@ -81,7 +82,13 @@ export function renderSoup(entity, ctx, api) {
   ctx.save()
   ctx.scale(scale, scale)
   if (shot.closeness > 0)
-    zoomOn(ctx, soup, shot.focus, shot.zoom, shot.closeness)
+    zoomOn(
+      ctx,
+      [soup.params.width, soup.params.depth],
+      shot.focus,
+      shot.zoom,
+      shot.closeness,
+    )
   drawWorld(ctx, soup, view, ticks, undefined, () => {
     ctx.save()
     ctx.setTransform(page)

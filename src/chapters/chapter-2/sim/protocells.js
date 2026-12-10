@@ -4,9 +4,9 @@ import {
   createPool,
   removeFrom,
 } from "@inglorious/utils/data-structures/pool.js"
+import { separateDiscs } from "@inglorious/utils/physics/disc.js"
 
 import { BRICK_TYPES } from "../../../sim/environment.js"
-import { separate } from "../../../sim/solid.js"
 import { cellAt, reflect } from "../../../sim/space.js"
 import { GENOME_LENGTH, hasReplicase } from "./genome.js"
 
@@ -109,7 +109,7 @@ export function moveCells({ cells, fields, grid, params }, rng) {
   let largest = 0
   for (let cell = 0; cell < cells.count; cell++)
     largest = Math.max(largest, membraneRadius(params, cells.members[cell]))
-  separate(cells, grid, {
+  separateDiscs(cells, {
     radius: (cell) => membraneRadius(params, cells.members[cell]),
     largest,
     width,

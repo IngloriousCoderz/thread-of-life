@@ -55,7 +55,7 @@ function sample({ pump, store, colony = false }) {
   return (ctx, x, y, height, params) => {
     ctx.translate(x, y + height / 2)
     ctx.scale(SCALE, -SCALE)
-    const soup = { cells: createCells(1, 1), params, tick: 0, grid: null }
+    const soup = { cells: createCells(1), params, tick: 0, grid: null }
     const rng = createRng(SAMPLE_SEED)
     const index = addCell(soup, 0, 0, (genomes, offset) =>
       writeFounder(genomes, offset, { pump }, rng),
@@ -69,7 +69,7 @@ function sample({ pump, store, colony = false }) {
 function dividing(ctx, x, y, height, params) {
   ctx.translate(x, y + height / 2)
   ctx.scale(SCALE * 0.75, -SCALE * 0.75)
-  const soup = { cells: createCells(2, 1), params, tick: 8, grid: null }
+  const soup = { cells: createCells(2), params, tick: 8, grid: null }
   const rng = createRng(SAMPLE_SEED)
   for (const side of [-1, 1]) {
     const index = addCell(

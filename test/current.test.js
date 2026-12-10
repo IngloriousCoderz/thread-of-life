@@ -2,18 +2,14 @@ import {
   cellCenter,
   createField,
 } from "@inglorious/utils/data-structures/field.js"
+import { createRng } from "@inglorious/utils/math/rng.js"
+import { divergence } from "@inglorious/utils/physics/fluid.js"
 import { describe, expect, test } from "vitest"
 
 import { createSoup } from "@/chapters/chapter-2/sim/soup.js"
-import { divergence, pushCurrent, stepCurrent } from "@/sim/fluid.js"
+import { stepWorld } from "@/sim/world.js"
 
-const STILL = {
-  backgroundSpeed: 0,
-  sources: [],
-  sourcesAlive: 0,
-  lipidZones: [],
-  minerals: [],
-}
+const STILL_WATER = { strokes: [] }
 
 function fastest({ fields }) {
   let max = 0
@@ -23,38 +19,16 @@ function fastest({ fields }) {
   return max
 }
 
-function meanDivergence({ fields, grid }) {
-  const out = divergence(fields.u, fields.v, grid, createField(grid))
-  return out.reduce((sum, value) => sum + Math.abs(value), 0) / out.length
+function run(soup, ticks, strokes = STILL_WATER) {
+  const rng = createRng({ state: soup.rng })
+  for (let tick = 0; tick < ticks; tick++) stepWorld(soup, strokes, rng)
 }
 
-describe("current", () => {
-  test("a push turns into swirls that do not pile water up", () => {
-    const soup = createSoup({ seed: 1, parameters: STILL })
-    pushCurrent(soup, { x: 400, z: 300, dx: 3, dz: 0, radius: 60 })
-    const pushed = meanDivergence(soup)
-
-    for (let tick = 0; tick < 10; tick++) stepCurrent(soup)
-
-    expect(meanDivergence(soup)).toBeLessThan(pushed * 0.2)
-    expect(Math.max(...soup.fields.v.map(Math.abs))).toBeGreaterThan(0.1)
-  })
-
-  test("a push fades away in a few seconds", () => {
-    const soup = createSoup({ seed: 1, parameters: STILL })
-    pushCurrent(soup, { x: 400, z: 300, dx: 3, dz: 0, radius: 60 })
-    const start = fastest(soup)
-
-    for (let tick = 0; tick < 300; tick++) stepCurrent(soup)
-
-    expect(fastest(soup)).toBeLessThan(start * 0.1)
-  })
-
-  test("never flows through the walls nor exceeds its top speed", () => {
+describe("the tank's current", () => {
+  test("never flows through the walls nor jumps more than its top speed in cells", () => {
     const soup = createSoup({ seed: 2 })
-    pushCurrent(soup, { x: 30, z: 30, dx: -20, dz: -20, radius: 100 })
-
-    for (let tick = 0; tick < 50; tick++) stepCurrent(soup)
+    run(soup, 1, { strokes: [{ x: 30, z: 30, dx: -20, dz: -20 }] })
+    run(soup, 50)
 
     const { columns, rows, cellSize } = soup.grid
     const { u, v } = soup.fields
@@ -77,10 +51,8 @@ describe("current", () => {
     const first = createSoup({ seed: 1, parameters: swirls })
     const second = createSoup({ seed: 2, parameters: swirls })
 
-    for (let tick = 0; tick < 300; tick++) {
-      stepCurrent(first)
-      stepCurrent(second)
-    }
+    run(first, 300)
+    run(second, 300)
 
     expect(fastest(first)).toBeGreaterThan(0)
     expect(fastest(first)).toBeLessThanOrEqual(

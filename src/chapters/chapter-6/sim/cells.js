@@ -4,9 +4,14 @@ import {
   createPool,
   removeFrom,
 } from "@inglorious/utils/data-structures/pool.js"
+import {
+  createSpatialIndex,
+  forEachNear,
+  indexPoints,
+} from "@inglorious/utils/data-structures/spatial-index.js"
+import { separateDiscs } from "@inglorious/utils/physics/disc.js"
 
 import { BRICK_TYPES } from "../../../sim/environment.js"
-import { separate } from "../../../sim/solid.js"
 import { cellAt, reflect } from "../../../sim/space.js"
 import { copyGenome, GENOME_LENGTH, REGIONS, trait } from "./genome.js"
 
@@ -24,9 +29,12 @@ export const STARVED = 0
 export const BY_CHANCE = 1
 
 const UNIT_VARIANCE = Math.sqrt(6) // randomBinomial has a variance of 1/6
-const NONE = -1
 
-export function createCells(capacity, gridCells) {
+// Where the cells were at the start of the tick, rebuilt each tick for the crowd:
+// not state, so kept here rather than in the soup.
+const crowdIndex = createSpatialIndex()
+
+export function createCells(capacity) {
   return {
     ...createPool(capacity, {
       id: Int32Array,
@@ -46,9 +54,6 @@ export function createCells(capacity, gridCells) {
       dead: Uint8Array,
     }),
     nextId: 0,
-    // the cells in each grid cell, as linked lists, rebuilt each tick for the crowd
-    first: new Int32Array(gridCells).fill(NONE),
-    next: new Int32Array(capacity).fill(NONE),
     // running totals
     tally: { births: 0, starved: 0, byChance: 0, crowded: 0 },
   }
@@ -95,13 +100,13 @@ export function stepCells(soup, rng) {
   const { cells } = soup
   const born = cells.count
   moveCells(soup, rng)
-  indexCells(soup)
   // cells are solid: two never overlap
-  separate(cells, soup.grid, {
+  separateDiscs(cells, {
     radius: soup.params.cellRadius,
     width: soup.params.width,
     depth: soup.params.depth,
   })
+  indexCells(soup)
   for (let index = 0; index < born; index++) {
     eat(soup, index)
     live(soup, index, rng)
@@ -132,16 +137,18 @@ function moveCells({ cells, fields, grid, params }, rng) {
   }
 }
 
-/** Files every cell under its grid cell, for counting the crowd. */
-function indexCells({ cells, grid }) {
-  cells.first.fill(NONE)
-  for (let index = 0; index < cells.count; index++) file(cells, grid, index)
-}
-
-function file(cells, grid, index) {
-  const at = cellAt(grid, cells.x[index], cells.z[index])
-  cells.next[index] = cells.first[at]
-  cells.first[at] = index
+/** Sorts the cells into buckets, for counting the crowd. */
+function indexCells({ cells, params }) {
+  const { width, depth, crowdRadius } = params
+  indexPoints(
+    crowdIndex,
+    cells.x,
+    cells.z,
+    cells.count,
+    width,
+    depth,
+    crowdRadius,
+  )
 }
 
 /**
@@ -224,45 +231,26 @@ function divide(soup, index, rng) {
   cells.bornFed[twin] = cells.bornFed[index]
   cells.fed[twin] = cells.fed[index]
   cells.tally.births += 1
-  file(cells, soup.grid, twin)
 }
 
 /**
- * How many other live cells are within `crowdRadius`, looking in the grid cells
- * around (as far as the radius reaches). A cell moved by its division stays filed
- * where it was until the next tick: a few units off, for a tick.
+ * How many other live cells are within `crowdRadius`: those indexed at the start of
+ * the tick, and those born since, which are few. A cell moved by its division is
+ * found where it was until the next tick: a few units off, for a tick.
  */
-function crowd({ cells, grid, params }, index) {
-  const { columns, rows, cellSize } = grid
+function crowd({ cells, params }, index) {
+  const { crowdRadius } = params
   const x = cells.x[index]
   const z = cells.z[index]
-  const reach = params.crowdRadius * params.crowdRadius
-  const span = Math.ceil(params.crowdRadius / cellSize)
-  const column = Math.min(columns - 1, Math.floor(x / cellSize))
-  const row = Math.min(rows - 1, Math.floor(z / cellSize))
   let count = 0
-  for (
-    let r = Math.max(0, row - span);
-    r <= Math.min(rows - 1, row + span);
-    r++
-  ) {
-    for (
-      let c = Math.max(0, column - span);
-      c <= Math.min(columns - 1, column + span);
-      c++
-    ) {
-      for (
-        let other = cells.first[r * columns + c];
-        other !== NONE;
-        other = cells.next[other]
-      ) {
-        if (other === index || cells.dead[other]) continue
-        const dx = cells.x[other] - x
-        const dz = cells.z[other] - z
-        if (dx * dx + dz * dz < reach) count++
-      }
+  const near = (other) => {
+    if (other === index || cells.dead[other]) return
+    if (Math.hypot(cells.x[other] - x, cells.z[other] - z) < crowdRadius) {
+      count++
     }
   }
+  forEachNear(crowdIndex, x, z, crowdRadius, near)
+  for (let other = crowdIndex.count; other < cells.count; other++) near(other)
   return count
 }
 

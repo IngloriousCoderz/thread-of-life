@@ -1,3 +1,5 @@
+import { zoomOn } from "@inglorious/renderer-2d/zoom.js"
+
 import { showsSystemCursor } from "../../../view/card-view.js"
 import { drawGutter } from "../../../view/desk.js"
 import { drawSourceTimers } from "../../../view/labels.js"
@@ -15,7 +17,6 @@ import {
   prepareView,
   tankScale,
   toTank,
-  zoomOn,
 } from "../../../view/world-view.js"
 import {
   createEvents,
@@ -112,7 +113,8 @@ export function renderSoup(entity, ctx, api) {
   const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
   ctx.scale(scale, scale)
-  if (closeness > 0) zoomOn(ctx, soup, focus, zoom, closeness)
+  if (closeness > 0)
+    zoomOn(ctx, [soup.params.width, soup.params.depth], focus, zoom, closeness)
 
   // lipids show where membranes can form: none below the threshold, full haze at a
   // membrane's worth; the book's fold shades the water, under the life, so the

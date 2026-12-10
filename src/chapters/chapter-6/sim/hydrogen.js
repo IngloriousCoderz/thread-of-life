@@ -2,8 +2,7 @@ import {
   cellsInCircle,
   createField,
 } from "@inglorious/utils/data-structures/field.js"
-
-import { measureFlow, transport } from "../../../sim/transport.js"
+import { measureFlow, transport } from "@inglorious/utils/physics/transport.js"
 
 /**
  * Hydrogen, the simple food a pump turns into bricks: a field of its own, given off

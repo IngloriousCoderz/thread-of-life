@@ -3,8 +3,8 @@ import {
   createPool,
   removeFrom,
 } from "@inglorious/utils/data-structures/pool.js"
+import { separateDiscs } from "@inglorious/utils/physics/disc.js"
 
-import { separate } from "../../../sim/solid.js"
 import { addPatch, forBricksNear } from "./food.js"
 import {
   copyGenome,
@@ -151,7 +151,7 @@ export function stepCells(soup, run, rng) {
     live(soup, index, rng)
   }
   // cells are solid: two never overlap
-  separate(cells, soup.grid, {
+  separateDiscs(cells, {
     radius: soup.params.cellRadius,
     width: soup.params.width,
     depth: soup.params.depth,

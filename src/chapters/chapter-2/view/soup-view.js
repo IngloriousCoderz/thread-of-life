@@ -23,6 +23,7 @@ import {
   drawEffects,
   noticeEvents,
 } from "./agents-view.js"
+import { birthShot, drawBirth } from "./birth.js"
 import {
   cellUnder,
   createCellEvents,
@@ -35,7 +36,9 @@ import { drawCycleHint, showsCycleHint } from "./cycle-hint.js"
 import { divisionFocus, posedDivision } from "./division.js"
 import { drawFounding, foundingShot } from "./founding.js"
 import { createHistory, drawGraph, recordHistory } from "./graph.js"
+import { drawHealthy, healthyShot } from "./healthy.js"
 import { drawLegend } from "./legend.js"
+import { drawNewHome, newHomeShot } from "./new-home.js"
 import {
   createTraitHistory,
   drawObservatory,
@@ -58,7 +61,10 @@ import { agentUnder, drawLabels } from "./tooltips.js"
  * replicase, a parasite. Each ends with the camera pulling back to the whole tank.
  *
  * In a spotlight (`view/spotlight.js`) the camera closes in on what reached the goal
- * and plays it, with nothing else on top: a protocell's division (`division.js`).
+ * and plays it, with nothing else on top, by `kind`: chapter 2's 100th copy born
+ * (`birth.js`), chapter 3's dead source and the line's new home (`new-home.js`),
+ * chapter 4's protocell division (`division.js`), chapter 5's healthy protocells
+ * lit one by one (`healthy.js`).
  *
  * A tank smaller than the page is drawn zoomed in to fill it (`tankScale`); the
  * names, the graph, the panels and the brush keep their size on the page.
@@ -69,7 +75,7 @@ let view
 export function renderSoup(entity, ctx, api) {
   const { soup } = entity
   if (!soup) return
-  const spotlight = spotlightOf(api)
+  const spotlight = SPOTLIGHTS[spotlightOf(api)?.kind] ? spotlightOf(api) : null
   const opening = OPENINGS[openingOf(api)?.kind] ? openingOf(api) : null
   const cutscene = spotlight || opening
   const brush = api.getEntity("brush")
@@ -95,7 +101,8 @@ export function renderSoup(entity, ctx, api) {
   recordTraits(view.traits, soup)
 
   const shot = spotlight
-    ? spotlightShot(soup, spotlight)
+    ? (SPOTLIGHTS[spotlight.kind].shot(soup, spotlight, scale) ??
+      wholeTank(soup))
     : opening
       ? OPENINGS[opening.kind].shot(soup, opening, scale)
       : wholeTank(soup)
@@ -135,6 +142,8 @@ export function renderSoup(entity, ctx, api) {
   drawAgents(ctx, shown, agent)
   ctx.restore()
   if (opening) OPENINGS[opening.kind].draw(ctx, soup, opening, shot)
+  if (spotlight && shot.closeness > 0)
+    SPOTLIGHTS[spotlight.kind].draw?.(ctx, soup, spotlight, shot)
   ctx.restore()
   // names and timers keep their size, so they wait for the camera to pull back
   if (closeness === 0) {
@@ -175,11 +184,18 @@ function wholeTank(soup) {
   return { shown: soup, focus: null, zoom: 1, closeness: 0 }
 }
 
-/** The camera and the posed soup for a spotlight, or the soup as it is if there is nothing to pose. */
-function spotlightShot(soup, spotlight) {
-  const focus =
-    spotlight.kind === "division" ? divisionFocus(soup, spotlight) : null
-  if (!focus) return { shown: soup, focus: null, zoom: 1, closeness: 0 }
+/** Each spotlight's camera and pose (`shot`, null with nothing to show), and what it draws over the soup. */
+const SPOTLIGHTS = {
+  birth: { shot: birthShot, draw: drawBirth },
+  newHome: { shot: newHomeShot, draw: drawNewHome },
+  division: { shot: divisionShot },
+  healthy: { shot: healthyShot, draw: drawHealthy },
+}
+
+/** The camera and the posed soup for a protocell's division; null if a half is gone. */
+function divisionShot(soup, spotlight) {
+  const focus = divisionFocus(soup, spotlight)
+  if (!focus) return null
   const { closeness, act } = shotAt(spotlight)
   return {
     shown: posedDivision(soup, spotlight, act),

@@ -4,7 +4,7 @@ import { t } from "../../../i18n.js"
 import { showsSystemCursor } from "../../../view/card-view.js"
 import { wrap } from "../../../view/cover.js"
 import { drawGutter } from "../../../view/desk.js"
-import { openingOf } from "../../../view/spotlight.js"
+import { openingOf, spotlightOf } from "../../../view/spotlight.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import {
   drawStats,
@@ -31,6 +31,7 @@ import {
   drawObservatory,
   recordTraits,
 } from "./observatory.js"
+import { drawFamily, pullBackShot } from "./pull-back.js"
 
 /**
  * How chapter 7's soup looks: the water seen close up, the camera following the
@@ -38,8 +39,9 @@ import {
  * cell's store. When the cell dies: its burst, close up, then the whole tank, a few
  * words on what happened, and every cell's store, the player's descendants ringed in
  * gold, to choose the next. Before the title card, its opening (`flagellum.js`): the
- * player's cell growing its flagellum, the hand's ring closing in round it. It
- * reads the soup and never changes it.
+ * player's cell growing its flagellum, the hand's ring closing in round it. At the
+ * goal, its spotlight (`pull-back.js`): the camera pulling back from the player's
+ * cell to the family this life made, each of them lit in gold in turn. It reads the soup and never changes it.
  */
 
 const HINT_LIVES = 1 // the hint shows through the first life
@@ -74,9 +76,16 @@ export function renderSoup(entity, ctx, api) {
   if (!real) return
   const started = performance.now()
   const opening = openingOf(api)?.kind === "flagellum" ? openingOf(api) : null
-  const shot = opening ? flagellumShot(real, opening) : null
+  const spotlight =
+    spotlightOf(api)?.kind === "pullBack" ? spotlightOf(api) : null
+  const cutscene = opening || spotlight
+  const shot = opening
+    ? flagellumShot(real, opening)
+    : spotlight
+      ? pullBackShot(real, spotlight)
+      : null
   const soup = shot ? shot.shown : real
-  const brush = opening
+  const brush = cutscene
     ? { pointer: null, dragging: false }
     : api.getEntity("brush")
   view = prepareView(view, soup, () => ({ traits: createTraitHistory() }))
@@ -86,7 +95,7 @@ export function renderSoup(entity, ctx, api) {
 
   const page = ctx.getTransform() // the book's, without the camera
   ctx.save()
-  const { camera } = soup
+  const camera = shot?.camera ?? soup.camera
   ctx.translate(PAGE.width / 2, -PAGE.depth / 2)
   const zoom = shot ? shot.zoom : camera.zoom
   ctx.scale(zoom, zoom)
@@ -117,8 +126,9 @@ export function renderSoup(entity, ctx, api) {
     drawHand(ctx, soup, player, brush.dragging, shot?.ring)
   }
   if (soup.state === CHOOSING) drawCandidates(ctx, soup, under)
+  if (spotlight) drawFamily(ctx, soup, shot)
   ctx.restore()
-  if (opening) return
+  if (cutscene) return
 
   // the words make way for a panel; the tip goes over them
   const panelOpen = entity.observatory || entity.legend

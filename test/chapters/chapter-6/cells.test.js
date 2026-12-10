@@ -61,12 +61,12 @@ describe("chapter 6's genome", () => {
 })
 
 describe("chapter 6's cells", () => {
-  test("the first cells are one founder's line, with 0 or 1 pump each", () => {
+  test("the first cells are one founder's line, a handful with a pump", () => {
     const { cells } = createSoup({ seed: 3 })
     expect(cells.count).toBe(DEFAULT_PARAMETERS.cellsAtStart)
-    const pumps = new Set()
+    const pumps = []
     for (let index = 0; index < cells.count; index++) {
-      pumps.add(Math.round(cells.pump[index] * 6))
+      pumps.push(Math.round(cells.pump[index] * 6))
       // the same genome but for the pump's region
       const genome = cells.genome.subarray(
         index * GENOME_LENGTH + REGIONS.pump.length,
@@ -76,7 +76,12 @@ describe("chapter 6's cells", () => {
         ...cells.genome.subarray(REGIONS.pump.length, GENOME_LENGTH),
       ])
     }
-    expect([...pumps].sort()).toEqual([0, 1])
+    expect(pumps.filter((pump) => pump === 1)).toHaveLength(
+      DEFAULT_PARAMETERS.pumpedAtStart,
+    )
+    expect(pumps.filter((pump) => pump === 0)).toHaveLength(
+      DEFAULT_PARAMETERS.cellsAtStart - DEFAULT_PARAMETERS.pumpedAtStart,
+    )
   })
 
   test("without food or pump a cell starves, and gives back what it had", () => {

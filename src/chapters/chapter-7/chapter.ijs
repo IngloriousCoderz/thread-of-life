@@ -2,6 +2,7 @@ import { PLAYING } from "./sim/cells.js"
 import { createSoup, stepSoup, throughCamera } from "./sim/soup.js"
 import { TANKS } from "./sim/tanks.js"
 import { flagellumOf } from "./view/flagellum.js"
+import { pullBackOf } from "./view/pull-back.js"
 import { renderSoup } from "./view/soup-view.js"
 
 /**
@@ -13,7 +14,8 @@ import { renderSoup } from "./view/soup-view.js"
  * See docs/cell-phase-technical-design.md, Chapter 7.
  *
  * Its `opening` shows the player's cell growing its flagellum
- * (`view/flagellum.js`). Its soup is its own (`sim/`); the player steers it with `handOf`, the
+ * (`view/flagellum.js`), its `spotlight` the camera pulling back from it to the
+ * family this life made, lit in gold one by one (`view/pull-back.js`). Its soup is its own (`sim/`); the player steers it with `handOf`, the
  * brush's hold and presses, rather than with strokes. Nothing is lost while any cell
  * lives. The player may let their cell go (C or the button) to choose another,
  * giving up the life's divisions. Its observatory shows the line's flagellum, its legend what the close-up
@@ -23,6 +25,7 @@ export const chapter7 = {
   key: "chapter-7",
   tank: "base",
   opening: flagellumOf,
+  spotlight: pullBackOf,
   heights: { intro: 478, complete: 260 },
   isComplete: (soup) => soup.goalReached,
   progress: ({ life, params }) => ({

@@ -16,15 +16,12 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 
 ## Next actions
 
-1. **Chapter 6 by hand, migration or extinction** (`/chapter-6`): the source dies down from the first tick and is dead at 90 s at 1×; 60 cells at start, so the crowd thins at once; nobody playing dies out at about 105 s, the carrier makes the colony in about 96 s (journal, "Chapter 6, a source dying from the start"). Check against the five rules of a fun level (journal, decision log). If it needs tuning, build the tuning panel (item 2) and let the user set the numbers. Then whether chapters 6 and 7 share one soup.
-2. **A tuning panel:** a panel in the game to change a chapter's parameters while it runs (source lifespan and fade, brick decay, rates), so the user tunes by hand instead of waiting on batches.
-3. **Chapter 7 by hand:** its patches are grey hydrogen now, bricks only from the vent and burst cells. Its cells draw no pump studs yet: add them if the link with chapter 6 doesn't read.
-4. **Solid protocells by hand:** chapters 2–5's protocells now push each other apart; check they still read right, and chapter 7's cells.
-5. **Openings by hand:** chapters 2 (also from the chapters' list), 3, 4 (chapter 3's countdown), 5, 6 and 7 have theirs (screenshot scenarios `chapter-N-opening`); check they read.
-6. **Spotlights:** chapters 1, 2 (opening) and 4 have theirs; the others one at a time (game design document, Showing what happens), each with a screenshot scenario.
-7. **Chapter 3:** accepted by hand (idle loses, a good player reaches about 112 of 50); raise `POPULATION` towards 70 only if testers find it easy.
-8. **Chapters 4 and 5 by hand:** both now race a 3-minute countdown, lipids by the other source (journal, "Chapters 4 and 5 against the five rules"); check idle loses and good play wins in time. Knobs: the countdown (`membranes` tank), `cellSplit` 5, chapter 5's goal of 10.
-9. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle.
+1. **Chapter 6 by hand, rarer pumps:** 2 pumped cells of 30, `baseError` 0.003 (journal, "Chapter 6: rarer pumps"); check the colony no longer grows away as soon as it reaches the seep. Chapter 7's cells now draw two pump studs.
+2. **Chapter 7 by hand, 5-second copy:** a daughter should no longer idle after a division (journal, "Chapter 7: the genome copied in 5 seconds"). Food is scarce over time: patches of 20 motes, a store's worth, every 100 ticks (journal, "Chapter 7: small patches").
+3. **Spotlights by hand:** every chapter has one now (screenshot scenario `spotlights`, and `division` for chapter 4); check they read.
+4. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; raise chapter 3's `POPULATION` towards 70 only if testers find it easy.
+
+Later, by the user's call: chapters 8–9 and the ending (step 14); a tuning panel (a chapter's parameters changed while it runs, to tune by hand).
 
 ## To watch
 

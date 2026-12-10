@@ -4,7 +4,8 @@ import { GENOME_LENGTH } from "../sim/genome.js"
 /**
  * How chapter 7's life looks, close up: each cell a rod-shaped membrane with its
  * chromosome as a ring of coloured bands inside, its copy growing round it, and a
- * flagellum behind; the food as dots, grey for hydrogen and coloured for
+ * flagellum behind; on the membrane, the pumps the line brought from chapter 6, as
+ * blue studs, as chapter 6 draws them (they turn the hydrogen into bricks); the food as dots, grey for hydrogen and coloured for
  * bricks; the viruses as tiny six-sided heads with a tail; a cell bursting as
  * pieces of membrane flying apart; a cell dividing as two daughters pinching apart
  * (`shownAt`, `drawDivisions`). Drawn in the tank's units with z growing upwards,
@@ -24,6 +25,9 @@ const PINCHED = 0.2 // how far apart the daughters are drawn at first, of where 
 const RIPPLE = 2.4 // how far the ring round a division spreads, in cell radii
 const COPY = { radius: 0.64, width: 1, alpha: 0.75 } // the chromosome's copy, round the first
 const SWELL = { from: 0.75, by: 0.18 } // a cell swells from this store, up to this much bigger, as division nears
+// Every cell has the pumps of chapter 6's colony, two, drawn only: chapter 7 does not
+// read them, its cells all eat hydrogen alike
+const PUMPS = { count: 2, radius: 2.2, symbol: 0 }
 
 /**
  * Where a cell is drawn: where it is, or, just born of a division, nearer the
@@ -161,6 +165,21 @@ export function drawCell(ctx, soup, index, player) {
   ctx.ellipse(0, 0, radius * 1.15 * swell, radius * 0.85 * swell, 0, 0, TAU)
   ctx.fill()
   ctx.stroke()
+
+  // the pumps: studs on the membrane, from its side, a sixth of a turn apart
+  ctx.fillStyle = withAlpha(bricks[PUMPS.symbol], 0.4 + 0.6 * fullness)
+  for (let stud = 0; stud < PUMPS.count; stud++) {
+    const angle = Math.PI / 2 - (stud / 6) * TAU
+    ctx.beginPath()
+    ctx.arc(
+      Math.cos(angle) * radius * 1.15 * swell,
+      Math.sin(angle) * radius * 0.85 * swell,
+      PUMPS.radius,
+      0,
+      TAU,
+    )
+    ctx.fill()
+  }
 
   // the chromosome: a ring of bands in the genome's colours
   ctx.lineWidth = 1.6

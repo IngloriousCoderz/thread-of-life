@@ -1,6 +1,7 @@
 import { countClan } from "./sim/replicators.js"
 import { createSoup, stepSoup } from "./sim/soup.js"
 import { TANKS } from "./sim/tanks.js"
+import { newestBirthOf } from "./view/birth.js"
 import { foundingOf } from "./view/founding.js"
 import { renderSoup } from "./view/soup-view.js"
 
@@ -18,7 +19,8 @@ export const isLineLost = (soup) => countClan(soup.agents) === 0
  * `by-hand` tank (one source for ever, no convection ring), from 10 replicators to
  * 100 replicators. It is `founded` on
  * chapter 1's strand: once built, its first replicators are copies of it, and its
- * `opening` shows that strand becoming the first of them (`view/founding.js`).
+ * `opening` shows that strand becoming the first of them (`view/founding.js`). Its
+ * spotlight shows the 100th born (`view/birth.js`).
  *
  * `key` is where its texts sit in the catalogues (`locales/`, under the folder's
  * name); `heights` are its cards'. `soup` is what the `Soup` type plays: this
@@ -31,6 +33,7 @@ export const chapter2 = {
   tank: "by-hand",
   founded: true,
   opening: foundingOf,
+  spotlight: newestBirthOf,
   heights: { intro: 456, complete: 255 },
   isComplete: (soup) => countClan(soup.agents) >= GOAL,
   progress: (soup) => ({ count: countClan(soup.agents), goal: GOAL }),

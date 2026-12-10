@@ -37,13 +37,13 @@
   },
   "legend": {
     "you": "Anello dorato: la tua cellula. L'arco luminoso è il cibo che ha in scorta: quando l'anello è chiuso e il genoma copiato, la cellula si divide",
-    "cell": "Una cellula: la coda è il suo [flagello](flagellum), e più è lungo più la cellula nuota veloce; l'anello colorato all'interno è il suo [genoma](genome)",
+    "cell": "Una cellula: la coda è il suo [flagello](flagellum), e più è lungo più la cellula nuota veloce; le borchie blu sono le sue [pompe](pump), che trasformano l'idrogeno in cibo; l'anello colorato all'interno è il suo [genoma](genome)",
     "hungry": "Una membrana pallida e sottile: una cellula affamata, vicina a scoppiare",
     "scent": "Un bagliore caldo: una cellula che sente il cibo farsi più ricco, e allora nuota avanti; quando l'odore svanisce fa una capriola. È la [chemiotassi](chemotaxis)",
     "hydrogen": "Puntini grigi: [idrogeno](hydrogen), che le pompe delle cellule trasformano in cibo. Trasuda poco ovunque, e a chiazze",
     "food": "Puntini colorati: mattoni, cibo già pronto. La sorgente ne rilascia un po', e una cellula li lascia dove scoppia",
     "virus": "Un virus: galleggia nell'acqua, ed entra in ogni cellula che tocca",
     "infected": "Una cellula che trema: un virus è entrato, e la cellula ne fa copie finché scoppia",
-    "copy": "Un secondo anello, più sottile: la copia del genoma, che cresce; ci vogliono circa 10 secondi, quindi una cellula piena di cibo può dover aspettare"
+    "copy": "Un secondo anello, più sottile: la copia del genoma, che cresce; ci vogliono circa 5 secondi, quindi una cellula piena di cibo può dover aspettare"
   }
 }

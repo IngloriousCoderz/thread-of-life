@@ -58,10 +58,10 @@ export const DEFAULT_PARAMETERS = {
   maxFood: 5000,
   ventRate: 0.4, // bricks per tick
   ventSpread: 20,
-  sprinkle: 3, // hydrogen per tick anywhere
-  patchEvery: 50, // ticks
+  sprinkle: 2, // hydrogen per tick anywhere
+  patchEvery: 100, // ticks
   patchSize: 34,
-  patchBricks: 90,
+  patchBricks: 20, // a store's worth: one division at most, not a feast
   patchesAtStart: 8,
   deathBricks: 25,
   deathSpread: 18,
@@ -81,7 +81,7 @@ export const DEFAULT_PARAMETERS = {
   maxPhages: 600,
 
   // Each life
-  cycleTicks: 300, // a cell divides no sooner than this after its own birth: copying its genome takes time
+  cycleTicks: 150, // a cell divides no sooner than this after its own birth: copying its genome takes time (5 s: a daughter does not idle long on half a store)
   divisionGoal: 3, // the goal: divide this many times before the cell dies
   dyingTicks: 40, // the burst, close up, before the camera pulls back
   burstTicks: 35,

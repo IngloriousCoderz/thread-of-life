@@ -37,13 +37,13 @@
   },
   "legend": {
     "you": "Gold ring: your cell. Its bright arc is the food it has stored: when the ring is closed and the genome copied, the cell divides",
-    "cell": "A cell: its tail is the [flagellum](flagellum), and the longer it is the faster the cell swims; the coloured ring inside is its [genome](genome)",
+    "cell": "A cell: its tail is the [flagellum](flagellum), and the longer it is the faster the cell swims; the blue studs are its [pumps](pump), which turn hydrogen into food; the coloured ring inside is its [genome](genome)",
     "hungry": "A pale, thin membrane: a hungry cell, close to bursting",
     "scent": "A warm glow: a cell smelling food getting richer, so it swims on; when the smell fades it tumbles. This is [chemotaxis](chemotaxis)",
     "hydrogen": "Grey dots: [hydrogen](hydrogen), which the cells' pumps turn into food. It seeps up thinly everywhere, and in patches",
     "food": "Coloured dots: bricks, ready-made food. The vent gives some off, and a cell leaves them where it bursts",
     "virus": "A virus: it floats in the water, and gets into any cell it touches",
     "infected": "A trembling cell: a virus got in, and the cell is making copies of it until it bursts",
-    "copy": "A second, thinner ring: the copy of the genome, growing; it takes about 10 seconds, so a cell full of food may still have to wait"
+    "copy": "A second, thinner ring: the copy of the genome, growing; it takes about 5 seconds, so a cell full of food may still have to wait"
   }
 }

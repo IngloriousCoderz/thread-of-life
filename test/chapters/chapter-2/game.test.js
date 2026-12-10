@@ -185,8 +185,8 @@ describe("game", () => {
   })
 
   test("reaching the goal completes the chapter, then play goes on", () => {
-    game.notify("chapterComplete")
-    game.advance(0.5)
+    reachGoal(game)
+    game.advance(0.4)
     const tick = game.entity("soup").soup.tick
 
     game.check(
@@ -320,7 +320,7 @@ describe("game", () => {
     fresh.press("Space").advance(1)
     fresh.check(fresh.entity("soup").soup.tick > 20, "and turns")
 
-    fresh.notify("chapterComplete").advance(0.1)
+    reachGoal(fresh)
     pressButton(fresh, "next-chapter")
     fresh.check(fresh.entity("game").chapter === 1, "chapter 2")
     const { kind, tank, soup } = fresh.entity("soup")
@@ -347,7 +347,7 @@ describe("game", () => {
 
   test("from the closing card, the next chapter starts on its title card", () => {
     game.advance(1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     game.check(Boolean(game.entity("next-chapter")), "a button for it")
 
     pressButton(game, "next-chapter")
@@ -369,7 +369,7 @@ describe("game", () => {
     game.check(soup.tick === 0, "with a fresh soup, waiting")
 
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 3, "chapter 4")
     game.check(game.entity("soup").tank === "membranes", "with lipids")
@@ -381,7 +381,7 @@ describe("game", () => {
     game.press("Space") // skips it
 
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 4, "chapter 5")
     game.check(game.entity("soup").tank === "parasites", "with parasites")
@@ -393,7 +393,7 @@ describe("game", () => {
     game.press("Space") // skips it
 
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 5, "chapter 6, the cells'")
     game.check(game.entity("soup").kind === "chapter-6", "with its own soup")
@@ -410,7 +410,7 @@ describe("game", () => {
     game.check(game.entity("game").state === "intro", "then its title card")
 
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     pressButton(game, "next-chapter")
     game.check(game.entity("game").chapter === 6, "chapter 7")
     game.check(game.entity("soup").kind === "chapter-7", "with its own soup")
@@ -422,7 +422,7 @@ describe("game", () => {
     game.press("Space") // skips it
 
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     game.check(!game.entity("next-chapter"), "the last chapter has no next")
   })
 
@@ -580,7 +580,7 @@ describe("game", () => {
   })
 
   test("playing on after the goal, the menu leads to the next chapter", () => {
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     game.press("Space").advance(0.5)
     game.check(game.entity("game").state === "sandbox", "playing on")
 
@@ -685,7 +685,7 @@ describe("game over", () => {
   test("the line can be lost after the goal too", () => {
     const game = atChapterOne()
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     game.press("Space").advance(0.1)
     game.check(game.entity("game").state === "sandbox", "playing on")
     game.notify("lineLost").advance(0.1)
@@ -771,7 +771,7 @@ describe("start screen", () => {
     localStorage.clear()
     const game = atChapterOne()
     game.press("Space").advance(0.1)
-    game.notify("chapterComplete").advance(0.1)
+    reachGoal(game)
     game.check(game.entity("game").completed.includes(1), "chapter 2 completed")
     game.press("Escape").advance(0.1)
     pressButton(game, "choose")
@@ -915,6 +915,16 @@ function atChapter(key) {
     game.press("Space") // and is skipped
   }
   return game
+}
+
+/**
+ * The goal reached: past the spotlight, if the chapter has one, to the closing
+ * card.
+ */
+function reachGoal(game) {
+  game.notify("chapterComplete").advance(0.1)
+  if (game.entity("game").state === "spotlight")
+    game.press("Space").advance(0.1)
 }
 
 /** A protocell of the line that has just divided, in the game's soup. */

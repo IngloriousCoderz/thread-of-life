@@ -57,6 +57,7 @@ const CHAPTER_2 = [
   "chapter-3-opening",
   "chapter-5-opening",
   "chapter-7-opening",
+  "spotlights",
 ]
 // Chapter 1's scenarios, with bricks.
 const CHAPTER_1 = [
@@ -246,6 +247,141 @@ const SCENARIOS = {
     )
     await context.shoot("chapter-4-out-of-time")
   },
+  // The spotlights of chapters 2, 3, 5, 6 and 7, each chapter played from the
+  // chapters' list and its goal set up by hand: chapter 2's 100th copy born;
+  // chapter 3's dead source, then the line's new home; chapter 5's healthy
+  // protocells lit one by one, an infected one bursting; chapter 6's colony cell
+  // dividing at the seep; chapter 7's camera pulling back to the life's family.
+  async spotlights(context) {
+    const { page, shoot } = context
+    const play = async (number) => {
+      await page.evaluate((chapter) => {
+        const store = window.engine._store
+        store.notify("menuOpen")
+        store.notify("chaptersOpen")
+        store.notify("chapterPlay", chapter)
+      }, number)
+      await page.waitForTimeout(300)
+      const state = () =>
+        page.evaluate(() => window.engine._store.getEntity("game").state)
+      if ((await state()) === "opening") await page.keyboard.press("Space")
+      await page.waitForTimeout(200)
+      await page.keyboard.press("Space")
+      await page.waitForTimeout(2500)
+    }
+    const shots = async (name, moments) => {
+      for (const [label, ms] of moments) {
+        await page.waitForTimeout(ms)
+        await shoot(`spotlight-${name}-${label}`)
+      }
+      await page.waitForFunction(
+        () => window.engine._store.getEntity("game").state === "complete",
+      )
+    }
+
+    await play(1)
+    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+    await shots("birth", [
+      ["closing-in", 900],
+      ["copying", 1600],
+      ["peeling", 1300],
+      ["pulling-back", 1500],
+    ])
+
+    await play(2)
+    await page.evaluate(() => {
+      const { environment } = window.engine._store.getEntity("soup").soup
+      environment.sources.splice(1, 1)
+      window.engine._store.notify("chapterComplete")
+    })
+    await shots("new-home", [
+      ["dead", 1400],
+      ["going-out", 1000],
+      ["travelling", 1600],
+      ["home", 1600],
+    ])
+
+    await play(4)
+    await page.evaluate(async () => {
+      const { addCell } =
+        await import("/src/chapters/chapter-2/sim/protocells.js")
+      const { addAgent } =
+        await import("/src/chapters/chapter-2/sim/replicators.js")
+      const { EMPTY, GENOME_LENGTH, REPLICASE } =
+        await import("/src/chapters/chapter-2/sim/genome.js")
+      const { soup } = window.engine._store.getEntity("soup")
+      const { params } = soup
+      const protocell = (x, z, parasites) => {
+        const cell = addCell(soup.cells, x, z, params.membraneLipids, 0)
+        for (let member = 0; member < 4; member++) {
+          const agent = addAgent(soup.agents, x, z, (genomes, offset) => {
+            genomes.fill(0, offset, offset + GENOME_LENGTH)
+            if (member < parasites)
+              genomes.fill(EMPTY, offset, offset + REPLICASE.length)
+          })
+          soup.agents.host[agent] = cell
+        }
+        soup.cells.members[cell] = 4
+        soup.cells.replicators[cell] = 4 - parasites
+      }
+      for (let index = 0; index < 10; index++) {
+        const angle = (index / 10) * Math.PI * 2
+        protocell(520 + Math.cos(angle) * 60, 300 + Math.sin(angle) * 60, 0)
+      }
+      protocell(520, 300, 2)
+      window.engine._store.notify("chapterComplete")
+    })
+    await shots("healthy", [
+      ["closing-in", 1000],
+      ["lighting", 1500],
+      ["lit", 1200],
+      ["bursting", 900],
+    ])
+
+    await play(5)
+    await page.evaluate(() => {
+      const { soup } = window.engine._store.getEntity("soup")
+      const { cells, params } = soup
+      const [seep] = params.seeps
+      for (const [index, side] of [
+        [0, 1],
+        [1, -1],
+      ]) {
+        cells.x[index] = seep.x + side * params.cellRadius
+        cells.z[index] = seep.z
+        cells.born[index] = soup.tick
+        cells.generation[index] = 1
+        cells.splitAngle[index] = side > 0 ? 0 : Math.PI
+        cells.bornFed[index] = 1
+        cells.fed[index] = params.upkeep
+      }
+      window.engine._store.notify("chapterComplete")
+    })
+    await shots("colony-division", [
+      ["closing-in", 900],
+      ["one", 800],
+      ["pinching", 1400],
+      ["pulling-back", 1700],
+    ])
+
+    await play(6)
+    await page.evaluate(() => {
+      // three cells made the player's descendants, by birth
+      const { soup } = window.engine._store.getEntity("soup")
+      const { cells, life } = soup
+      for (let index = 1; index <= 3; index++) {
+        cells.kin[index] = life.id
+        cells.bornAt[index] = soup.tick - 10 + index
+      }
+      window.engine._store.notify("chapterComplete")
+    })
+    await shots("pull-back", [
+      ["cell", 400],
+      ["pulling-back", 1400],
+      ["lighting", 1800],
+      ["family", 1600],
+    ])
+  },
   // Chapter 5's: a copy assembling beside a replicator, dropping its replicase.
   "chapter-5-opening": (context) =>
     playOpening(context, 4, "chapter-5-opening", [
@@ -319,8 +455,7 @@ const SCENARIOS = {
     await shoot("chapter-6-observatory")
     await page.keyboard.press("KeyO")
     await page.keyboard.press("Space")
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("chapter-6-complete")
   },
 
@@ -346,8 +481,7 @@ const SCENARIOS = {
     await shoot("chapter-7-gliding")
     await page.waitForTimeout(900)
     await shoot("chapter-7-tumbling")
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("chapter-7-complete")
   },
 
@@ -462,8 +596,7 @@ const SCENARIOS = {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("ArrowRight")
     await page.waitForTimeout(4000)
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("complete")
   },
 
@@ -516,8 +649,7 @@ const SCENARIOS = {
   },
 
   async "complete-it"({ page, shoot }) {
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("complete-it")
   },
 
@@ -562,8 +694,7 @@ const SCENARIOS = {
       width: right - left,
       height: bottom - top,
     })
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot(`chapter-1-complete${it}`)
     if (it) return
 
@@ -716,8 +847,7 @@ const SCENARIOS = {
     await shoot("chapter-3-intro")
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("chapter-3-complete")
   },
 
@@ -764,8 +894,7 @@ const SCENARIOS = {
     await shoot("chapter-4-intro")
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("chapter-4-complete")
   },
 
@@ -773,8 +902,7 @@ const SCENARIOS = {
     await shoot("chapter-5-intro")
     await page.keyboard.press("Space")
     await page.waitForTimeout(300)
-    await page.evaluate(() => window.engine._store.notify("chapterComplete"))
-    await page.waitForTimeout(500)
+    await reachGoal(page)
     await shoot("chapter-5-complete")
   },
 
@@ -1335,6 +1463,18 @@ export default {
  * Plays chapter `number`'s opening (counting from 0) from the chapters' list,
  * shooting `name-label` after each wait in `moments`, then waits for its title card.
  */
+/** The goal reached by hand: past the spotlight, if any, to the closing card. */
+async function reachGoal(page) {
+  await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+  await page.waitForTimeout(100)
+  await page.evaluate(() => {
+    const store = window.engine._store
+    if (store.getEntity("game").state === "spotlight")
+      store.notify("spotlightSkip")
+  })
+  await page.waitForTimeout(400)
+}
+
 async function playOpening({ page, shoot }, number, name, moments) {
   await page.evaluate((chapter) => {
     const store = window.engine._store

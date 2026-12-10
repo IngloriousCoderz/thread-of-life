@@ -2,7 +2,7 @@ import { t } from "../../../i18n.js"
 import { showsSystemCursor } from "../../../view/card-view.js"
 import { drawGutter } from "../../../view/desk.js"
 import { drawSourceTimers } from "../../../view/labels.js"
-import { openingOf } from "../../../view/spotlight.js"
+import { openingOf, spotlightOf } from "../../../view/spotlight.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import {
   createMotes,
@@ -20,6 +20,7 @@ import {
 import { colonyCells, inColony, isFree } from "../sim/metrics.js"
 import { cellUnder, drawCells } from "./cells-view.js"
 import { chromosomeShot, drawChromosome } from "./chromosome.js"
+import { colonyDivisionShot } from "./division.js"
 import { drawLegend } from "./legend.js"
 import {
   createTraitHistory,
@@ -32,8 +33,9 @@ import {
  * (as the bricks are coloured ones); the cells
  * (`cells-view.js`), and over them what the player needs to read it: a hint at the
  * bottom, a tip over the cell under the pointer (its pumps, whether they are
- * enough out there, its store), and the legend and the observatory when open (`legend.js`, `observatory.js`). It reads the soup and
- * never changes it.
+ * enough out there, its store), and the legend and the observatory when open (`legend.js`, `observatory.js`). Its opening
+ * (`chromosome.js`) and its spotlight (`division.js`, a cell of the colony dividing)
+ * play over the paused soup. It reads the soup and never changes it.
  */
 
 const TAU = Math.PI * 2
@@ -49,8 +51,11 @@ export function renderSoup(entity, ctx, api) {
   const { soup } = entity
   if (!soup) return
   const opening = openingOf(api)?.kind === "chromosome" ? openingOf(api) : null
+  const spotlight =
+    spotlightOf(api)?.kind === "division" ? spotlightOf(api) : null
+  const cutscene = opening || spotlight
   const brush = api.getEntity("brush")
-  const pointer = opening ? null : brush.pointer
+  const pointer = cutscene ? null : brush.pointer
   const scale = tankScale(soup.params)
   const started = performance.now()
 
@@ -65,9 +70,12 @@ export function renderSoup(entity, ctx, api) {
   const inTank = pointer && toTank(soup.params, pointer)
   const under =
     inTank && !brush.dragging ? cellUnder(soup, inTank[0], inTank[2]) : -1
+  const still = { closeness: 0, hidden: -1 }
   const shot = opening
     ? chromosomeShot(soup, opening, scale)
-    : { closeness: 0, hidden: -1 }
+    : spotlight
+      ? (colonyDivisionShot(soup, spotlight, scale) ?? still)
+      : still
 
   const page = ctx.getTransform()
   ctx.save()
@@ -88,12 +96,12 @@ export function renderSoup(entity, ctx, api) {
   ctx.scale(1, -1)
   // in the opening, the founder stands out of the crowd
   ctx.save()
-  ctx.globalAlpha = 1 - OTHERS_DIMMED * shot.closeness
-  drawCells(ctx, soup, under, shot.hidden)
+  if (opening) ctx.globalAlpha = 1 - OTHERS_DIMMED * shot.closeness
+  drawCells(ctx, shot.shown ?? soup, under, shot.hidden ?? -1)
   ctx.restore()
   if (opening) drawChromosome(ctx, soup, opening, shot)
   ctx.restore()
-  if (opening) return
+  if (cutscene) return
 
   drawSourceTimers(ctx, soup)
   const panelOpen = entity.observatory || entity.legend

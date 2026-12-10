@@ -39,8 +39,8 @@ export const DEFAULT_PARAMETERS = {
   hydrogenDecay: 0.003,
 
   // Cells
-  cellsAtStart: 60, // around the first source, all from one founder: as many as
-  // it feeds at full, so the crowd thins as soon as it cools
+  cellsAtStart: 30, // around the first source, all from one founder
+  pumpedAtStart: 2, // of them, copies with one symbol of pump: the few to find
   cellSpread: 90, // room for them side by side
   maxCells: 2048,
   wanderSpeed: 0.1, // a replicator's, as chapter 2
@@ -53,12 +53,12 @@ export const DEFAULT_PARAMETERS = {
   upkeep: 0.075, // bricks spent per tick on living
   bodyBricks: 32, // a division needs this, more with each trait
   traitCost: 1, // a full trait doubles what a division needs
-  baseError: 0.01, // chance per symbol that a copy changes
+  baseError: 0.003, // chance per symbol that a copy changes: a new pump is rare
   baseDeath: 0.0002, // chance per tick of dying anyway
   cellRadius: 9, // cells are solid: two never overlap
   crowdRadius: 40, // a hundred or so cells round a source, few enough to tell apart
   maxCrowd: 4, // a cell does not divide with this many others within the crowd radius
-  // by trait, the share of the founder's region that is its symbol, or a range
-  // drawn for each first cell: the line arrives with 0 or 1 pump
-  initialTraits: { pump: [0, 1 / 6] },
+  // by trait, the share of the founder's region that is its symbol: the line
+  // arrives without a pump, but for `pumpedAtStart` cells
+  initialTraits: { pump: 0 },
 }

@@ -18,7 +18,7 @@ const STUD_RADIUS = 2.2
 const RING_GAP = 2.6
 const GLOW = { radius: 3.2, opacity: 0.5 }
 const TAU = Math.PI * 2
-const DIVIDING = 24 // ticks a division is drawn over: one cell pinching into two
+export const DIVIDING = 24 // ticks a division is drawn over: one cell pinching into two
 const PUMP_SYMBOL = 0 // the pumps take the colour of their symbol, A
 
 /**

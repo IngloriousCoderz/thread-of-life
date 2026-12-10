@@ -8,6 +8,7 @@ import { createHydrogen, stepHydrogen } from "./hydrogen.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
 
 const SETTLING = 20 // passes pushing the first cells apart
+const PUMP_STEP = 1 / REGIONS.pump.length // one symbol of pump
 
 /**
  * Chapter 6's soup: the world, its sources coming and going, the hydrogen of cool
@@ -19,9 +20,9 @@ const SETTLING = 20 // passes pushing the first cells apart
  * the brush, as in chapters 2–5: `stepSoup`'s input is the strokes.
  *
  * The first cells are one founder's line, round the first source: the same genome,
- * every trait as `initialTraits` says, settled so that none overlaps another. A
- * trait given as a range, `[low, high]`, is drawn for each cell in whole symbols:
- * copies that came out different.
+ * every trait as `initialTraits` says, settled so that none overlaps another; the
+ * first `pumpedAtStart` of them, scattered among the rest, are copies that came out
+ * with at least one symbol of pump.
  */
 export function createSoup({ seed = 0, parameters = {} } = {}) {
   const params = { ...DEFAULT_PARAMETERS, ...parameters }
@@ -34,12 +35,6 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
 
   const [first] = soup.environment.sources
   const centre = first ?? { x: params.width / 2, z: params.depth / 2 }
-  const fixed = {}
-  const ranged = []
-  for (const [name, value] of Object.entries(params.initialTraits)) {
-    if (Array.isArray(value)) ranged.push([name, value])
-    else fixed[name] = value
-  }
   let founder = -1
   for (let cell = 0; cell < params.cellsAtStart; cell++) {
     const angle = rng.random() * Math.PI * 2
@@ -49,24 +44,21 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
       centre.x + Math.cos(angle) * distance,
       centre.z + Math.sin(angle) * distance,
       (genomes, offset) => {
-        if (founder < 0) writeFounder(genomes, offset, fixed, rng)
+        if (founder < 0)
+          writeFounder(genomes, offset, params.initialTraits, rng)
         else
           genomes.copyWithin(
             offset,
             founder * GENOME_LENGTH,
             (founder + 1) * GENOME_LENGTH,
           )
-        for (const [name, [low, high]] of ranged) {
-          const { length } = REGIONS[name]
-          const from = Math.round(low * length)
-          const steps = Math.round(high * length) - from + 1
-          writeTrait(
-            genomes,
-            offset,
-            name,
-            (from + rng.random(steps - 1)) / length,
-          )
-        }
+        const pump = params.initialTraits.pump ?? 0
+        writeTrait(
+          genomes,
+          offset,
+          "pump",
+          cell < params.pumpedAtStart ? Math.max(pump, PUMP_STEP) : pump,
+        )
       },
     )
     if (founder < 0) founder = index

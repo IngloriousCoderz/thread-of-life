@@ -19,8 +19,8 @@ import {
 import gameConfig from "@/game.ijs"
 import { showsSystemCursor } from "@/view/card-view.js"
 
-const RUN = { strokes: [], hand: { run: true, presses: [] } }
-const REST = { strokes: [], hand: null }
+const FAR = { strokes: [], hand: { target: { x: 700, z: 500 }, presses: [] } }
+const REST = { strokes: [], hand: { target: null, presses: [] } }
 
 function player(soup) {
   return indexOf(soup, soup.player)
@@ -59,18 +59,24 @@ describe("chapter 7's cells", () => {
   })
 
   test("the same seed and the same hand make the same soup", () => {
-    const inputs = { 10: RUN, 11: RUN, 12: RUN, 40: RUN }
+    const inputs = { 10: FAR, 11: FAR, 12: FAR, 40: REST }
     const a = runSoup(createSoup({ seed: 3 }), 300, inputs)
     const b = runSoup(createSoup({ seed: 3 }), 300, inputs)
     expect(Array.from(a.cells.x)).toEqual(Array.from(b.cells.x))
     expect(a.rng).toEqual(b.rng)
   })
 
-  test("holding speeds the player's cell up over a few ticks; letting go stops it sooner", () => {
+  test("pointing far ahead speeds the player's cell up over a few ticks; with nowhere to go it stops sooner", () => {
     const soup = quiet()
-    stepSoup(soup, RUN)
+    const { heading, x, z } = soup.cells
+    const target = {
+      x: x[0] + Math.cos(heading[0]) * 200,
+      z: z[0] + Math.sin(heading[0]) * 200,
+    }
+    const run = { strokes: [], hand: { target, presses: [] } }
+    stepSoup(soup, run)
     const first = speedOf(soup)
-    for (let tick = 0; tick < 30; tick++) stepSoup(soup, RUN)
+    for (let tick = 0; tick < 30; tick++) stepSoup(soup, run)
     const running = speedOf(soup)
     expect(running).toBeGreaterThan(0.8 * soup.params.swim * 0.5)
     expect(first).toBeLessThan(running * 0.5) // the flagella bundle up first
@@ -115,6 +121,31 @@ describe("chapter 7's cells", () => {
     expect(soup.goalReached).toBe(true)
   })
 
+  test("it runs and tumbles to where the player pointed, and rests there", () => {
+    for (const x of [250, 550]) {
+      const soup = quiet({ upkeep: 0, swimCost: 0 })
+      const { cells, params } = soup
+      cells.heading[0] = Math.PI / 2
+      const target = { x, z: 300 }
+      let tumbled = 0
+      let ran = 0
+      for (let tick = 0; tick < 400; tick++) {
+        // the finger lifts after the first tick: a tap is enough
+        const hand = tick ? null : { target, presses: [] }
+        stepSoup(soup, { strokes: [], hand })
+        if (cells.running[0]) ran += 1
+        else if (cells.twist[0]) tumbled += 1
+        // never both at once: it cannot turn as it swims
+        expect(cells.running[0] && cells.twist[0]).toBeFalsy()
+      }
+      expect(ran).toBeGreaterThan(50)
+      expect(tumbled).toBeGreaterThan(3)
+      const away = Math.hypot(cells.x[0] - x, cells.z[0] - 300)
+      expect(away).toBeLessThan(params.cellRadius * 1.5)
+      expect(cells.running[0]).toBe(0)
+    }
+  })
+
   test("a daughter divides only once it has copied its genome", () => {
     const soup = quiet()
     soup.cells.store[player(soup)] = 1
@@ -139,7 +170,7 @@ describe("chapter 7's cells", () => {
     const id = soup.player
     const other = 1 - player(soup)
     const at = { x: soup.cells.x[other], z: soup.cells.z[other] }
-    stepSoup(soup, { strokes: [], hand: { run: false, presses: [at] } })
+    stepSoup(soup, { strokes: [], hand: { presses: [at] } })
     expect(soup.player).toBe(id)
   })
 
@@ -159,7 +190,7 @@ describe("chapter 7's cells", () => {
     const next = 0
     const at = { x: soup.cells.x[next], z: soup.cells.z[next] }
     const id = soup.cells.id[next]
-    stepSoup(soup, { strokes: [], hand: { run: false, presses: [at] } })
+    stepSoup(soup, { strokes: [], hand: { presses: [at] } })
     expect(soup.state).toBe(PLAYING)
     expect(soup.player).toBe(id)
     expect(soup.lives).toBe(2)
@@ -170,7 +201,7 @@ describe("chapter 7's cells", () => {
     const id = soup.player
     stepSoup(soup, {
       strokes: [],
-      hand: { run: false, presses: [], release: true },
+      hand: { presses: [], release: true },
     })
 
     expect(soup.state).toBe(CHOOSING)
@@ -180,7 +211,7 @@ describe("chapter 7's cells", () => {
 
     const next = soup.cells.id.indexOf(id) === 0 ? 1 : 0
     const at = { x: soup.cells.x[next], z: soup.cells.z[next] }
-    stepSoup(soup, { strokes: [], hand: { run: false, presses: [at] } })
+    stepSoup(soup, { strokes: [], hand: { presses: [at] } })
     expect(soup.state).toBe(PLAYING)
     expect(soup.player).toBe(soup.cells.id[next])
     expect(soup.life.divisions).toBe(0)
@@ -198,7 +229,7 @@ describe("chapter 7's cells", () => {
 })
 
 describe("chapter 7 in the game", () => {
-  test("holding the mouse swims the player's cell", () => {
+  test("pointing is enough to swim the player's cell, with no button held", () => {
     const game = createGame(gameConfig)
     game.advance(0.1)
     game.notify("chaptersOpen").advance(3)
@@ -208,16 +239,12 @@ describe("chapter 7 in the game", () => {
     game.check(game.entity("soup").kind === "chapter-7", "chapter 7's soup")
     game.press("Space").advance(0.1) // begin
 
-    game.notify("mouseDown", v(100, 0, 100)).advance(1)
+    const before = game.entity("soup").soup
+    const start = before.cells.x[indexOf(before, before.player)]
+    game.notify("mouseMove", v(100, 0, 300)).advance(2)
     const { soup } = game.entity("soup")
-    const index = indexOf(soup, soup.player)
-    game.check(soup.cells.running[index] === 1, "running while held")
-    game.notify("mouseUp", v(100, 0, 100)).advance(0.2)
-    const after = game.entity("soup").soup
-    game.check(
-      after.cells.running[indexOf(after, after.player)] === 0,
-      "not once let go",
-    )
+    const now = soup.cells.x[indexOf(soup, soup.player)]
+    game.check(now < start - 20, "on its way to the pointer")
   })
 
   test("C or the button lets the cell go, to choose another", () => {

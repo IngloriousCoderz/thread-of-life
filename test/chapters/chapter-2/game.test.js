@@ -455,6 +455,29 @@ describe("game", () => {
 
     game.press("Space").advance(0.1)
     reachGoal(game)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 9, "chapter 10")
+    game.check(game.entity("soup").kind === "chapter-10", "with its own soup")
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening?.kind === "nucleus",
+      "opening on its nucleus",
+    )
+    game.press("Space") // skips it
+
+    game.press("Space").advance(0.1)
+    game.notify("chapterComplete").advance(0.1)
+    game.check(
+      game.entity("game").spotlight?.kind === "finale",
+      "the end of part 1",
+    )
+    game.press("Space").advance(60)
+    game.check(
+      game.entity("game").state === "spotlight",
+      "skipped to its tree, which waits to be read",
+    )
+    game.press("Space").advance(0.1)
+    game.check(game.entity("game").state === "complete", "then the last card")
     game.check(!game.entity("next-chapter"), "the last chapter has no next")
   })
 

@@ -1,7 +1,7 @@
 {
   "intro": {
     "title": "Affittasi camera",
-    "text": "Ormai l'[ossigeno](oxygen) è dappertutto, e non c'è più dove nascondersi. Brucia il cibo della tua famiglia, e di cibo ce n'è già poco. Ma certi piccoli batteri, quelli arancioni, qui stanno benone: respirano ossigeno, e quello che perdono, [idrogeno](hydrogen), è cibo per le tue cellule.\n\nNuota come prima: tieni premuto per andare dritto, lascia per fare una capriola. Resta vicino ai batteri arancioni e vivi dei loro avanzi. Ogni tanto, per puro caso, uno che tocchi finisce dentro la tua cellula e continua a viverci: un inquilino. Gli inquilini respirano l'ossigeno al posto della cellula, e il veleno diventa cibo. Fanno copie di sé, e quando la cellula si divide ognuno va all'una o all'altra figlia, a testa o croce. Quando la tua cellula muore, scegline un'altra della famiglia.",
+    "text": "Ormai l'[ossigeno](oxygen) è dappertutto, e non c'è più dove nascondersi. Brucia il cibo della tua famiglia, e di cibo ce n'è già poco. Ma certi piccoli batteri, quelli arancioni, qui stanno benone: respirano ossigeno, e quello che perdono, [idrogeno](hydrogen), è cibo per le tue cellule.\n\nNuota come prima: punta dove vuoi andare. Resta vicino ai batteri arancioni e vivi dei loro avanzi. Ogni tanto, per puro caso, uno che tocchi finisce dentro la tua cellula e continua a viverci: un inquilino. Gli inquilini respirano l'ossigeno al posto della cellula, e il veleno diventa cibo. Fanno copie di sé, e quando la cellula si divide ognuno va all'una o all'altra figlia, a testa o croce. Quando la tua cellula muore, scegline un'altra della famiglia.",
     "goal": "Obiettivo: 10 cellule della tua famiglia con un inquilino dentro."
   },
   "complete": {

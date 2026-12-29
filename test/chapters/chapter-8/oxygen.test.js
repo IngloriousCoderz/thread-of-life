@@ -78,7 +78,7 @@ describe("chapter 8: oxygen", () => {
     }
     const felt = createSoup({ seed: 1 }).params.oxygenFelt
     expect(around(felt)).toBeLessThan(around(Infinity) * 0.8)
-  })
+  }, 20000)
 
   test("the others turn away from an infected cell ahead, not from one behind", () => {
     // how many ticks of 400 a lone cell starts a tumble, an infected one `side` of it

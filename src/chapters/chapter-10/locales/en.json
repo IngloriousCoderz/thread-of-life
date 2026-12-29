@@ -1,0 +1,39 @@
+{
+  "intro": {
+    "title": "All you can eat",
+    "text": "Your cell has grown. Its chromosomes have a room of their own, the [nucleus](nucleus), and its [mitochondria](mitochondrion) give it energy to spare: it is a [eukaryote](eukaryote). No more tumbling: it turns as it swims.\n\nTouch a bacterium and you swallow it whole. The more you eat the bigger you get, and when the gold ring closes you divide into two halves. But the teal cells hunt too, and one rule holds for all: the bigger swallows the smaller. Chase those with a dashed gold rim, a big meal; flee those with a red one, above all just after dividing, when you are small. If your cell dies, go on with another of its family, ringed in gold.",
+    "goal": "Goal: divide 3 times before your family is gone."
+  },
+  "complete": {
+    "title": "Out of the Goo",
+    "text": "From here on, life can eat life whole, and hide, chase and grow big. A sister of yours kept a green guest instead of digesting it: from her line come the plants. Other cells divided and stayed together. Nobody was aiming for any of it.\n\nThe thread that began with one strand in the soup has never broken: it runs to you, and just as far to the bacterium on your hand, whose line is as old as yours. No one is at the top of a tree.\n\nThis is the end of part one. Part two, with cells that stay together, is in preparation."
+  },
+  "goal": "Goal: divide 3 times before your family is gone.",
+  "progress": "Divisions: {{count}} of {{goal}} · family alive: {{family}}",
+  "hint": "Point where you want to go. Dashed gold rim: you can swallow it. Red rim: it can swallow you",
+  "death": {
+    "eaten": "A bigger cell swallowed yours whole.",
+    "starved": "Your cell burned more than it ate: a big body is always hungry.",
+    "choose": "Its family is ringed in gold: choose one of them to go on with. The divisions you have made still count."
+  },
+  "legend": {
+    "you": "Gold ring: your cell. The bright arc is how much it has eaten: closed, the cell divides; empty, it starves",
+    "hunter": "A red rim: a stranger big enough to swallow you",
+    "meal": "A dashed gold rim: a stranger small enough for you to swallow, worth several bacteria",
+    "stranger": "A teal cell with no rim: about your size. Neither can swallow the other, yet",
+    "bacteria": "Bacteria: food. The green ones are [cyanobacteria](cyanobacteria)",
+    "nucleus": "The [nucleus](nucleus), the room the chromosomes are kept in",
+    "mitochondria": "[Mitochondria](mitochondrion): yesterday's lodgers, today's engine"
+  },
+  "finale": {
+    "strand": "a strand",
+    "protocell": "a protocell",
+    "cell": "a cell",
+    "eukaryote": "a cell with guests",
+    "partTwo": "cells together:\npart two",
+    "plants": "plants, with a\ngreen guest",
+    "bacteria": "bacteria, still the\nmost numerous",
+    "thread": "One thread, never broken, from the first strand to every living thing.",
+    "goOn": "Press anywhere to go on"
+  }
+}

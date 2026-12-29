@@ -54,6 +54,7 @@ export function hudText(chapters, entity, api) {
   const { ticksPerFrame } = entity
   // a spotlight or an opening is a cutscene: nothing over it
   if (!soup || state === "spotlight" || state === "opening") return ""
+  if (state === "complete" && chapters[chapter].endsOnPage) return ""
 
   const lines = []
   if (replay) lines.push(replayLine(replay))

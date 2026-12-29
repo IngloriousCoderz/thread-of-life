@@ -38,6 +38,7 @@ const LANGUAGES = {
   "chapter-7-it": "it",
   "chapter-8-legend-it": "it",
   "chapter-9-it": "it",
+  "chapter-10-it": "it",
   "legend-it": "it",
   "legend-1-it": "it",
 }
@@ -63,6 +64,9 @@ const CHAPTER_2 = [
   "chapter-8-legend-it",
   "chapter-9",
   "chapter-9-it",
+  "chapter-10",
+  "chapter-10-it",
+  "chapter-10-vent",
   "spotlights",
 ]
 // Chapter 1's scenarios, with bricks.
@@ -101,7 +105,13 @@ const CHAPTER_7 = [
 // Where the glossary's scenarios put the pointer, in the tank: on a marked word.
 const GLOSSARY = { legend: [195, 178], card: [316, 328] }
 // Scenarios in the vent theme, the others are forced to the book.
-const VENT = ["legend-vent", "observatory-vent", "chapter-4-vent", "title-vent"]
+const VENT = [
+  "chapter-10-vent",
+  "legend-vent",
+  "observatory-vent",
+  "chapter-4-vent",
+  "title-vent",
+]
 const AT_ROOT = ["title", "title-it", "title-vent", "languages", "themes"]
 // The throwaway mockup of the target look (docs/art-brief.md), one scenario per
 // theme: its page, not the game.
@@ -122,6 +132,9 @@ const ON_CARD = [
   "chapter-8-legend-it",
   "chapter-9",
   "chapter-9-it",
+  "chapter-10",
+  "chapter-10-it",
+  "chapter-10-vent",
   "chapter-3",
   "chapter-3-it",
   "chapter-4",
@@ -414,6 +427,84 @@ const SCENARIOS = {
   // Chapter 8's opening, on the mats; its title card; a while in; choosing the next
   // cell; the legend and the observatory; its closing card.
   "chapter-8-legend-it": legendOf8,
+  async "chapter-10"(context) {
+    const { page, shoot } = context
+    await playOpening(context, 9, "chapter-10", [
+      ["bare", 2300],
+      ["growing", 1500],
+      ["swallowing", 2100],
+      ["swallowed", 700],
+    ])
+    await page.waitForTimeout(300)
+    await shoot("chapter-10-card")
+    await page.keyboard.press("Space")
+    await page.mouse.move(700, 350)
+    await page.waitForTimeout(1500)
+    await shoot("chapter-10-playing")
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(200)
+    await shoot("chapter-10-legend")
+    await page.keyboard.press("KeyL")
+    // a stranger big enough to swallow the player's cell, and one too small
+    await page.evaluate(() => {
+      const { eaters, player } = window.engine._store.getEntity("soup").soup
+      const mine = eaters.id.indexOf(player)
+      const strangers = [...eaters.family.keys()].filter(
+        (index) => index < eaters.count && !eaters.family[index],
+      )
+      strangers.slice(0, 2).forEach((index, order) => {
+        eaters.mass[index] = order ? 0.8 : 1.8
+        eaters.x[index] = eaters.x[mine] + (order ? -90 : 100)
+        eaters.z[index] = eaters.z[mine] + 50
+      })
+    })
+    await page.waitForTimeout(150)
+    await shoot("chapter-10-hunter")
+    // the player's cell gone: its family to choose from
+    await page.evaluate(() => {
+      const { soup } = window.engine._store.getEntity("soup")
+      soup.eaters.mass[soup.eaters.id.indexOf(soup.player)] = 0.4
+    })
+    await page.waitForTimeout(2500)
+    await shoot("chapter-10-choosing")
+    await finaleOf10(context)
+  },
+  async "chapter-10-it"(context) {
+    const { page, shoot } = context
+    await playOpening(context, 9, "chapter-10-it", [])
+    await page.waitForTimeout(500)
+    await page.keyboard.press("Space") // skips the opening
+    await page.waitForTimeout(400)
+    await shoot("chapter-10-it-card")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await finaleOf10(context)
+    await page.evaluate(() => {
+      const store = window.engine._store
+      store.notify("menuOpen")
+      store.notify("chaptersOpen")
+    })
+    await page.waitForTimeout(400)
+    await shoot("chapter-10-it-chapters")
+  },
+  // the end of part 1 in the vent theme, and its ten chapters
+  async "chapter-10-vent"(context) {
+    const { page, shoot } = context
+    await playOpening(context, 9, "chapter-10-vent", [])
+    await page.waitForTimeout(500)
+    await page.keyboard.press("Space") // skips the opening
+    await page.waitForTimeout(400)
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    await finaleOf10(context)
+    await page.evaluate(() => {
+      const store = window.engine._store
+      store.notify("menuOpen")
+      store.notify("chaptersOpen")
+    })
+    await page.waitForTimeout(400)
+    await shoot("chapter-10-vent-chapters")
+  },
   async "chapter-9"(context) {
     const { page, shoot } = context
     await playOpening(context, 8, "chapter-9", [
@@ -602,8 +693,8 @@ const SCENARIOS = {
     await SCENARIOS["chapter-6"](context)
   },
 
-  // Chapter 7's title card; the player's cell a few seconds in; held, running; let
-  // go, gliding to a stop and tumbling; its closing card.
+  // Chapter 7's title card; the player's cell a few seconds in; running to where
+  // the player points; turning back, tumbling on the way; its closing card.
   async "chapter-7"({ page, at, shoot }) {
     const it = page.url().includes("lang=it") ? "-it" : ""
     await shoot(`chapter-7-intro${it}`)
@@ -612,13 +703,10 @@ const SCENARIOS = {
     await page.mouse.move(...at(500, 360))
     await shoot(`chapter-7-play${it}`)
     if (it) return
-    await page.mouse.down()
     await page.waitForTimeout(1200)
     await shoot("chapter-7-running")
-    await page.mouse.up()
-    await page.waitForTimeout(250)
-    await shoot("chapter-7-gliding")
-    await page.waitForTimeout(900)
+    await page.mouse.move(...at(300, 240))
+    await page.waitForTimeout(150)
     await shoot("chapter-7-tumbling")
     await reachGoal(page)
     await shoot("chapter-7-complete")
@@ -1606,15 +1694,35 @@ export default {
 async function legendOf8(context) {
   const { page, shoot, name } = context
   await playOpening(context, 7, name, [])
-  // skips the opening, then begins
-  for (let press = 0; press < 2; press++) {
-    await page.waitForTimeout(500)
-    await page.keyboard.press("Space")
-  }
+  await page.waitForTimeout(500)
+  await page.keyboard.press("Space") // skips the opening
+  await page.waitForTimeout(500)
+  await shoot("chapter-8-card-it")
+  await page.keyboard.press("Space")
   await page.waitForTimeout(500)
   await page.keyboard.press("KeyL")
   await page.waitForTimeout(200)
   await shoot(name)
+}
+
+/** The end of part 1, from the goal reached by hand to the closing card. */
+async function finaleOf10({ page, shoot, name }) {
+  await page.evaluate(() => window.engine._store.notify("chapterComplete"))
+  for (const [label, ms] of [
+    ["guest", 4800],
+    ["together", 4300],
+    ["tree-growing", 4600],
+    ["tree", 7000],
+  ]) {
+    await page.waitForTimeout(ms)
+    await shoot(`${name}-${label}`)
+  }
+  await page.keyboard.press("Space") // the tree waits to be read
+  await page.waitForFunction(
+    () => window.engine._store.getEntity("game").state === "complete",
+  )
+  await page.waitForTimeout(400)
+  await shoot(`${name}-complete`)
 }
 
 /** The goal reached by hand: past the spotlight, if any, to the closing card. */

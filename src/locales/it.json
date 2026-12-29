@@ -139,6 +139,14 @@
     "mitochondrion": {
       "name": "Mitocondrio",
       "text": "La parte della cellula che respira: usa l'ossigeno per ricavare molto di più dal cibo. Un tempo era un batterio libero; circa 2 miliardi di anni fa uno finì a vivere dentro un'altra cellula, e i suoi discendenti non se ne sono più andati. Ha ancora qualche gene suo, e si divide da solo. Tu ne porti in giro migliaia di miliardi."
+    },
+    "nucleus": {
+      "name": "Nucleo",
+      "text": "Una stanza dentro la cellula, con una pelle tutta sua, dove stanno i cromosomi. I batteri non ce l'hanno: il loro genoma galleggia nella cellula. Come sia nato è ancora una domanda aperta."
+    },
+    "eukaryote": {
+      "name": "Eucariote",
+      "text": "Una cellula con un nucleo, e con i mitocondri dentro. Animali, piante, funghi e amebe sono fatti di cellule così. Secondo alcuni scienziati solo l'energia dei mitocondri ha permesso cellule così grandi, capaci di inghiottirne altre intere; secondo altri inghiottire è venuto prima. Se ne discute ancora."
     }
   },
   "contents": {

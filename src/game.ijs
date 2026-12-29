@@ -24,6 +24,7 @@ import { chapter6 } from "./chapters/chapter-6/chapter.ijs"
 import { chapter7 } from "./chapters/chapter-7/chapter.ijs"
 import { chapter8 } from "./chapters/chapter-8/chapter.ijs"
 import { chapter9 } from "./chapters/chapter-9/chapter.ijs"
+import { chapter10 } from "./chapters/chapter-10/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { brushType } from "./types/brush.ijs"
@@ -62,6 +63,7 @@ export const CHAPTERS = [
   chapter7,
   chapter8,
   chapter9,
+  chapter10,
 ]
 // The simulations the chapters play, by key.
 const SOUPS = Object.fromEntries(CHAPTERS.map(({ soup }) => [soup.key, soup]))

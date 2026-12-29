@@ -9,8 +9,8 @@ import { drawCell } from "./cells-view.js"
 /**
  * Chapter 6's soup in the legend (`view/legend.js`): the source, the bricks, the
  * seep and its hydrogen, and cells drawn by the code that draws the soup, each on a
- * tiny posed soup of its own: one without a pump, a hungry one, one pump, more
- * pumps, a cell of the colony. It reads the soup and never changes it.
+ * tiny posed soup of its own: one without a pump, a hungry one, one with a
+ * pump, a cell of the colony. No cell with more: in a game they hardly ever come up. It reads the soup and never changes it.
  */
 
 const SCALE = 1.1
@@ -34,8 +34,7 @@ const ENTRIES = [
   { key: "hungry", draw: sample({ pump: 0, store: HUNGRY }) },
   { key: "dividing", draw: dividing },
   { key: "weak", draw: sample({ pump: 1 / 6, store: FED }) },
-  { key: "free", draw: sample({ pump: 3 / 6, store: FED }) },
-  { key: "colony", draw: sample({ pump: 2 / 6, store: FED, colony: true }) },
+  { key: "colony", draw: sample({ pump: 1 / 6, store: FED, colony: true }) },
 ]
 
 export function drawLegend(ctx, soup, pointer) {

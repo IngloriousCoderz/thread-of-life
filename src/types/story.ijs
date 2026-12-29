@@ -75,7 +75,8 @@ export function canQuit() {
  *   what reached it, shows what happened and pulls back (see `view/spotlight.js`),
  *   for chapters with a `spotlight(soup)` that finds something to show. Its seconds
  *   run while the soup is paused (the game `updatesWhilePaused`); Space, Esc's menu
- *   aside, or a click skips to the closing card.
+ *   aside, or a click skips to the closing card. One that `holds` ends on something to
+ *   read: it waits there for a press, and a press before that skips to it.
  * - "complete": its closing card over the paused soup, after the spotlight if any; Space or "Keep hanging around" plays
  *   on, "Next chapter" starts the next one.
  * - "sandbox": playing on after the goal.
@@ -388,11 +389,11 @@ export function story(chapters) {
       spotlight: {
         update(entity, dt) {
           entity.spotlight.time += dt
-          if (entity.spotlight.time >= lengthOf(entity.spotlight))
+          if (!entity.spotlight.holds && isOver(entity.spotlight))
             closeSpotlight(entity)
         },
-        pauseToggle: closeSpotlight,
-        spotlightSkip: closeSpotlight,
+        pauseToggle: skipSpotlight,
+        spotlightSkip: skipSpotlight,
         menuOpen,
       },
       complete: {
@@ -592,6 +593,18 @@ function contentsCards(chapters, completed) {
  */
 export function numberOf({ number }, index) {
   return number ?? index + 1
+}
+
+/** A press during a spotlight: on to the closing card, or first to the end of one that `holds`. */
+function skipSpotlight(entity) {
+  const { spotlight } = entity
+  if (spotlight.holds && !isOver(spotlight))
+    spotlight.time = lengthOf(spotlight)
+  else closeSpotlight(entity)
+}
+
+function isOver(spotlight) {
+  return spotlight.time >= lengthOf(spotlight)
 }
 
 /** The spotlight is over, or skipped: the closing card, over the paused soup. */

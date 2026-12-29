@@ -158,10 +158,9 @@ function drawHint(ctx, soup) {
   ctx.restore()
 }
 
-/** Over the cell under the pointer: its pumps, whether they feed it, and its store. */
+/** Over the cell under the pointer: whether it has a pump, whether that feeds it, and its store. */
 function drawTip(ctx, soup, index, scale) {
   const { cells } = soup
-  const pump = Math.round(cells.pump[index] * 6)
   const store = Math.round(
     Math.min(1, Math.max(0, cells.store[index] / cells.need[index])) * 100,
   )
@@ -173,7 +172,7 @@ function drawTip(ctx, soup, index, scale) {
         ? "enough"
         : "none"
   const lines = [
-    t(`chapter-6.tip.${state}`, { pump }),
+    t(`chapter-6.tip.${state}`),
     store >= 100
       ? t("chapter-6.tip.full")
       : t("chapter-6.tip.store", { store }),

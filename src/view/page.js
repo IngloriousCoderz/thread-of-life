@@ -167,42 +167,68 @@ export function drawButton(
  * every time: its branching comes from a fixed seed.
  */
 export function drawBush(ctx, color, x, y, width) {
-  const { random } = createRng(BUSH_SEED)
   ctx.save()
   ctx.strokeStyle = color
   ctx.lineCap = "round"
-  const branch = (fromX, fromY, angle, length, depth) => {
-    const toX = fromX + Math.cos(angle) * length
-    const toY = fromY + Math.sin(angle) * length
-    ctx.lineWidth = 0.6 + depth * 0.35
-    ctx.beginPath()
-    ctx.moveTo(fromX, fromY)
-    ctx.quadraticCurveTo(
-      (fromX + toX) / 2,
-      (fromY + toY) / 2 + (random() - 0.5) * 6,
-      toX,
-      toY,
-    )
-    ctx.stroke()
-    if (depth === 0 || (depth < 3 && random() < 0.25)) {
-      if (random() < 0.6) {
-        // living on: a short bar across the tip
-        const across = angle + Math.PI / 2
-        ctx.beginPath()
-        ctx.moveTo(toX - Math.cos(across) * 3, toY - Math.sin(across) * 3)
-        ctx.lineTo(toX + Math.cos(across) * 3, toY + Math.sin(across) * 3)
-        ctx.stroke()
-      }
-      return
-    }
+  for (const branch of bushBranches(width)) drawBranch(ctx, branch, x, y)
+  ctx.restore()
+}
+
+/**
+ * The bush's branches, the root's first and each after the one it grows from, round
+ * the bush's middle: where each goes `from` and `to`, how it bends (`through`), its
+ * `depth` (4 for the trunk, 0 for the last twigs), its `parent`'s index (-1 for the
+ * trunk), whether it is a `tip`, and one that lives on (`alive`), and its `angle`.
+ */
+export function bushBranches(width) {
+  const { random } = createRng(BUSH_SEED)
+  const branches = []
+  const grow = (from, angle, length, depth, parent) => {
+    const to = [
+      from[0] + Math.cos(angle) * length,
+      from[1] + Math.sin(angle) * length,
+    ]
+    const through = [
+      (from[0] + to[0]) / 2,
+      (from[1] + to[1]) / 2 + (random() - 0.5) * 6,
+    ]
+    const tip = depth === 0 || (depth < 3 && random() < 0.25)
+    const alive = tip && random() < 0.6
+    const index = branches.length
+    branches.push({ from, through, to, depth, parent, tip, alive, angle })
+    if (tip) return
     const forks = random() < 0.3 ? 3 : 2
     for (let fork = 0; fork < forks; fork++) {
       // narrower forks further out, so the bush stays a flat band
       const spread = (fork / (forks - 1) - 0.5) * (0.35 + depth * 0.15)
       const turned = angle * 0.5 + spread + (random() - 0.5) * 0.2
-      branch(toX, toY, turned, length * 0.75, depth - 1)
+      grow(to, turned, length * 0.75, depth - 1, index)
     }
   }
-  branch(x - width / 2, y, 0, width * BUSH_REACH, 4)
-  ctx.restore()
+  grow([-width / 2, 0], 0, width * BUSH_REACH, 4, -1)
+  return branches
+}
+
+/** One branch, in the context's stroke, the bush's middle at `x, y`; `grown` from 0 to 1 of the way along it. */
+export function drawBranch(ctx, branch, x, y, grown = 1) {
+  const { from, through, to, depth, alive, angle } = branch
+  // the first part of the curve is a curve too, bending where they cross
+  const part = (a, b) => a + (b - a) * grown
+  const bend = [part(from[0], through[0]), part(from[1], through[1])]
+  const end = [0, 1].map((axis) =>
+    part(bend[axis], part(through[axis], to[axis])),
+  )
+  ctx.lineWidth = 0.6 + depth * 0.35
+  ctx.beginPath()
+  ctx.moveTo(x + from[0], y + from[1])
+  ctx.quadraticCurveTo(x + bend[0], y + bend[1], x + end[0], y + end[1])
+  ctx.stroke()
+  if (!alive || grown < 1) return
+  // living on: a short bar across the tip
+  const across = angle + Math.PI / 2
+  const [dx, dy] = [Math.cos(across) * 3, Math.sin(across) * 3]
+  ctx.beginPath()
+  ctx.moveTo(x + to[0] - dx, y + to[1] - dy)
+  ctx.lineTo(x + to[0] + dx, y + to[1] + dy)
+  ctx.stroke()
 }

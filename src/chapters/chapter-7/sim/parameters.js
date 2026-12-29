@@ -32,7 +32,8 @@ export const DEFAULT_PARAMETERS = {
   spinDown: 0.6,
   drift: 0.057, // the heading's wander per tick while running, radians
   jiggle: 0.085, // movement per tick at rest, Brownian
-  tumbleEvery: [18, 35], // ticks between the player's tumbles while not running
+  offCourse: 0.6, // radians: this far off where the player points, their cell stops and tumbles
+  tumbleEvery: [18, 35], // ticks between the player's tumbles with nowhere to go
   tumbleMean: 1.2, // radians, about 70°, as E. coli's tumbles
   twistSpeed: 0.2, // radians per tick: a tumble is a slow twist, not a flip
   upkeep: 0.0012, // store per tick: a cell at rest starves in about 14 s from half full

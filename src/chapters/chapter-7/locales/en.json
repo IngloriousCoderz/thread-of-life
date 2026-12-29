@@ -1,7 +1,7 @@
 {
   "intro": {
     "title": "Run and tumble",
-    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. Their [pumps](pump) still feed them on [hydrogen](hydrogen), the grey dots seeping from the sea floor in patches, and a cell that bursts leaves bricks behind: food too. You are one cell.\n\nHold down to swim straight. Let go, and every second or so the cell tumbles to a new heading: hold again when it points somewhere good. Real bacteria find food just like this. The gold ring is your store of food: when it is closed and the cell has copied its genome, it divides. Beware of the viruses floating in the water.",
+    "text": "Your line has become cells, and their copies of the genome have grown a [flagellum](flagellum): a tail that spins and pushes. Now the cells move by themselves, so you no longer stir the water. Their [pumps](pump) still feed them on [hydrogen](hydrogen), the grey dots seeping from the sea floor in patches, and a cell that bursts leaves bricks behind: food too. You are one cell.\n\nPoint where you want to go. The cell runs straight, drifts off course, stops and tumbles to a new heading, then runs again: it knows no other way. Real bacteria cannot even aim: they tumble at random, only less when things get better. The gold ring is your store of food: when it is closed and the cell has copied its genome, it divides. Beware of the viruses floating in the water.",
     "goal": "Goal: divide 3 times before your cell dies."
   },
   "complete": {
@@ -10,7 +10,7 @@
   },
   "goal": "Goal: divide 3 times in one life.",
   "progress": "Divisions in this life: {{count}} of {{goal}}",
-  "hint": "Hold to swim straight · let go to tumble",
+  "hint": "Point where you want to go · point at your cell to rest and save food",
   "candidate": "store {{store}}% · {{swimmer}}",
   "death": {
     "starved": "Your cell ran out of food and burst.",

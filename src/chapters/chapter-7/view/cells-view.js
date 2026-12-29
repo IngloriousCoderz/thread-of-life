@@ -1,6 +1,9 @@
+import { createRng } from "@inglorious/utils/math/rng.js"
+
 import { theme, withAlpha } from "../../../view/theme.js"
 import { CHOOSING } from "../sim/cells.js"
 import { GENOME_LENGTH } from "../sim/genome.js"
+import { DEFAULT_PARAMETERS } from "../sim/parameters.js"
 import { drawLodgers } from "./partners.js"
 
 /**
@@ -16,6 +19,7 @@ import { drawLodgers } from "./partners.js"
  */
 
 const TAU = Math.PI * 2
+const SAMPLE_SEED = 8
 const FLAGELLUM_STEPS = 16
 const BURST_PIECES = 9
 const FOOD_RADIUS = 1.3
@@ -261,6 +265,31 @@ export function drawCell(ctx, soup, index, player) {
   ctx.restore()
 }
 
+/** A cell in no soup, posed for a cutscene: well fed, its genome always the same. */
+export function drawSampleCell(
+  ctx,
+  { x = 0, z = 0, flagellum, phase = 0, beat = 0 },
+) {
+  const rng = createRng(SAMPLE_SEED)
+  const cells = {
+    x: [x],
+    z: [z],
+    heading: [0],
+    flagellum: [flagellum],
+    tolerance: [0],
+    genome: Array.from({ length: GENOME_LENGTH }, () => rng.random(3)),
+    store: [0.7],
+    phase: [phase],
+    beat: [beat],
+    sting: [0],
+    lodgers: [0],
+    infected: [0],
+    bornAt: [-1e9],
+    splitAngle: [0],
+  }
+  drawCell(ctx, { cells, params: DEFAULT_PARAMETERS, tick: 0 }, 0, false)
+}
+
 /**
  * The chromosome's copy, being made: a thinner ring of the same bands round the
  * first, drawn round as the cell's cycle goes on (`cycleTicks` since its birth); a
@@ -345,16 +374,10 @@ export function drawBursts(ctx, { bursts, params }) {
 
 /**
  * The hand's gilt ring round the player's cell: its bright arc is the store, from
- * the top round clockwise, pulsing when low; it glows while held. The opening draws
+ * the top round clockwise, pulsing when low; it glows while the cell runs. The opening draws
  * it closing in: `spread` times wider, the store's arc coming with `store`.
  */
-export function drawHand(
-  ctx,
-  soup,
-  index,
-  held,
-  { spread = 1, store = 1 } = {},
-) {
+export function drawHand(ctx, soup, index, { spread = 1, store = 1 } = {}) {
   const { cells, params, tick } = soup
   const { hand } = theme.drop
   const radius = params.cellRadius * HAND_RING * spread
@@ -370,7 +393,7 @@ export function drawHand(
   ctx.strokeStyle = withAlpha(hand, 0.95 * pulse * store)
   ctx.lineWidth = 1.8
   ctx.shadowColor = hand
-  ctx.shadowBlur = held ? 10 : 4
+  ctx.shadowBlur = cells.running[index] ? 10 : 4
   storeArc(ctx, x, z, radius, fullness)
   ctx.restore()
 }

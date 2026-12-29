@@ -1,0 +1,39 @@
+{
+  "intro": {
+    "title": "All you can eat",
+    "text": "La tua cellula è cresciuta. I cromosomi hanno una stanza tutta loro, il [nucleo](nucleus), e i [mitocondri](mitochondrion) le danno energia da vendere: è un [eucariote](eukaryote). Basta capriole: curva mentre nuota.\n\nTocca un batterio e lo inghiotti intero. Più mangi più diventi grande, e quando l'anello d'oro si chiude ti dividi in due metà. Ma anche le cellule verde acqua vanno a caccia, e la regola è una per tutti: il più grande inghiotte il più piccolo. Insegui quelle con il bordo d'oro tratteggiato, un pasto abbondante; fuggi da quelle con il bordo rosso, soprattutto appena ti sei diviso, quando sei piccolo. Se la tua cellula muore, continua con un'altra della sua famiglia, cerchiata d'oro.",
+    "goal": "Obiettivo: dividiti 3 volte prima che la tua famiglia scompaia."
+  },
+  "complete": {
+    "title": "Out of the Goo",
+    "text": "Da qui in poi la vita può mangiare altra vita intera, e nascondersi, inseguire, diventare grande. Una tua sorella ha tenuto un ospite verde invece di digerirlo: dalla sua linea vengono le piante. Altre cellule si sono divise e sono rimaste insieme. Nessuno mirava a niente di tutto questo.\n\nIl filo cominciato con un filamento nella zuppa non si è mai spezzato: arriva fino a te, e altrettanto lontano arriva quello del batterio che hai sulla mano, la cui linea è antica quanto la tua. Nessuno sta in cima all'albero.\n\nFinisce qui la parte prima. La parte seconda, con le cellule che restano insieme, è in preparazione."
+  },
+  "goal": "Obiettivo: dividiti 3 volte prima che la tua famiglia scompaia.",
+  "progress": "Divisioni: {{count}} su {{goal}} · famiglia in vita: {{family}}",
+  "hint": "Punta dove vuoi andare. Bordo d'oro tratteggiato: puoi inghiottirla. Bordo rosso: può inghiottirti",
+  "death": {
+    "eaten": "Una cellula più grande ha inghiottito la tua tutta intera.",
+    "starved": "La tua cellula ha bruciato più di quanto mangiava: un corpo grande ha sempre fame.",
+    "choose": "La sua famiglia è cerchiata d'oro: scegli con chi continuare. Le divisioni già fatte valgono ancora."
+  },
+  "legend": {
+    "you": "Anello d'oro: la tua cellula. L'arco acceso è quanto ha mangiato: chiuso, la cellula si divide; vuoto, muore di fame",
+    "hunter": "Un bordo rosso: un'estranea abbastanza grande da inghiottirti",
+    "meal": "Un bordo d'oro tratteggiato: un'estranea abbastanza piccola da poterla inghiottire, vale parecchi batteri",
+    "stranger": "Una cellula verde acqua senza bordo: è grande più o meno quanto te. Nessuna delle due può inghiottire l'altra, per ora",
+    "bacteria": "Batteri: cibo. Quelli verdi sono [cianobatteri](cyanobacteria)",
+    "nucleus": "Il [nucleo](nucleus), la stanza dove stanno i cromosomi",
+    "mitochondria": "[Mitocondri](mitochondrion): gli inquilini di ieri, il motore di oggi"
+  },
+  "finale": {
+    "strand": "un filamento",
+    "protocell": "una protocellula",
+    "cell": "una cellula",
+    "eukaryote": "una cellula con ospiti",
+    "partTwo": "cellule insieme:\nparte seconda",
+    "plants": "piante, con un\nospite verde",
+    "bacteria": "batteri, ancora\ni più numerosi",
+    "thread": "Un solo filo, mai spezzato, dal primo filamento a ogni essere vivente.",
+    "goOn": "Premi ovunque per continuare"
+  }
+}

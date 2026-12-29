@@ -4,17 +4,17 @@ import { oxygenAt } from "./oxygen.js"
 /**
  * Simulated players for chapter 7, to check that steering a cell does not breed
  * the line (cell phase technical design, criterion 4). They read the soup, as a
- * person reads the screen, and need no random generator of their own:
+ * person reads the screen, and need no random generator of their own. The page is
+ * seen by "forager", "survivor" and "companion" only:
  *
- * - "none": never holds, never chooses; once its cell dies the soup stays
+ * - "none": never points, never chooses; once its cell dies the soup stays
  *   "choosing", and the line lives on its own.
- * - "taster": a bacterium's own rule, played by hand: holds while it eats or
- *   while food around rises, lets go while it falls; when its cell dies, it
+ * - "taster": a bacterium's own rule, played by hand: sends its cell ahead while it
+ *   eats or while food around rises, and nowhere while it falls; when its cell dies, it
  *   chooses the cell with the fullest store, leaving out infected ones.
- * - "runner": holds all the time, letting go only to turn when food falls; chooses
+ * - "runner": always ahead, stopping only to turn when food falls; chooses
  *   as "taster" does. A careless player, swimming far and paying for it.
- * - "forager": sees the page as a person does: holds while its cell points at about the
- *   most food in sight, clear of viruses; chooses among its own family first.
+ * - "forager": sees the page as a person does: goes for about the most food in sight, clear of viruses; chooses among its own family first.
  * - "survivor": chapter 8's: as "forager", but it also heads out of the oxygen's haze,
  *   and prefers a cell with tolerance.
  * - "companion": chapter 9's: with no lodger, it keeps to the nearest partner; with
@@ -37,13 +37,12 @@ const VIRUS = { sight: 45, cost: 6 }
 const LOOK = 80 // how far ahead "survivor" compares the haze
 const HAZE_COST = 60
 const BY = 30 // this near a partner, its food is at hand
-const TOWARDS = 0.6 // radians off a partner: near enough to swim at it
-const GOOD_ENOUGH = 0.6 // of the best way's worth: a person does not wait for the best
+const GOOD_ENOUGH = 0.6 // of the best way's worth: enough to go on ahead rather than turn
 const CHOOSE_AFTER = 30 // ticks into choosing, as a person reads the words first
 
 export function createPlayer(kind) {
   if (!PLAYERS.includes(kind)) throw new Error(`Unknown player "${kind}"`)
-  return { kind, held: 0 }
+  return { kind, steered: 0 }
 }
 
 /** What the player does before the soup's next tick: the input for `stepSoup`. */
@@ -57,38 +56,36 @@ export function playerInput(player, soup) {
   const { cells, params, tick } = soup
   const eating = tick - cells.lastBite[index] < params.inFood
   const better = cells.better[index]
-  const run =
+  const target =
     player.kind === "companion" && !cells.lodgers[index]
-      ? pointsAtPartner(soup, index)
+      ? partnerWay(soup, index)
       : SEES.includes(player.kind)
-        ? pointsWell(soup, index, player.kind === "survivor")
-        : player.kind === "runner"
-          ? better >= -0.05
-          : eating || better > 0.05
-  if (run) player.held += 1
-  return { strokes: [], hand: run ? { run: true, presses: [] } : null }
+        ? bestWay(soup, index, player.kind === "survivor")
+        : (player.kind === "runner" ? better >= -0.05 : eating || better > 0.05)
+          ? ahead(soup, index, 0)
+          : null
+  if (target) player.steered += 1
+  return { strokes: [], hand: { target, presses: [] } }
 }
 
-/** Whether the cell points at the nearest partner; near it already, at the food it leaks. */
-function pointsAtPartner(soup, index) {
+/** Towards the nearest partner, or, near it already, to the food it leaks. */
+function partnerWay(soup, index) {
   const { cells, partners } = soup
   let nearest = Infinity
-  let angle = 0
+  let target = null
   for (let partner = 0; partner < partners.count; partner++) {
     const dx = partners.x[partner] - cells.x[index]
     const dz = partners.z[partner] - cells.z[index]
     const distance = Math.hypot(dx, dz)
     if (distance >= nearest) continue
     nearest = distance
-    angle = Math.atan2(dz, dx) - cells.heading[index]
+    target = { x: partners.x[partner], z: partners.z[partner] }
   }
-  return nearest > BY
-    ? Math.cos(angle) > Math.cos(TOWARDS)
-    : pointsWell(soup, index, false)
+  return nearest > BY ? target : bestWay(soup, index, false)
 }
 
-/** Whether the cell points nearly the best way there is, by the food, viruses and haze in sight. */
-function pointsWell(soup, index, minds) {
+/** The best way there is, by the food, viruses and haze in sight; null if none is any good. */
+function bestWay(soup, index, minds) {
   const { cells, food, params, phages } = soup
   const x = cells.x[index]
   const z = cells.z[index]
@@ -116,7 +113,18 @@ function pointsWell(soup, index, minds) {
       HAZE_COST * (oxygenAt(soup, x, z) - oxygenAt(soup, aheadX, aheadZ))
   }
   const best = Math.max(...worth)
-  return best > 0 && worth[0] >= best * GOOD_ENOUGH
+  if (best <= 0) return null
+  const way = worth[0] >= best * GOOD_ENOUGH ? 0 : worth.indexOf(best)
+  return ahead(soup, index, (way / WAYS) * Math.PI * 2)
+}
+
+/** A point some way off, `turn` radians from where the cell heads. */
+function ahead({ cells }, index, turn) {
+  const angle = cells.heading[index] + turn
+  return {
+    x: cells.x[index] + Math.cos(angle) * LOOK,
+    z: cells.z[index] + Math.sin(angle) * LOOK,
+  }
 }
 
 function clamp(value, low, high) {
@@ -140,7 +148,6 @@ function choose(soup, kind) {
   }
   if (best < 0) return null
   return {
-    run: false,
     presses: [{ x: cells.x[best], z: cells.z[best] }],
   }
 }

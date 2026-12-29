@@ -12,17 +12,18 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 | 11  | Run and tumble as a mockup (removed once chapter 7 was accepted)                                     | Done    |
 | 12  | Chapter 7, run and tumble, in the game (ahead of chapter 6)                                          | Done    |
 | 13  | Chapter 6, the pump: cells' `sim/`, batches for emergence and agency; then the control switch into 7 | Done    |
-| 14  | Chapters 8, oxygen, and 9, mitochondria: playable; then the ending                                   | Doing   |
+| 14  | Chapters 8, oxygen, 9, mitochondria, and 10, the eater, with the end of part 1: to tune by hand      | Doing   |
 
 ## Next actions
 
 1. **Chapter 8's balance is accepted** (29/12/2026: the user won narrowly); leave it unless testers struggle. If the count at the last second feels like luck to them: win by keeping 10 alive for 20 seconds in a row instead.
-2. **Chapter 9 by hand:** is it clear that staying near the orange bacteria pays, does the first minute give enough time to learn it, and is there still tension once the first lodger is in? The numbers are the `mitochondria` tank's in `chapter-7/sim/tanks.js`. Chapter 8's new opening too (scenarios `chapter-8`, `chapter-9`).
-3. **The switch from chapter 6 to 7 by hand:** chapter 7's opening, now from the whole tank (scenario `chapter-7-opening`).
-4. **Spotlights by hand:** every chapter has one now (screenshot scenario `spotlights`, and `division` for chapter 4); check they read.
-5. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; raise chapter 3's `POPULATION` towards 70 only if testers find it easy.
+2. **Chapters 7 to 9 by hand by pointing alone,** no button held: does the cell feel fair, does chapter 10's steering still feel like a step up, and is chapter 9 too easy now (the bots win 24 of 24, 13 and 15 with random tumbles)? Also in chapter 9: is it clear that staying near the orange bacteria pays, does the first minute give enough time to learn it, and is there still tension once the first lodger is in? The numbers are the `mitochondria` tank's in `chapter-7/sim/tanks.js`. Chapter 8's new opening too (scenarios `chapter-8`, `chapter-9`).
+3. **Chapter 10 and the finale by hand:** steering is fun (first test); now, after the retune, can it be won, are the dashed gold rims (a meal) and the red ones read in time; is there time to read the finale's tree, which now waits for a press. The numbers are in `chapter-10/sim/parameters.js`. Also on a touch screen, and in the vent theme.
+4. **The switch from chapter 6 to 7 by hand:** chapter 7's opening, now from the whole tank (scenario `chapter-7-opening`).
+5. **Spotlights by hand:** every chapter has one now (screenshot scenario `spotlights`, and `division` for chapter 4); check they read.
+6. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; raise chapter 3's `POPULATION` towards 70 only if testers find it easy.
 
-Later, by the user's call: the ending (step 14); a tuning panel (a chapter's parameters changed while it runs, to tune by hand).
+Later, by the user's call: part 2; a tuning panel (a chapter's parameters changed while it runs, to tune by hand).
 
 ## To watch
 

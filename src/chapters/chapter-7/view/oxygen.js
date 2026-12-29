@@ -14,8 +14,7 @@ import {
   updateFieldMotes,
 } from "../../../view/world-view.js"
 import { indexOf, PLAYING } from "../sim/cells.js"
-import { GENOME_LENGTH } from "../sim/genome.js"
-import { drawCell } from "./cells-view.js"
+import { drawSampleCell } from "./cells-view.js"
 
 /**
  * Chapter 8's oxygen: the pool of light the mats live on; a pale haze over the water, thicker where there is more of it;
@@ -213,8 +212,12 @@ function drawThread(ctx, soup, { x, z }, { divided, time, alpha }) {
     const mother = generation ? place(Math.floor(order / 2), count / 2) : 0
     const along = lerp(mother, place(order, count), parted)
     const across = THREAD.bend * along * along
-    const sample = threadCell(along, across, { green, time })
-    drawCell(ctx, { ...soup, tick: 0, cells: sample }, 0, false)
+    drawSampleCell(ctx, {
+      x: along,
+      z: across,
+      flagellum: THREAD.flagellum * (1 - green),
+      phase: time * 3,
+    })
     ctx.fillStyle = withAlpha(theme.drop.mat, THREAD.green * green)
     ctx.beginPath()
     const { cellRadius } = params
@@ -222,27 +225,6 @@ function drawThread(ctx, soup, { x, z }, { divided, time, alpha }) {
     ctx.fill()
   }
   ctx.restore()
-}
-
-/** A cell of the thread, as `drawCell` reads one: no stranger to the player's own. */
-function threadCell(x, z, { green, time }) {
-  const rng = createRng(SAMPLE_SEED)
-  return {
-    x: [x],
-    z: [z],
-    heading: [0],
-    flagellum: [THREAD.flagellum * (1 - green)],
-    tolerance: [0],
-    genome: Array.from({ length: GENOME_LENGTH }, () => rng.random(3)),
-    store: [0.7],
-    phase: [time * 3],
-    beat: [0],
-    sting: [0],
-    lodgers: [0],
-    infected: [0],
-    bornAt: [-1e9],
-    splitAngle: [0],
-  }
 }
 
 function drawHaze(ctx, { grid, oxygen, params }, { canvas, context, image }) {

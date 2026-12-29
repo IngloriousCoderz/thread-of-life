@@ -6,7 +6,7 @@
   },
   "complete": {
     "title": "A colony of its own",
-    "text": "Twenty cells live and divide at the seep, fed by their own pumps, while the source dies. You couldn't pick them: the cells you carried were a mix, those without a pump starved, and those with one divided. There pumps keep adding up, one copying error at a time. Chapter 6 is complete."
+    "text": "Twenty cells live and divide at the seep, fed by their own pumps, while the source dies. You couldn't pick them: the cells you carried were a mix, those without a pump starved, and those with one divided. Over countless generations more pumps will add up there, one copying error at a time. Chapter 6 is complete."
   },
   "goal": "Goal: a colony of 20 cells at the seep.",
   "progress": "Cells in the colony: {{count}} of {{goal}}",
@@ -18,9 +18,9 @@
   },
   "tip": {
     "none": "No pump: it lives only on the source's bricks",
-    "enough": "Pumps: {{pump}} of 6. Where there is hydrogen they feed it; here they only cost",
-    "fed": "Pumps: {{pump}} of 6, living on hydrogen: its daughters will be your colony",
-    "colony": "Pumps: {{pump}} of 6, born at the seep: one of your colony",
+    "enough": "It has a pump. Where there is hydrogen it feeds the cell; here it only costs",
+    "fed": "Its pump feeds it on hydrogen: its daughters will be your colony",
+    "colony": "Born at the seep and fed by its pump: one of your colony",
     "store": "Store: {{store}}% of what it needs to divide",
     "full": "Store full: it divides as soon as there is room around it"
   },
@@ -32,8 +32,7 @@
     "hungry": "A pale, thin membrane: a hungry cell, close to starving",
     "dividing": "Two cells pulling apart: a division. A cell divides once its store is full, if there is room around it; each daughter takes half",
     "weak": "A blue stud: a [pump](pump), making bricks from hydrogen; by the source, where there is none, it only costs",
-    "free": "More pumps: more food where hydrogen is thin, for a little more cost",
-    "colony": "A gold glow and ring: a cell of your colony, born at the seep and fed by its pumps"
+    "colony": "A gold glow and ring: a cell of your colony, born at the seep and fed by its pump"
   },
   "observatory": {
     "title": "Your line's pumps",

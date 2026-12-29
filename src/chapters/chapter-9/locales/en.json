@@ -1,7 +1,7 @@
 {
   "intro": {
     "title": "Room to let",
-    "text": "The [oxygen](oxygen) is everywhere now, and there is nowhere left to hide. It burns your family's food, and there is little food to begin with. But some small bacteria, the orange ones, do well here: they breathe oxygen, and what they leak, [hydrogen](hydrogen), is food for your cells.\n\nSwim as before: hold to go straight, let go to tumble. Keep close to the orange bacteria and live on their leftovers. Now and then, by pure chance, one you touch ends up inside your cell and goes on living there: a lodger. Lodgers breathe the oxygen for your cell, and the poison turns into food. They copy themselves, and when the cell divides each goes to one daughter or the other, by the toss of a coin. When your cell dies, choose another of the family.",
+    "text": "The [oxygen](oxygen) is everywhere now, and there is nowhere left to hide. It burns your family's food, and there is little food to begin with. But some small bacteria, the orange ones, do well here: they breathe oxygen, and what they leak, [hydrogen](hydrogen), is food for your cells.\n\nSwim as before: point where you want to go. Keep close to the orange bacteria and live on their leftovers. Now and then, by pure chance, one you touch ends up inside your cell and goes on living there: a lodger. Lodgers breathe the oxygen for your cell, and the poison turns into food. They copy themselves, and when the cell divides each goes to one daughter or the other, by the toss of a coin. When your cell dies, choose another of the family.",
     "goal": "Goal: 10 cells of your family with a lodger inside."
   },
   "complete": {

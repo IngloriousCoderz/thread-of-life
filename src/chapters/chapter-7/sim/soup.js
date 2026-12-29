@@ -28,8 +28,9 @@ import { addPhage, createPhages, stepPhages } from "./phages.js"
  * `cells.js`, `food.js`, `phages.js`). Plain numbers and typed arrays, with the
  * random generator's state, like every soup.
  *
- * The player steers one cell (`hand` in the input: `run` while they hold, and where
- * they pressed, in the tank's units). The camera that follows it is here too, though
+ * The player steers one cell (`hand` in the input: `target`, where they point, null
+ * for nowhere, and where they pressed, in the tank's units). Where they last pointed
+ * stays in `aim`, so on a touch screen a tap is enough to send the cell there. The camera that follows it is here too, though
  * it changes nothing in the soup: a press is read through it, so a replay needs it
  * where it was.
  */
@@ -47,6 +48,7 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
     player: -1, // the id of the player's cell
     state: PLAYING, // then DYING when it dies, then CHOOSING the next
     stateTicks: 0,
+    aim: null, // where the player last pointed: their cell tumbles towards it
     life: null, // this life: its `id` and `divisions`
     lives: 0,
     livesDivided: 0, // lives that reached the goal
@@ -94,6 +96,7 @@ const STILL = { strokes: [] } // nobody stirs the water: the hand is on the cell
 export function stepSoup(soup, { hand } = NO_INPUT) {
   const rng = createRng({ state: soup.rng })
 
+  if (hand?.target !== undefined) soup.aim = hand.target
   if (hand?.release) release(soup)
   for (const { x, z } of hand?.presses ?? []) press(soup, x, z)
   stepWorld(soup, STILL, rng)
@@ -101,7 +104,7 @@ export function stepSoup(soup, { hand } = NO_INPUT) {
   stepFood(soup, rng)
   stepPartners(soup, rng)
   indexFood(soup)
-  stepCells(soup, Boolean(hand?.run), rng)
+  stepCells(soup, rng)
   stepPhages(soup, rng, (x, z) => landPhage(soup, x, z))
   clearFood(soup, rng)
   ageBursts(soup)
@@ -135,7 +138,9 @@ export function throughCamera({ camera, params }, [x, , z]) {
 function press(soup, x, z) {
   if (soup.state !== CHOOSING) return
   const under = cellUnder(soup, x, z)
-  if (under >= 0) possess(soup, under)
+  if (under < 0) return
+  possess(soup, under)
+  soup.aim = null
 }
 
 function ageBursts({ bursts, params }) {

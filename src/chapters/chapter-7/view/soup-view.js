@@ -2,10 +2,10 @@ import { additively, drawGlow } from "@inglorious/renderer-2d/crowds/glow.js"
 
 import { t } from "../../../i18n.js"
 import { showsSystemCursor } from "../../../view/card-view.js"
-import { wrap } from "../../../view/cover.js"
 import { drawGutter } from "../../../view/desk.js"
 import { openingOf, spotlightOf } from "../../../view/spotlight.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
+import { drawPointer, drawWords } from "../../../view/words.js"
 import {
   drawBrush,
   drawStats,
@@ -54,15 +54,6 @@ import { drawFamily, pullBackShot } from "./pull-back.js"
  */
 
 const HINT_LIVES = 1 // the hint shows through the first life
-const WORDS = {
-  width: 620,
-  size: 16,
-  line: 22,
-  gap: 6,
-  padding: 20,
-  bottom: 60, // above the buttons
-}
-const POINTER_RADIUS = 6
 // The other cells' sense of smell: a soft warm glow while the food around one is
 // richer than half a second ago (its `better`, from `from`, none, to `to`, full),
 // eased from frame to frame, by cell id, so it swells and fades rather than
@@ -156,7 +147,7 @@ export function renderSoup(entity, ctx, api) {
       ? cellUnder(soup, pointer.x, pointer.z)
       : -1
   if (player >= 0 && (!shot || shot.ring)) {
-    drawHand(ctx, soup, player, brush.dragging, shot?.ring)
+    drawHand(ctx, soup, player, shot?.ring)
   }
   if (soup.state === CHOOSING && !cutscene) drawCandidates(ctx, soup, under)
   if (shot?.family) drawFamily(ctx, soup, shot)
@@ -256,40 +247,6 @@ function drawDeathWords(ctx, soup) {
   drawWords(ctx, lines, true)
 }
 
-/** Lines of text at the bottom of the page, on a dark box when `boxed`. */
-function drawWords(ctx, lines, boxed) {
-  const { width, size, line, gap, padding, bottom } = WORDS
-  ctx.save()
-  ctx.font = fontOf("text", size)
-  ctx.textAlign = "center"
-  ctx.textBaseline = "alphabetic"
-  const rows = lines.map((text) => wrap(ctx, text, width - 2 * padding))
-  const height =
-    rows.reduce((sum, wrapped) => sum + wrapped.length * line, 0) +
-    gap * (rows.length - 1) +
-    2 * padding
-  const top = -bottom - height
-  const middle = PAGE.width / 2
-  if (boxed) {
-    ctx.fillStyle = withAlpha(theme.drop.waterEdge, 0.85)
-    ctx.fillRect(middle - width / 2, top, width, height)
-  }
-  ctx.fillStyle = withAlpha(theme.drop.ink, boxed ? 0.95 : 0.8)
-  if (!boxed) {
-    ctx.shadowColor = theme.drop.waterEdge
-    ctx.shadowBlur = 6
-  }
-  let y = top + padding + size
-  for (const wrapped of rows) {
-    for (const row of wrapped) {
-      ctx.fillText(row, middle, y)
-      y += line
-    }
-    y += gap
-  }
-  ctx.restore()
-}
-
 /** Over the cell under the pointer, while choosing: its store and how fast it swims. */
 function drawCandidateTip(ctx, soup, index) {
   const { cells, params } = soup
@@ -318,15 +275,4 @@ function drawCandidateTip(ctx, soup, index) {
 /** How a flagellum `length` long swims, in words: none, slow, medium or fast. */
 function swimmerOf(length) {
   return SWIMMERS.find(({ upTo }) => length <= upTo).name
-}
-
-/** The pointer, a small gilt ring: the brush is not the hand here. */
-function drawPointer(ctx, [x, , z], dragging) {
-  ctx.save()
-  ctx.strokeStyle = withAlpha(theme.drop.hand, dragging ? 0.9 : 0.6)
-  ctx.lineWidth = 1.2
-  ctx.beginPath()
-  ctx.arc(x, -z, POINTER_RADIUS, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.restore()
 }

@@ -323,9 +323,9 @@ function drawStation(ctx, { number, label, done, reached, hovered, size }) {
       : withAlpha(page.ink, 0.7)
   ctx.fillText(`${number}`, x + 24, 1)
   const name = t(label)
-  ctx.fillText(name, x + 46, 1)
+  ctx.fillText(name, x + 52, 1)
   if (done) {
-    const end = x + 46 + ctx.measureText(name).width + 12
+    const end = x + 52 + ctx.measureText(name).width + 12
     ctx.strokeStyle = button.stroke
     ctx.lineWidth = 2
     ctx.beginPath()

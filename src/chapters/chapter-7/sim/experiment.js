@@ -7,7 +7,7 @@ import { createSoup, stepSoup } from "./soup.js"
  * One automatic game of chapter 7: a soup and a simulated player, sampled every
  * `every` ticks. Same arguments, same result.
  *
- * @returns {{ seed, player, ticks, goalAt, lives, livesDivided, held, samples }}
+ * @returns {{ seed, player, ticks, goalAt, lives, livesDivided, steered, samples }}
  */
 export function runExperiment({
   seed = 0,
@@ -34,7 +34,7 @@ export function runExperiment({
     goalAt,
     lives: soup.lives,
     livesDivided: soup.livesDivided,
-    held: simulated.held,
+    steered: simulated.steered,
     samples,
   }
 }

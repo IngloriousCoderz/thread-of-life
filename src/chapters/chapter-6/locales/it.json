@@ -6,7 +6,7 @@
   },
   "complete": {
     "title": "Una colonia tutta sua",
-    "text": "Venti cellule vivono e si dividono alla sorgente fredda, nutrite dalle loro pompe, mentre quella calda si spegne. Non potevi sceglierle: le cellule che hai portato erano miste, quelle senza pompa sono morte di fame, quelle con una si sono divise. Lì le pompe continuano ad aumentare, un errore di copia alla volta. Il capitolo 6 è completo."
+    "text": "Venti cellule vivono e si dividono alla sorgente fredda, nutrite dalle loro pompe, mentre quella calda si spegne. Non potevi sceglierle: le cellule che hai portato erano miste, quelle senza pompa sono morte di fame, quelle con una si sono divise. In innumerevoli generazioni lì le pompe aumenteranno, un errore di copia alla volta. Il capitolo 6 è completo."
   },
   "goal": "Obiettivo: una colonia di 20 cellule alla sorgente fredda.",
   "progress": "Cellule nella colonia: {{count}} di {{goal}}",
@@ -18,9 +18,9 @@
   },
   "tip": {
     "none": "Nessuna pompa: vive solo dei mattoni della sorgente",
-    "enough": "Pompe: {{pump}} su 6. Dove c'è idrogeno la nutrono; qui costano soltanto",
-    "fed": "Pompe: {{pump}} su 6, vive di idrogeno: le sue figlie saranno la tua colonia",
-    "colony": "Pompe: {{pump}} su 6, nata alla sorgente fredda: è della tua colonia",
+    "enough": "Ha una pompa. Dove c'è idrogeno la nutre; qui costa soltanto",
+    "fed": "La sua pompa la nutre di idrogeno: le sue figlie saranno la tua colonia",
+    "colony": "Nata alla sorgente fredda e nutrita dalla sua pompa: è della tua colonia",
     "store": "Scorta: {{store}}% di quanto le serve per dividersi",
     "full": "Scorta piena: si divide appena intorno c'è spazio"
   },
@@ -32,8 +32,7 @@
     "hungry": "Una membrana pallida e sottile: una cellula affamata, vicina a morire di fame",
     "dividing": "Due cellule che si separano: una divisione. Una cellula si divide quando la scorta è piena, se intorno c'è spazio; ogni figlia ne prende metà",
     "weak": "Una borchia blu: una [pompa](pump), che fa mattoni dall'idrogeno; vicino alla sorgente calda, dove non ce n'è, costa soltanto",
-    "free": "Più pompe: più cibo dove l'idrogeno è scarso, per un costo poco più alto",
-    "colony": "Un bagliore e un anello dorati: una cellula della tua colonia, nata alla sorgente fredda e nutrita dalle sue pompe"
+    "colony": "Un bagliore e un anello dorati: una cellula della tua colonia, nata alla sorgente fredda e nutrita dalla sua pompa"
   },
   "observatory": {
     "title": "Le pompe della tua stirpe",

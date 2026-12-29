@@ -25,7 +25,7 @@ import { addPhage } from "./phages.js"
  * water as food.
  *
  * One of them is the player's (`soup.player`, its id: indexes move as cells die).
- * It runs while the player holds (`run`) and tumbles every second or so while not;
+ * It runs and tumbles towards where the player points (`soup.aim`, `steerPlayer`);
  * the others are plain bacteria (`steerOther`). The player's cell lives one life at
  * a time (`soup.life`): when it dies the soup goes "dying", then "choosing", and the
  * player picks the cell to carry on with (`possess`). The player may also let
@@ -170,13 +170,13 @@ export function cellUnder({ cells, params }, x, z) {
  * solid, are pushed apart. Cells born this tick wait for the next; those that died
  * are taken out at the end.
  */
-export function stepCells(soup, run, rng) {
+export function stepCells(soup, rng) {
   const { cells } = soup
   const player = playerIndex(soup)
   const born = cells.count
   for (let index = 0; index < born; index++) {
     if (cells.dead[index]) continue
-    if (index === player) steerPlayer(soup, index, run, rng)
+    if (index === player) steerPlayer(soup, index, rng)
     else steerOther(soup, index, rng)
     move(soup, index, rng)
     eat(soup, index)
@@ -214,18 +214,37 @@ export function infect({ cells, params }, index, angle) {
   cells.infectedAt[index] = angle - cells.heading[index]
 }
 
-/** The player's cell: running while held; tumbling now and then while not. */
-function steerPlayer({ cells, params }, index, run, rng) {
-  cells.running[index] = run && cells.flagellum[index] > 0 ? 1 : 0
-  if (cells.running[index]) {
-    cells.tumbleIn[index] = 0
+/**
+ * The player's cell goes where they point (`soup.aim`) as a bacterium can: it runs
+ * straight, drifting, and once more than `offCourse` off its way it stops and tumbles,
+ * by a random turn as any cell's, but towards the point and never past it. There, it
+ * rests. With nowhere to go it stays, tumbling now and then.
+ */
+function steerPlayer(soup, index, rng) {
+  const { aim, cells, params } = soup
+  cells.running[index] = 0
+  if (!aim) {
+    cells.tumbleIn[index] -= 1
+    if (cells.tumbleIn[index] > 0) return
+    tumble(cells, index, params, rng)
+    const [low, high] = params.tumbleEvery
+    cells.tumbleIn[index] = low + Math.floor(rng.random() * (high - low))
     return
   }
-  cells.tumbleIn[index] -= 1
-  if (cells.tumbleIn[index] > 0) return
+  cells.tumbleIn[index] = 0
+  if (cells.twist[index] !== 0) return // still tumbling
+  const dx = aim.x - cells.x[index]
+  const dz = aim.z - cells.z[index]
+  if (Math.hypot(dx, dz) < params.cellRadius) return
+  const off = Math.atan2(dz, dx) - cells.heading[index]
+  const gap = Math.atan2(Math.sin(off), Math.cos(off))
+  if (Math.abs(gap) <= params.offCourse) {
+    cells.running[index] = cells.flagellum[index] > 0 ? 1 : 0
+    return
+  }
   tumble(cells, index, params, rng)
-  const [low, high] = params.tumbleEvery
-  cells.tumbleIn[index] = low + Math.floor(rng.random() * (high - low))
+  const size = Math.min(Math.abs(cells.twist[index]), Math.abs(gap))
+  cells.twist[index] = size * Math.sign(gap)
 }
 
 /**

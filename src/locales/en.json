@@ -139,6 +139,14 @@
     "mitochondrion": {
       "name": "Mitochondrion",
       "text": "The part of a cell that breathes: it uses oxygen to get far more out of food. It was once a free bacterium; about 2 billion years ago one ended up living inside another cell, and its descendants never left. It still has a few genes of its own, and divides by itself. You carry thousands of billions of them."
+    },
+    "nucleus": {
+      "name": "Nucleus",
+      "text": "A room inside the cell, with a skin of its own, where the chromosomes are kept. Bacteria have none: their genome floats in the cell. How it came about is still an open question."
+    },
+    "eukaryote": {
+      "name": "Eukaryote",
+      "text": "A cell with a nucleus, and with mitochondria inside. Animals, plants, mushrooms and amoebas are made of cells like this. Some scientists think that only the energy of mitochondria made cells this big, able to swallow others whole; others think swallowing came first. It is still debated."
     }
   },
   "contents": {

@@ -1,5 +1,7 @@
 import { theme, withAlpha } from "../../../view/theme.js"
+import { CHOOSING } from "../sim/cells.js"
 import { GENOME_LENGTH } from "../sim/genome.js"
+import { drawLodgers } from "./partners.js"
 
 /**
  * How chapter 7's life looks, close up: each cell a rod-shaped membrane with its
@@ -17,14 +19,19 @@ const TAU = Math.PI * 2
 const FLAGELLUM_STEPS = 16
 const BURST_PIECES = 9
 const FOOD_RADIUS = 1.3
-const HAND_RING = 1.75 // the hand's ring, in cell radii
+export const HAND_RING = 1.75 // the hand's ring, in cell radii
 const KIN_RING = 2.1
 const PHAGE_SCALE = 1.4 // bigger than life, so they can be seen and dodged
-const DIVIDING = 24 // ticks a division takes to draw: 0.8 seconds at 1×
+export const DIVIDING = 24 // ticks a division takes to draw: 0.8 seconds at 1×
 const PINCHED = 0.2 // how far apart the daughters are drawn at first, of where they are
+const ROD = { length: 1.15, width: 0.85 } // a cell's shape, in cell radii
 const RIPPLE = 2.4 // how far the ring round a division spreads, in cell radii
 const COPY = { radius: 0.64, width: 1, alpha: 0.75 } // the chromosome's copy, round the first
 const SWELL = { from: 0.75, by: 0.18 } // a cell swells from this store, up to this much bigger, as division nears
+// Where there is oxygen (chapters 8 and 9), the tolerance: green studs, across from the pumps,
+// `apart` radians from each other
+const SHIELD = { radius: 1.7, symbol: 2, apart: 0.42 }
+const STING = { full: 0.4, alpha: 0.7, width: 2, radius: 1.35 } // `full`, how much oxygen hurts for the whole rim
 // Every cell has the pumps of chapter 6's colony, two, drawn only: chapter 7 does not
 // read them, its cells all eat hydrogen alike
 const PUMPS = { count: 2, radius: 2.2, symbol: 0 }
@@ -114,7 +121,8 @@ export function drawFood(ctx, { food }) {
 /**
  * A cell. Its flagellum, running, beats in a tight fast wave straight behind; at
  * rest it goes limp, curls and sways slowly, as if floating. Its membrane is pale
- * and thin when hungry, and trembles once a virus is in.
+ * and thin when hungry, and trembles once a virus is in. The opening draws cells
+ * still `round`, from 1, as chapter 6's, to 0, a rod.
  */
 export function drawCell(ctx, soup, index, player) {
   const { cells, params, tick } = soup
@@ -150,6 +158,17 @@ export function drawCell(ctx, soup, index, player) {
     ctx.stroke()
   }
 
+  // oxygen burning it: a pale rim outside the membrane, brighter the more it hurts;
+  // not while choosing, when a ring round a cell is its store
+  const sting = clamp01(cells.sting[index] / STING.full)
+  if (sting > 0.05 && soup.state !== CHOOSING) {
+    ctx.strokeStyle = withAlpha(theme.drop.oxygen, STING.alpha * sting)
+    ctx.lineWidth = STING.width
+    ctx.beginPath()
+    ctx.arc(x, z, radius * STING.radius, 0, TAU)
+    ctx.stroke()
+  }
+
   const infected = cells.infected[index]
   const tremble = infected ? Math.sin(tick * 3.4) * 0.6 : 0
   const fullness = clamp01(cells.store[index])
@@ -161,8 +180,11 @@ export function drawCell(ctx, soup, index, player) {
   // swelling as its store fills, so a division is seen coming
   const swell =
     1 + SWELL.by * clamp01((fullness - SWELL.from) / (1 - SWELL.from))
+  const round = cells.round?.[index] ?? 0
+  const halfLength = radius * swell * (ROD.length + (1 - ROD.length) * round)
+  const halfWidth = radius * swell * (ROD.width + (1 - ROD.width) * round)
   ctx.beginPath()
-  ctx.ellipse(0, 0, radius * 1.15 * swell, radius * 0.85 * swell, 0, 0, TAU)
+  ctx.ellipse(0, 0, halfLength, halfWidth, 0, 0, TAU)
   ctx.fill()
   ctx.stroke()
 
@@ -172,13 +194,30 @@ export function drawCell(ctx, soup, index, player) {
     const angle = Math.PI / 2 - (stud / 6) * TAU
     ctx.beginPath()
     ctx.arc(
-      Math.cos(angle) * radius * 1.15 * swell,
-      Math.sin(angle) * radius * 0.85 * swell,
+      Math.cos(angle) * halfLength,
+      Math.sin(angle) * halfWidth,
       PUMPS.radius,
       0,
       TAU,
     )
     ctx.fill()
+  }
+
+  if (params.mats.length || params.oxygenAtStart) {
+    ctx.fillStyle = withAlpha(bricks[SHIELD.symbol], 0.5 + 0.5 * fullness)
+    const studs = cells.tolerance[index]
+    for (let stud = 0; stud < studs; stud++) {
+      const angle = -Math.PI / 2 + (stud - (studs - 1) / 2) * SHIELD.apart
+      ctx.beginPath()
+      ctx.arc(
+        Math.cos(angle) * halfLength,
+        Math.sin(angle) * halfWidth,
+        SHIELD.radius,
+        0,
+        TAU,
+      )
+      ctx.fill()
+    }
   }
 
   // the chromosome: a ring of bands in the genome's colours
@@ -193,6 +232,7 @@ export function drawCell(ctx, soup, index, player) {
     ctx.stroke()
   }
   drawCopy(ctx, soup, index, radius)
+  if (cells.lodgers[index]) drawLodgers(ctx, cells.lodgers[index], params)
   ctx.restore()
 
   if (!infected) return
@@ -306,14 +346,14 @@ export function drawBursts(ctx, { bursts, params }) {
 /**
  * The hand's gilt ring round the player's cell: its bright arc is the store, from
  * the top round clockwise, pulsing when low; it glows while held. The opening draws
- * it closing in: `spread` times wider, `alpha` faint.
+ * it closing in: `spread` times wider, the store's arc coming with `store`.
  */
 export function drawHand(
   ctx,
   soup,
   index,
   held,
-  { spread = 1, alpha = 1 } = {},
+  { spread = 1, store = 1 } = {},
 ) {
   const { cells, params, tick } = soup
   const { hand } = theme.drop
@@ -322,13 +362,12 @@ export function drawHand(
   const fullness = clamp01(cells.store[index])
   const pulse = fullness < 0.2 ? 0.5 + 0.5 * Math.sin(tick * 0.5) : 1
   ctx.save()
-  ctx.globalAlpha = alpha
-  ctx.strokeStyle = withAlpha(hand, 0.3)
+  ctx.strokeStyle = withAlpha(hand, 0.3 + 0.3 * (1 - store))
   ctx.lineWidth = 1
   ctx.beginPath()
   ctx.arc(x, z, radius, 0, TAU)
   ctx.stroke()
-  ctx.strokeStyle = withAlpha(hand, 0.95 * pulse)
+  ctx.strokeStyle = withAlpha(hand, 0.95 * pulse * store)
   ctx.lineWidth = 1.8
   ctx.shadowColor = hand
   ctx.shadowBlur = held ? 10 : 4

@@ -127,6 +127,18 @@
     "hydrogen": {
       "name": "Hydrogen",
       "text": "The lightest gas. Where seawater soaks into certain rocks, they give it off: the sea floor seeps it out, but the open sea has hardly any. With carbon dioxide, which is everywhere, it is the simplest food there is, for a cell with pumps. Many bacteria still live on it today."
+    },
+    "cyanobacteria": {
+      "name": "Cyanobacteria",
+      "text": "Bacteria that live on sunlight: with it they split water, keep the hydrogen and throw the oxygen away. They come from bacteria that already lived on light, but took their hydrogen from easier things than water; it took a great many small steps, over hundreds of millions of years. Plants do the same today, thanks to their descendants."
+    },
+    "oxygen": {
+      "name": "Oxygen",
+      "text": "The gas we breathe. It joins with almost anything, which is how fire burns and iron rusts: inside a cell with no protection it does damage all round. The early Earth's air had hardly any."
+    },
+    "mitochondrion": {
+      "name": "Mitochondrion",
+      "text": "The part of a cell that breathes: it uses oxygen to get far more out of food. It was once a free bacterium; about 2 billion years ago one ended up living inside another cell, and its descendants never left. It still has a few genes of its own, and divides by itself. You carry thousands of billions of them."
     }
   },
   "contents": {

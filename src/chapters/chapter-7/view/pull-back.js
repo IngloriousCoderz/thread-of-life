@@ -4,7 +4,7 @@ import { lerp } from "@inglorious/utils/math/linear-interpolation.js"
 
 import { theme, withAlpha } from "../../../view/theme.js"
 import { PAGE } from "../../../view/world-view.js"
-import { indexOf, PLAYING } from "../sim/cells.js"
+import { indexOf } from "../sim/cells.js"
 import { shownAt } from "./cells-view.js"
 
 /**
@@ -34,15 +34,15 @@ const RING = { radius: 1.3, width: 1.8, blur: 8 } // in cell radii as the game s
 
 /**
  * What chapter 7's goal shows: the player's cell and the cells descended from this
- * life (its `kin`), by birth; null without the player's cell.
+ * life (its `kin`), by birth; null with none of them left.
  */
 export function pullBackOf(soup) {
   const { cells, life } = soup
-  if (soup.state !== PLAYING || indexOf(soup, soup.player) < 0) return null
   const family = []
   for (let index = 0; index < cells.count; index++) {
     if (cells.kin[index] === life.id) family.push(index)
   }
+  if (!family.length) return null
   family.sort((a, b) => cells.bornAt[a] - cells.bornAt[b])
   return {
     kind: "pullBack",
@@ -87,7 +87,7 @@ export function pullBackShot(soup, spotlight) {
     },
     zoom,
     shown: soup,
-    ring: { alpha: 1, spread: camera.zoom / zoom },
+    ring: { spread: camera.zoom / zoom },
     family,
     lit:
       { look: 0, out: 0, light: progress * family.length }[name] ??

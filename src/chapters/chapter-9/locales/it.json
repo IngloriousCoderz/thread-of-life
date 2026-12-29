@@ -1,0 +1,33 @@
+{
+  "intro": {
+    "title": "Affittasi camera",
+    "text": "Ormai l'[ossigeno](oxygen) è dappertutto, e non c'è più dove nascondersi. Brucia il cibo della tua famiglia, e di cibo ce n'è già poco. Ma certi piccoli batteri, quelli arancioni, qui stanno benone: respirano ossigeno, e quello che perdono, [idrogeno](hydrogen), è cibo per le tue cellule.\n\nNuota come prima: tieni premuto per andare dritto, lascia per fare una capriola. Resta vicino ai batteri arancioni e vivi dei loro avanzi. Ogni tanto, per puro caso, uno che tocchi finisce dentro la tua cellula e continua a viverci: un inquilino. Gli inquilini respirano l'ossigeno al posto della cellula, e il veleno diventa cibo. Fanno copie di sé, e quando la cellula si divide ognuno va all'una o all'altra figlia, a testa o croce. Quando la tua cellula muore, scegline un'altra della famiglia.",
+    "goal": "Obiettivo: 10 cellule della tua famiglia con un inquilino dentro."
+  },
+  "complete": {
+    "title": "Al completo",
+    "text": "Due linee di vita sono diventate una. Nessuno l'ha deciso: un batterio è finito per caso dentro un'altra cellula, e insieme se la sono cavata meglio che da soli. Quegli inquilini sono i [mitocondri](mitochondrion), e stanno in quasi tutte le cellule di ogni animale, pianta e fungo, te compreso. Il veleno di ieri è l'aria che stai respirando.\n\nGli altri non hanno perso. I batteri liberi, senza nessuno dentro, sono ancora la maggior parte degli esseri viventi sulla Terra. Il capitolo 9 è completo."
+  },
+  "goal": "Obiettivo: 10 cellule con un inquilino dentro.",
+  "progress": "Cellule con un inquilino: {{count}} su {{goal}} · in vita: {{alive}}",
+  "hint": "Resta vicino ai batteri arancioni: perdono cibo, e uno potrebbe finire dentro la tua cellula",
+  "candidate": "scorta {{store}}% · {{swimmer}} · inquilini: {{lodgers}}",
+  "death": {
+    "oxygen": "L'ossigeno ha bruciato il cibo della tua cellula più in fretta di quanto riuscisse a mangiare, ed è scoppiata: non aveva un inquilino che lo respirasse.",
+    "family": "La tua famiglia continua, {{descendants}} in vita: scegli una cellula, meglio ancora se ha degli inquilini arancioni dentro.",
+    "alone": "Scegli la cellula con cui continuare."
+  },
+  "observatory": {
+    "lodgers": {
+      "name": "Inquilini in ogni cellula",
+      "high": "4: l'ossigeno è cibo",
+      "low": "nessuno: l'ossigeno è veleno"
+    }
+  },
+  "legend": {
+    "partner": "Un fagiolo arancione: un batterio che respira ossigeno. Perde idrogeno, cibo per le tue cellule; se tocca una cellula può finirci dentro",
+    "lodger": "Una cellula con inquilini, i futuri [mitocondri](mitochondrion): trasformano l'ossigeno in cibo, e quando si divide ognuno va all'una o all'altra figlia",
+    "oxygen": "Foschia chiara e bollicine: [ossigeno](oxygen), ormai dappertutto. Brucia il cibo di una cellula senza inquilini",
+    "burning": "Un bordo chiaro: l'ossigeno sta bruciando il cibo di questa cellula; più è acceso, più in fretta"
+  }
+}

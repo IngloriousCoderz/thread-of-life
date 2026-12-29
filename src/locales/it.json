@@ -127,6 +127,18 @@
     "hydrogen": {
       "name": "Idrogeno",
       "text": "Il gas più leggero. Dove l'acqua di mare penetra in certe rocce, queste lo liberano: il fondale ne trasuda, ma il mare aperto ne ha pochissimo. Con l'anidride carbonica, che è ovunque, è il cibo più semplice che ci sia, per una cellula con le pompe. Molti batteri ne vivono ancora oggi."
+    },
+    "cyanobacteria": {
+      "name": "Cianobatteri",
+      "text": "Batteri che vivono di luce del sole: con quella spezzano l'acqua, tengono l'idrogeno e buttano via l'ossigeno. Discendono da batteri che vivevano già di luce, ma prendevano l'idrogeno da cose più facili dell'acqua; ci sono voluti moltissimi piccoli passi, in centinaia di milioni di anni. Le piante oggi fanno lo stesso, grazie ai loro discendenti."
+    },
+    "oxygen": {
+      "name": "Ossigeno",
+      "text": "Il gas che respiriamo. Si lega a quasi tutto, ed è così che il fuoco brucia e il ferro arrugginisce: dentro una cellula senza protezione fa danni dappertutto. L'aria della Terra antica non ne aveva quasi."
+    },
+    "mitochondrion": {
+      "name": "Mitocondrio",
+      "text": "La parte della cellula che respira: usa l'ossigeno per ricavare molto di più dal cibo. Un tempo era un batterio libero; circa 2 miliardi di anni fa uno finì a vivere dentro un'altra cellula, e i suoi discendenti non se ne sono più andati. Ha ancora qualche gene suo, e si divide da solo. Tu ne porti in giro migliaia di miliardi."
     }
   },
   "contents": {

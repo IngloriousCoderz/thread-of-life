@@ -17,7 +17,9 @@ import {
   stepCells,
 } from "./cells.js"
 import { addPatch, clearFood, createFood, indexFood, stepFood } from "./food.js"
+import { createOxygen, stepOxygen } from "./oxygen.js"
 import { DEFAULT_PARAMETERS } from "./parameters.js"
+import { createPartners, stepPartners } from "./partners.js"
 import { addPhage, createPhages, stepPhages } from "./phages.js"
 
 /**
@@ -39,6 +41,7 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
     cells: createCells(params.maxCells + 1, params.tasteMemory),
     food: createFood(params.maxFood),
     phages: createPhages(params.maxPhages),
+    oxygen: createOxygen(soup.grid, params), // chapters 8 and 9, else null
     bursts: createBursts(params.maxCells),
     nextId: 0,
     player: -1, // the id of the player's cell
@@ -75,6 +78,9 @@ export function createSoup({ seed = 0, parameters = {} } = {}) {
   for (let phage = 0; phage < params.phagesAtStart; phage++) {
     addPhage(soup, rng.random() * width, rng.random() * depth, rng)
   }
+  soup.partners = createPartners(soup, { x: width / 2, z: depth / 2 }, rng)
+  // with partners about, every cell is of the player's family (chapter 9)
+  if (soup.partners) soup.cells.kin.fill(soup.life.id, 0, soup.cells.count)
   soup.camera.x = soup.cells.x[first]
   soup.camera.z = soup.cells.z[first]
   soup.rng = rng.getState()
@@ -91,7 +97,9 @@ export function stepSoup(soup, { hand } = NO_INPUT) {
   if (hand?.release) release(soup)
   for (const { x, z } of hand?.presses ?? []) press(soup, x, z)
   stepWorld(soup, STILL, rng)
+  stepOxygen(soup)
   stepFood(soup, rng)
+  stepPartners(soup, rng)
   indexFood(soup)
   stepCells(soup, Boolean(hand?.run), rng)
   stepPhages(soup, rng, (x, z) => landPhage(soup, x, z))

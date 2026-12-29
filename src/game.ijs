@@ -22,6 +22,8 @@ import { chapter4 } from "./chapters/chapter-4/chapter.ijs"
 import { chapter5 } from "./chapters/chapter-5/chapter.ijs"
 import { chapter6 } from "./chapters/chapter-6/chapter.ijs"
 import { chapter7 } from "./chapters/chapter-7/chapter.ijs"
+import { chapter8 } from "./chapters/chapter-8/chapter.ijs"
+import { chapter9 } from "./chapters/chapter-9/chapter.ijs"
 import { I18n } from "./i18n.js"
 import { WORLD_PARAMETERS } from "./sim/parameters.js"
 import { brushType } from "./types/brush.ijs"
@@ -49,7 +51,7 @@ const GRAPH_WIDTH = 200 // the population graph, with its margin
 const MAX_TICKS_PER_FRAME = 16
 
 // The chapters, in order, from chapter 1: its own soup of bricks, then chapter 2's
-// soup in different tanks, then the cells' (chapters 6 and 7, a soup each).
+// soup in different tanks, then the cells' (chapters 6 and 7, a soup each; chapter 8 in chapter 7's).
 export const CHAPTERS = [
   chapter1,
   chapter2,
@@ -58,6 +60,8 @@ export const CHAPTERS = [
   chapter5,
   chapter6,
   chapter7,
+  chapter8,
+  chapter9,
 ]
 // The simulations the chapters play, by key.
 const SOUPS = Object.fromEntries(CHAPTERS.map(({ soup }) => [soup.key, soup]))

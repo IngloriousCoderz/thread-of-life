@@ -574,7 +574,7 @@ function contentsCards(chapters, completed) {
     ...chapters.map(({ key, number }, index) => ({
       type: "ContentsEntry",
       id: `play-${key}`,
-      label: `${key}.name`,
+      label: `${key}.intro.title`, // its number is beside it
       event: "chapterPlay",
       payload: index,
       number: number ?? index + 1,

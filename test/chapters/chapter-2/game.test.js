@@ -423,6 +423,38 @@ describe("game", () => {
 
     game.press("Space").advance(0.1)
     reachGoal(game)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 7, "chapter 8")
+    game.check(
+      game.entity("soup").kind === "chapter-7" &&
+        game.entity("soup").tank === "oxygen",
+      "in chapter 7's soup, with oxygen",
+    )
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening?.kind === "mats",
+      "opening on its mats",
+    )
+    game.press("Space") // skips it
+
+    game.press("Space").advance(0.1)
+    reachGoal(game)
+    pressButton(game, "next-chapter")
+    game.check(game.entity("game").chapter === 8, "chapter 9")
+    game.check(
+      game.entity("soup").kind === "chapter-7" &&
+        game.entity("soup").tank === "mitochondria",
+      "in chapter 7's soup, with partners",
+    )
+    game.advance(0.1)
+    game.check(
+      game.entity("game").opening?.kind === "partners",
+      "opening on a partner",
+    )
+    game.press("Space") // skips it
+
+    game.press("Space").advance(0.1)
+    reachGoal(game)
     game.check(!game.entity("next-chapter"), "the last chapter has no next")
   })
 

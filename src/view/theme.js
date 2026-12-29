@@ -49,6 +49,13 @@ export const THEMES = {
       // hydrogen, the gas pumps feed on (chapters 6 and 7): a grey, the bricks' hues
       // left out
       hydrogen: "#a7b1bb",
+      // oxygen, a pale haze, the green mats it comes from, and the light they live on
+      // (chapter 8)
+      oxygen: "#bfe9f2",
+      mat: "#3f9a55",
+      light: "#ffe9a0",
+      // the oxygen-breathing partners, and the lodgers they become (chapter 9)
+      partner: "#ff9466",
       parasite: "#ff3b30",
       // rival lines (step 5d, dropped), kept for their tanks: a cold teal
       rival: "#7fd8c8",
@@ -87,6 +94,10 @@ export const THEMES = {
       mineral: "#4a5560",
       bricks: ["#3dc8ff", "#b68cff", "#6cf08a", "#ff8ad0"],
       hydrogen: "#9fb2bf",
+      oxygen: "#c4f4ff",
+      mat: "#37a866",
+      light: "#f4f7c0",
+      partner: "#ffab7a",
       parasite: "#ff2e63",
       rival: "#6fe3d6",
       ink: "#cfe9f2",

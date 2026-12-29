@@ -11,21 +11,23 @@ Notes to pick up the work between sessions: where we are and what comes next. Th
 | 10  | The cell phase's design                                                                              | Done    |
 | 11  | Run and tumble as a mockup (removed once chapter 7 was accepted)                                     | Done    |
 | 12  | Chapter 7, run and tumble, in the game (ahead of chapter 6)                                          | Done    |
-| 13  | Chapter 6, the pump: cells' `sim/`, batches for emergence and agency; then the control switch into 7 | Doing   |
-| 14  | Chapters 8–9 and the ending                                                                          | To do   |
+| 13  | Chapter 6, the pump: cells' `sim/`, batches for emergence and agency; then the control switch into 7 | Done    |
+| 14  | Chapters 8, oxygen, and 9, mitochondria: playable; then the ending                                   | Doing   |
 
 ## Next actions
 
-1. **Chapter 6 by hand, rarer pumps:** 2 pumped cells of 30, `baseError` 0.003 (journal, "Chapter 6: rarer pumps"); check the colony no longer grows away as soon as it reaches the seep. Chapter 7's cells now draw two pump studs.
-2. **Chapter 7 by hand, 5-second copy:** a daughter should no longer idle after a division (journal, "Chapter 7: the genome copied in 5 seconds"). Food is scarce over time: patches of 20 motes, a store's worth, every 100 ticks (journal, "Chapter 7: small patches").
-3. **Spotlights by hand:** every chapter has one now (screenshot scenario `spotlights`, and `division` for chapter 4); check they read.
-4. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; raise chapter 3's `POPULATION` towards 70 only if testers find it easy.
+1. **Chapter 8's balance is accepted** (29/12/2026: the user won narrowly); leave it unless testers struggle. If the count at the last second feels like luck to them: win by keeping 10 alive for 20 seconds in a row instead.
+2. **Chapter 9 by hand:** is it clear that staying near the orange bacteria pays, does the first minute give enough time to learn it, and is there still tension once the first lodger is in? The numbers are the `mitochondria` tank's in `chapter-7/sim/tanks.js`. Chapter 8's new opening too (scenarios `chapter-8`, `chapter-9`).
+3. **The switch from chapter 6 to 7 by hand:** chapter 7's opening, now from the whole tank (scenario `chapter-7-opening`).
+4. **Spotlights by hand:** every chapter has one now (screenshot scenario `spotlights`, and `division` for chapter 4); check they read.
+5. **Friends' feedback:** fix each report as it comes (step 9 was skipped); revisit the split of chapters 2–5 if testers struggle; raise chapter 3's `POPULATION` towards 70 only if testers find it easy.
 
-Later, by the user's call: chapters 8–9 and the ending (step 14); a tuning panel (a chapter's parameters changed while it runs, to tune by hand).
+Later, by the user's call: the ending (step 14); a tuning panel (a chapter's parameters changed while it runs, to tune by hand).
 
 ## To watch
 
 - **Lesson from the dropped rival lines:** make fitness matter more, and be visible.
+- **Chapter 7's luck:** with nobody playing its line may crash to a cell or two within 20–40 seconds, or die out (1 seed of 8 in 2 minutes); the same before the move to forge's physics.
 - **Playtests:** whether testers find the glossary's underlined words and read a title card once and know what to do; whether the ghost brush makes chapter 2's cycle clear; whether chapter 2's 600 × 450 tank is big enough.
 - **Input lag:** one copy of the soup per tick remains (about 12% at 1×); the next step is a store option to share typed arrays, upstream. To check on the tester's iMac.
 - **The look:** the haze in the vent theme; lining figures in Safari and the native app; the desk's margin on small phones; the legend names colours that are the book's. Still only in the mockup: the graph's protocell line, the HUD's dimmer speed, clay grains on the sources.

@@ -80,6 +80,30 @@ export const DEFAULT_PARAMETERS = {
   phagesAtStart: 40, // enough to meet one in the first seconds
   maxPhages: 600,
 
+  // Oxygen, chapter 8's: none without mats to give it off (`oxygen.js`)
+  mats: [],
+  oxygenRise: 600, // ticks the mats take to fill their own water: 20 seconds at 1×
+  oxygenDiffusion: 0.25, // the share of a grid cell passed to each neighbour per tick: the most there can be
+  oxygenHarm: 0.008, // store per tick, in water full of it, for a cell with no tolerance
+  oxygenFelt: 0.05, // how much it hurts, 0 to 1, before a cell turns away from more
+  oxygenTicks: 5400, // the chapter's time: 3 minutes at 1×
+  familyGoal: 0, // the player's descendants alive when it is up, 0 for no such goal
+
+  // Partners, chapter 9's (`partners.js`): none in the others
+  oxygenAtStart: 0, // 0 to 1, everywhere
+  partners: 0, // how many, always
+  partnerRadius: 5,
+  partnerSwim: 0.35, // slower than any cell with some flagellum, so it can be kept near
+  partnerLeak: 0.03, // hydrogen each leaks a tick
+  engulfing: 1 / 90, // chance per tick that one touching a cell ends up inside
+  lodgersMost: 4,
+  lodgerCopying: 1 / 90, // chance per tick and lodger
+  breath: 0.001, // store a tick per lodger, in water full of oxygen
+
+  // How near an infected cell the others keep away, warned by its distress: 0 for
+  // none, as in chapter 7
+  distressRadius: 0,
+
   // Each life
   cycleTicks: 150, // a cell divides no sooner than this after its own birth: copying its genome takes time (5 s: a daughter does not idle long on half a store)
   divisionGoal: 3, // the goal: divide this many times before the cell dies

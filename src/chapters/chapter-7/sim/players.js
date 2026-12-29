@@ -1,4 +1,5 @@
 import { CHOOSING, playerIndex } from "./cells.js"
+import { oxygenAt } from "./oxygen.js"
 
 /**
  * Simulated players for chapter 7, to check that steering a cell does not breed
@@ -12,9 +13,32 @@ import { CHOOSING, playerIndex } from "./cells.js"
  *   chooses the cell with the fullest store, leaving out infected ones.
  * - "runner": holds all the time, letting go only to turn when food falls; chooses
  *   as "taster" does. A careless player, swimming far and paying for it.
+ * - "forager": sees the page as a person does: holds while its cell points at about the
+ *   most food in sight, clear of viruses; chooses among its own family first.
+ * - "survivor": chapter 8's: as "forager", but it also heads out of the oxygen's haze,
+ *   and prefers a cell with tolerance.
+ * - "companion": chapter 9's: with no lodger, it keeps to the nearest partner; with
+ *   one, it eats as "forager" does. It chooses a cell with lodgers first.
  */
-export const PLAYERS = ["none", "taster", "runner"]
+export const PLAYERS = [
+  "none",
+  "taster",
+  "runner",
+  "forager",
+  "survivor",
+  "companion",
+]
 
+const SEES = ["forager", "survivor", "companion"]
+const WAYS = 12 // directions a person weighs up at a glance
+const SIGHT = 130 // how far the page shows, in the tank's units
+const NEAR = 20 // food this near counts twice as much as at twice the distance or so
+const VIRUS = { sight: 45, cost: 6 }
+const LOOK = 80 // how far ahead "survivor" compares the haze
+const HAZE_COST = 60
+const BY = 30 // this near a partner, its food is at hand
+const TOWARDS = 0.6 // radians off a partner: near enough to swim at it
+const GOOD_ENOUGH = 0.6 // of the best way's worth: a person does not wait for the best
 const CHOOSE_AFTER = 30 // ticks into choosing, as a person reads the words first
 
 export function createPlayer(kind) {
@@ -25,7 +49,8 @@ export function createPlayer(kind) {
 /** What the player does before the soup's next tick: the input for `stepSoup`. */
 export function playerInput(player, soup) {
   if (player.kind === "none") return { strokes: [], hand: null }
-  if (soup.state === CHOOSING) return { strokes: [], hand: choose(soup) }
+  if (soup.state === CHOOSING)
+    return { strokes: [], hand: choose(soup, player.kind) }
 
   const index = playerIndex(soup)
   if (index < 0) return { strokes: [], hand: null }
@@ -33,20 +58,85 @@ export function playerInput(player, soup) {
   const eating = tick - cells.lastBite[index] < params.inFood
   const better = cells.better[index]
   const run =
-    player.kind === "runner" ? better >= -0.05 : eating || better > 0.05
+    player.kind === "companion" && !cells.lodgers[index]
+      ? pointsAtPartner(soup, index)
+      : SEES.includes(player.kind)
+        ? pointsWell(soup, index, player.kind === "survivor")
+        : player.kind === "runner"
+          ? better >= -0.05
+          : eating || better > 0.05
   if (run) player.held += 1
   return { strokes: [], hand: run ? { run: true, presses: [] } : null }
 }
 
-/** Presses the cell with the fullest store, once the words have been read. */
-function choose(soup) {
+/** Whether the cell points at the nearest partner; near it already, at the food it leaks. */
+function pointsAtPartner(soup, index) {
+  const { cells, partners } = soup
+  let nearest = Infinity
+  let angle = 0
+  for (let partner = 0; partner < partners.count; partner++) {
+    const dx = partners.x[partner] - cells.x[index]
+    const dz = partners.z[partner] - cells.z[index]
+    const distance = Math.hypot(dx, dz)
+    if (distance >= nearest) continue
+    nearest = distance
+    angle = Math.atan2(dz, dx) - cells.heading[index]
+  }
+  return nearest > BY
+    ? Math.cos(angle) > Math.cos(TOWARDS)
+    : pointsWell(soup, index, false)
+}
+
+/** Whether the cell points nearly the best way there is, by the food, viruses and haze in sight. */
+function pointsWell(soup, index, minds) {
+  const { cells, food, params, phages } = soup
+  const x = cells.x[index]
+  const z = cells.z[index]
+  const worth = new Float64Array(WAYS)
+  const wayOf = (dx, dz) => {
+    const turns = (Math.atan2(dz, dx) - cells.heading[index]) / (Math.PI * 2)
+    return Math.round((turns - Math.floor(turns)) * WAYS) % WAYS // 0 is ahead
+  }
+  for (let mote = 0; mote < food.count; mote++) {
+    const dx = food.x[mote] - x
+    const dz = food.z[mote] - z
+    const distance = Math.hypot(dx, dz)
+    if (distance < SIGHT) worth[wayOf(dx, dz)] += NEAR / (NEAR + distance)
+  }
+  for (let phage = 0; phage < phages.count; phage++) {
+    const dx = phages.x[phage] - x
+    const dz = phages.z[phage] - z
+    if (Math.hypot(dx, dz) < VIRUS.sight) worth[wayOf(dx, dz)] -= VIRUS.cost
+  }
+  for (let way = 0; minds && way < WAYS; way++) {
+    const angle = cells.heading[index] + (way / WAYS) * Math.PI * 2
+    const aheadX = clamp(x + Math.cos(angle) * LOOK, 0, params.width - 1)
+    const aheadZ = clamp(z + Math.sin(angle) * LOOK, 0, params.depth - 1)
+    worth[way] +=
+      HAZE_COST * (oxygenAt(soup, x, z) - oxygenAt(soup, aheadX, aheadZ))
+  }
+  const best = Math.max(...worth)
+  return best > 0 && worth[0] >= best * GOOD_ENOUGH
+}
+
+function clamp(value, low, high) {
+  return value < low ? low : value > high ? high : value
+}
+
+/** Presses the cell with the fullest store, once the words have been read; those who see choose their family first, "survivor" one with tolerance. */
+function choose(soup, kind) {
   if (soup.stateTicks < CHOOSE_AFTER) return null
-  const { cells } = soup
+  const { cells, life } = soup
+  const worth = (index) =>
+    cells.store[index] +
+    (SEES.includes(kind) && cells.kin[index] === life.id ? 3 : 0) +
+    (kind === "survivor" ? (2 * cells.tolerance[index]) / 6 : 0) +
+    (kind === "companion" ? cells.lodgers[index] : 0)
   let best = -1
   for (let index = 0; index < cells.count; index++) {
     // an infected cell fills up, as it no longer divides: a person sees it tremble
     if (cells.infected[index]) continue
-    if (best < 0 || cells.store[index] > cells.store[best]) best = index
+    if (best < 0 || worth(index) > worth(best)) best = index
   }
   if (best < 0) return null
   return {

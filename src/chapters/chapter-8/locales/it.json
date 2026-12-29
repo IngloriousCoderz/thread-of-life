@@ -1,0 +1,44 @@
+{
+  "intro": {
+    "title": "Una boccata d'aria fresca",
+    "text": "La tua linea è salita fino all'acqua bassa, dove arriva la luce. Nell'angolo lontano vivono dei suoi lontani cugini, i [cianobatteri](cyanobacteria): in innumerevoli generazioni, qualche errore di copia fortunato ha permesso loro di vivere di luce e acqua. Quello che buttano via è [ossigeno](oxygen), la foschia chiara che si spande dai loro tappeti verdi. Qui nessuno l'ha mai incontrato, ed è un veleno: brucia il cibo delle cellule.\n\nNuota come prima: tieni premuto per andare dritto, lascia per fare una capriola. Porta la tua famiglia lontano dai tappeti, alla sorgente calda nell'angolo opposto: lì c'è cibo, e l'ossigeno arriva per ultimo. Ma i virus amano la folla: mangia, dividiti e tieniti largo. Alcune cellule hanno borchie verdi, che le proteggono dall'ossigeno, e le passano alle figlie. Quando la tua cellula muore, scegli uno dei suoi discendenti, cerchiati d'oro, e la famiglia continua.",
+    "goal": "Obiettivo: 10 della tua famiglia vivi allo scadere dei 3 minuti."
+  },
+  "complete": {
+    "title": "Un po' di respiro",
+    "text": "L'ossigeno è arrivato in ogni angolo, e la tua famiglia è ancora qui. Nessuno ha imparato a sopportarlo: alcune cellule erano protette per caso, e quando l'acqua è cambiata sono rimaste loro. È successo a tutta la Terra circa 2,4 miliardi di anni fa. Molti che non sopportavano l'ossigeno vivono ancora dove non ce n'è, nel fango e nel nostro intestino. I cianobatteri e la tua famiglia hanno gli stessi antenati: e neanche loro hanno imparato nulla: a vivere di luce ci sono arrivati per caso, un errore di copia alla volta. Il veleno di oggi l'hanno fatto degli esseri viventi, e domani qualcuno lo respirerà. Il capitolo 8 è completo."
+  },
+  "goal": "Obiettivo: 10 della tua famiglia vivi allo scadere del tempo.",
+  "progress": "La tua famiglia: {{count}} su {{goal}} · tempo rimasto {{time}}",
+  "gameOver": {
+    "title": "Senza fiato",
+    "text": "L'ossigeno è arrivato in ogni angolo, e della tua famiglia restano in troppo pochi. Lascia presto la foschia per l'acqua scura, mangia e dividiti lì, e continua con i tuoi discendenti, meglio ancora se hanno borchie verdi. Puoi ricominciare il capitolo."
+  },
+  "hint": "L'ossigeno arriva dall'alto a destra: vai alla sorgente calda, in basso a sinistra. Ma sta' alla larga dalla calca: lì i virus si diffondono",
+  "candidate": "scorta {{store}}% · {{swimmer}} · borchie verdi: {{shield}} su 6",
+  "death": {
+    "oxygen": "L'ossigeno ha bruciato il cibo della tua cellula più in fretta di quanto riuscisse a mangiare, ed è scoppiata.",
+    "family": "La tua famiglia continua, {{descendants}} in vita, cerchiati d'oro: scegline uno. Le borchie verdi proteggono dall'ossigeno.",
+    "alone": "Della sua famiglia non resta nessuno: scegli una cellula qualsiasi, e comincia da capo. Le borchie verdi proteggono dall'ossigeno."
+  },
+  "observatory": {
+    "title": "I tratti della tua linea",
+    "tolerance": {
+      "name": "Protezione dall'ossigeno",
+      "high": "6 borchie: l'ossigeno non fa nulla",
+      "low": "nessuna: l'ossigeno brucia il cibo"
+    }
+  },
+  "legend": {
+    "mat": "Fili verdi, in alto a destra: [cianobatteri](cyanobacteria). Non toccano le cellule: tutto l'ossigeno viene da loro",
+    "oxygen": "Foschia chiara e bollicine: [ossigeno](oxygen). Brucia il cibo delle cellule, che quindi lo evitano",
+    "shield": "Borchie verdi: protezione dall'ossigeno, fino a 6. Le figlie la ereditano, ogni tanto con un errore",
+    "burning": "Un bordo chiaro: l'ossigeno sta bruciando il cibo di questa cellula; più è acceso, più in fretta",
+    "source": "La sorgente calda, in basso a sinistra: rilascia mattoni, i puntini colorati. L'ossigeno ci arriva per ultimo, e le cellule ci si affollano",
+    "infected": "Una cellula che trema: un virus è entrato, e la farà scoppiare. Il suo allarme avverte le altre, che si allontanano"
+  },
+  "places": {
+    "mats": "cianobatteri, che rilasciano ossigeno",
+    "source": "sorgente calda: cibo, e l'ultima acqua pulita"
+  }
+}

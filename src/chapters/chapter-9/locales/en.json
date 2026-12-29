@@ -1,0 +1,33 @@
+{
+  "intro": {
+    "title": "Room to let",
+    "text": "The [oxygen](oxygen) is everywhere now, and there is nowhere left to hide. It burns your family's food, and there is little food to begin with. But some small bacteria, the orange ones, do well here: they breathe oxygen, and what they leak, [hydrogen](hydrogen), is food for your cells.\n\nSwim as before: hold to go straight, let go to tumble. Keep close to the orange bacteria and live on their leftovers. Now and then, by pure chance, one you touch ends up inside your cell and goes on living there: a lodger. Lodgers breathe the oxygen for your cell, and the poison turns into food. They copy themselves, and when the cell divides each goes to one daughter or the other, by the toss of a coin. When your cell dies, choose another of the family.",
+    "goal": "Goal: 10 cells of your family with a lodger inside."
+  },
+  "complete": {
+    "title": "Full house",
+    "text": "Two lines of life have become one. Nobody planned it: one bacterium happened to end up inside another cell, and together they did better than either alone. Those lodgers are the [mitochondria](mitochondrion), and they are in almost every cell of every animal, plant and mushroom, you included. Yesterday's poison is the air you are breathing.\n\nThe others didn't lose. Free bacteria, with nobody inside, are still most of the living things on Earth. Chapter 9 is complete."
+  },
+  "goal": "Goal: 10 cells with a lodger inside.",
+  "progress": "Cells with a lodger: {{count}} of {{goal}} · alive: {{alive}}",
+  "hint": "Keep close to the orange bacteria: they leak food, and one may end up inside your cell",
+  "candidate": "store {{store}}% · {{swimmer}} · lodgers: {{lodgers}}",
+  "death": {
+    "oxygen": "The oxygen burned your cell's food faster than it could eat, and it burst: it had no lodger to breathe it.",
+    "family": "Your family goes on, {{descendants}} alive: choose one of them, best of all one with orange lodgers inside.",
+    "alone": "Choose the cell to carry on with."
+  },
+  "observatory": {
+    "lodgers": {
+      "name": "Lodgers in each cell",
+      "high": "4: oxygen is food",
+      "low": "none: oxygen is poison"
+    }
+  },
+  "legend": {
+    "partner": "An orange bean: a bacterium that breathes oxygen. It leaks hydrogen, food for your cells; one that touches a cell may end up inside",
+    "lodger": "A cell with lodgers, the future [mitochondria](mitochondrion): they turn oxygen into food, and each goes to one daughter or the other when it divides",
+    "oxygen": "Pale haze and bubbles: [oxygen](oxygen), everywhere by now. It burns the food of a cell with no lodger",
+    "burning": "A pale rim: oxygen is burning this cell's food; the brighter, the faster"
+  }
+}

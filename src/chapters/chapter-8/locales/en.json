@@ -1,0 +1,44 @@
+{
+  "intro": {
+    "title": "A breath of fresh air",
+    "text": "Your line has drifted up into shallow water, where there is light. In the far corner live its distant cousins, [cyanobacteria](cyanobacteria): over countless generations a few lucky copying errors let them live on light and water. What they throw away is [oxygen](oxygen), the pale haze spreading from their green mats. Nobody here has ever met it, and it is a poison: it burns up a cell's food.\n\nSwim as before: hold to go straight, let go to tumble. Lead your family away from the mats, to the hot source in the opposite corner: there is food there, and the oxygen arrives last. But viruses love a crowd: eat, divide and spread out. Some cells have green studs, which protect them from oxygen, and pass them on to their daughters. When your cell dies, choose one of its descendants, ringed in gold, and the family goes on.",
+    "goal": "Goal: 10 of your family alive when 3 minutes are up."
+  },
+  "complete": {
+    "title": "Breathing room",
+    "text": "The oxygen has reached every corner, and your family is still here. Nobody learned to stand it: some cells happened to be protected, and when the water changed they were the ones left. It happened to the whole Earth about 2.4 billion years ago. Many that couldn't stand oxygen still live where there is none, in mud and in our own gut. The cyanobacteria and your family share the same ancestors, and they learned nothing either: living on light came to them by chance, one copying error at a time. Today's poison was made by living things, and tomorrow somebody will breathe it. Chapter 8 is complete."
+  },
+  "goal": "Goal: 10 of your family alive when the time is up.",
+  "progress": "Your family: {{count}} of {{goal}} · time left {{time}}",
+  "gameOver": {
+    "title": "Out of breath",
+    "text": "The oxygen has reached every corner, and too few of your family are left. Leave the haze early for the dark water, eat and divide there, and carry on with your own descendants, best of all those with green studs. You can start the chapter again."
+  },
+  "hint": "The oxygen comes from the top right: head for the hot source, bottom left. But keep out of the thick of the crowd: viruses spread there",
+  "candidate": "store {{store}}% · {{swimmer}} · green studs: {{shield}} of 6",
+  "death": {
+    "oxygen": "The oxygen burned your cell's food faster than it could eat, and it burst.",
+    "family": "Your family goes on, {{descendants}} alive, ringed in gold: choose one of them. Green studs protect from oxygen.",
+    "alone": "None of its family is left: choose any cell, and start a new one. Green studs protect from oxygen."
+  },
+  "observatory": {
+    "title": "Your line's traits",
+    "tolerance": {
+      "name": "Protection from oxygen",
+      "high": "6 studs: oxygen does nothing",
+      "low": "none: oxygen burns its food"
+    }
+  },
+  "legend": {
+    "mat": "Green threads, top right: [cyanobacteria](cyanobacteria). They don't touch the cells: all the oxygen comes from them",
+    "oxygen": "Pale haze and bubbles: [oxygen](oxygen). It burns the cells' food, so they turn away from it",
+    "shield": "Green studs: protection from oxygen, up to 6. Daughters inherit it, now and then with a mistake",
+    "burning": "A pale rim: oxygen is burning this cell's food; the brighter, the faster",
+    "source": "The hot source, bottom left: it gives off bricks, the coloured dots. The oxygen gets there last, so cells crowd round it",
+    "infected": "A trembling cell: a virus got in, and will burst it. Its distress warns the others, who keep away"
+  },
+  "places": {
+    "mats": "cyanobacteria, giving off oxygen",
+    "source": "hot source: food, and the last clean water"
+  }
+}

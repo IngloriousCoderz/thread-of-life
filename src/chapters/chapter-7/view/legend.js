@@ -2,11 +2,13 @@ import { additively, drawGlow } from "@inglorious/renderer-2d/crowds/glow.js"
 import { addTo } from "@inglorious/utils/data-structures/pool.js"
 import { createRng } from "@inglorious/utils/math/rng.js"
 
-import { drawLegend as drawPanel } from "../../../view/legend.js"
-import { theme } from "../../../view/theme.js"
+import { drawLegend as drawPanel, swatch } from "../../../view/legend.js"
+import { theme, withAlpha } from "../../../view/theme.js"
 import { addRandomCell, createCells } from "../sim/cells.js"
 import { createFood, HYDROGEN } from "../sim/food.js"
 import { drawCell, drawFood, drawHand, drawPhage } from "./cells-view.js"
+import { drawMat } from "./oxygen.js"
+import { drawBean } from "./partners.js"
 
 /**
  * Chapter 7's soup in the legend (`view/legend.js`): your cell and its ring, a cell
@@ -19,6 +21,7 @@ import { drawCell, drawFood, drawHand, drawPhage } from "./cells-view.js"
 const SCALE = 0.85 // a cell fills the eyepiece, its flagellum trailing out of it
 const SAMPLE_SEED = 7
 const FLAGELLUM = 4 // the sample cells' length, of 6
+const SHIELD = 3 // the shielded sample's studs, of 6
 const FORWARD = 5 // the sample cell sits this far ahead, so its flagellum shows
 const FED = 0.7
 const HUNGRY = 0.05
@@ -40,14 +43,36 @@ const ENTRIES = [
   { key: "infected", draw: sample(infected) },
 ]
 
+// chapter 8's: its own first, then those of chapter 7's a player most needs again
+const OXYGEN_ENTRIES = [
+  { key: "oxygen", draw: hazy },
+  { key: "mat", draw: sample(mat) },
+  { key: "burning", draw: sample(burning) },
+  { key: "shield", draw: sample(shielded) },
+  { key: "infected", draw: sample(infected) },
+  { key: "source", draw: swatch({ heat: 0.6 }, { source: true }) },
+].map((entry) => ({ ...entry, key: `chapter-8.legend.${entry.key}` }))
+const KEPT = ["you", "hydrogen"]
+
+// chapter 9's, then the studs of chapter 8
+const PARTNER_ENTRIES = [
+  { key: "chapter-9.legend.partner", draw: sample(partner) },
+  { key: "chapter-9.legend.lodger", draw: sample(lodging) },
+  { key: "chapter-9.legend.oxygen", draw: hazy },
+  { key: "chapter-9.legend.burning", draw: sample(burning) },
+  { key: "chapter-8.legend.shield", draw: sample(shielded) },
+]
+
 export function drawLegend(ctx, soup, pointer) {
   drawPanel(
     ctx,
     soup,
-    ENTRIES.map((entry) => ({
-      ...entry,
-      key: `chapter-7.legend.${entry.key}`,
-    })),
+    [
+      ...(soup.partners ? PARTNER_ENTRIES : soup.oxygen ? OXYGEN_ENTRIES : []),
+      ...ENTRIES.filter(({ key }) => !soup.oxygen || KEPT.includes(key)).map(
+        (entry) => ({ ...entry, key: `chapter-7.legend.${entry.key}` }),
+      ),
+    ],
     pointer,
   )
 }
@@ -96,6 +121,47 @@ function smelling(ctx, params) {
       SCENT.opacity,
     ),
   )
+  drawCell(ctx, soup, 0, false)
+}
+
+/** Water hazy with oxygen, thinning to the right. */
+function hazy(ctx, x, y, height, params) {
+  swatch({})(ctx, x, y, height, params)
+  const haze = ctx.createLinearGradient(x - height / 2, 0, x + height / 2, 0)
+  haze.addColorStop(0, withAlpha(theme.drop.oxygen, 0.6))
+  haze.addColorStop(1, withAlpha(theme.drop.oxygen, 0))
+  ctx.fillStyle = haze
+  ctx.fillRect(x - height, y - height, 2 * height, 3 * height)
+}
+
+/** A bit of mat. */
+function mat(ctx) {
+  drawMat(ctx, { x: 0, z: 0, radius: 16 })
+}
+
+/** A cell the oxygen is burning: the pale rim. */
+function burning(ctx, params) {
+  const soup = cellSoup(params, { x: 0, store: FED })
+  soup.cells.sting[0] = 1
+  drawCell(ctx, soup, 0, false)
+}
+
+/** A partner, out in the water. */
+function partner(ctx, params) {
+  drawBean(ctx, 0, 0, 0.4, params.partnerRadius * 2)
+}
+
+/** A cell with two lodgers. */
+function lodging(ctx, params) {
+  const soup = cellSoup(params, { x: 0, store: FED })
+  soup.cells.lodgers[0] = 2
+  drawCell(ctx, soup, 0, false)
+}
+
+/** A cell with some protection from oxygen. */
+function shielded(ctx, params) {
+  const soup = cellSoup(params, { x: 0, store: FED })
+  soup.cells.tolerance[0] = SHIELD
   drawCell(ctx, soup, 0, false)
 }
 

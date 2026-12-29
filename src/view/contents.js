@@ -1,7 +1,6 @@
 import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
 
 import { t } from "../i18n.js"
-import { wrap } from "./cover.js"
 import { drawGutter } from "./desk.js"
 import { drawBush, drawPage } from "./page.js"
 import { fontOf, theme, withAlpha } from "./theme.js"
@@ -51,7 +50,6 @@ const CHART = {
 }
 const BACK_SIZE = [150, 32]
 const ENTRY_SIZE = 15
-const NAME_LINE = 20
 const STATION = 6
 
 /** The distance between entries: closer when there are more than fit at the usual one. */
@@ -243,24 +241,27 @@ function drawEntry(ctx, { number, label, done, hovered, size }) {
   ctx.textAlign = "right"
   ctx.fillText(`${number}`, left + 32, baseline)
   ctx.textAlign = "left"
-  // a long name runs on to a second line, as in a printed book, the leaders after it
-  const lines = wrap(ctx, t(label), width - 88)
-  lines.forEach((line, index) =>
-    ctx.fillText(line, left + 42, baseline + index * NAME_LINE),
-  )
-  const last = baseline + (lines.length - 1) * NAME_LINE
-  const end = left + 42 + ctx.measureText(lines.at(-1)).width + 6
+  // a long name is set a little smaller, so every chapter keeps to its line
+  const name = t(label)
+  const room = width - 88
+  const wide = ctx.measureText(name).width
+  if (wide > room) {
+    const weight = hovered ? 600 : undefined
+    ctx.font = fontOf("text", (ENTRY_SIZE * room) / wide, { weight })
+  }
+  ctx.fillText(name, left + 42, baseline)
+  const end = left + 42 + ctx.measureText(name).width + 6
   ctx.fillStyle = withAlpha(page.ink, 0.45)
   for (let dot = end; dot < right - 22; dot += 6) {
-    ctx.fillRect(dot, last - 2, 1.2, 1.2)
+    ctx.fillRect(dot, baseline - 2, 1.2, 1.2)
   }
   if (done) {
     ctx.strokeStyle = desk.book?.tooling ?? page.sepia
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.moveTo(right - 14, last - 6)
-    ctx.lineTo(right - 9, last - 1)
-    ctx.lineTo(right, last - 12)
+    ctx.moveTo(right - 14, baseline - 6)
+    ctx.lineTo(right - 9, baseline - 1)
+    ctx.lineTo(right, baseline - 12)
     ctx.stroke()
   }
   if (hovered) {

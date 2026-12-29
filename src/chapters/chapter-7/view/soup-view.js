@@ -7,6 +7,7 @@ import { drawGutter } from "../../../view/desk.js"
 import { openingOf, spotlightOf } from "../../../view/spotlight.js"
 import { fontOf, theme, withAlpha } from "../../../view/theme.js"
 import {
+  drawBrush,
   drawStats,
   drawWorld,
   PAGE,
@@ -31,6 +32,14 @@ import {
   drawObservatory,
   recordTraits,
 } from "./observatory.js"
+import { createHaze, drawOxygen, drawPlaceNames, matsShot } from "./oxygen.js"
+import {
+  drawArrivals,
+  drawLeak,
+  drawPartners,
+  lodgersShot,
+  partnersShot,
+} from "./partners.js"
 import { drawFamily, pullBackShot } from "./pull-back.js"
 
 /**
@@ -39,7 +48,7 @@ import { drawFamily, pullBackShot } from "./pull-back.js"
  * cell's store. When the cell dies: its burst, close up, then the whole tank, a few
  * words on what happened, and every cell's store, the player's descendants ringed in
  * gold, to choose the next. Before the title card, its opening (`flagellum.js`): the
- * player's cell growing its flagellum, the hand's ring closing in round it. At the
+ * hand leaving the water for the player's cell, which grows its flagellum. At the
  * goal, its spotlight (`pull-back.js`): the camera pulling back from the player's
  * cell to the family this life made, each of them lit in gold in turn. It reads the soup and never changes it.
  */
@@ -69,20 +78,27 @@ const SWIMMERS = [
   { name: "fast", upTo: 6 },
 ]
 
+// the openings and spotlights drawn here, by kind: chapters 7, 8 and 9's
+const OPENINGS = {
+  flagellum: flagellumShot,
+  mats: matsShot,
+  partners: partnersShot,
+}
+const SPOTLIGHTS = { pullBack: pullBackShot, lodgers: lodgersShot }
+
 let view
 
 export function renderSoup(entity, ctx, api) {
   const { soup: real } = entity
   if (!real) return
   const started = performance.now()
-  const opening = openingOf(api)?.kind === "flagellum" ? openingOf(api) : null
-  const spotlight =
-    spotlightOf(api)?.kind === "pullBack" ? spotlightOf(api) : null
+  const opening = OPENINGS[openingOf(api)?.kind] ? openingOf(api) : null
+  const spotlight = SPOTLIGHTS[spotlightOf(api)?.kind] ? spotlightOf(api) : null
   const cutscene = opening || spotlight
   const shot = opening
-    ? flagellumShot(real, opening)
+    ? OPENINGS[opening.kind](real, opening)
     : spotlight
-      ? pullBackShot(real, spotlight)
+      ? SPOTLIGHTS[spotlight.kind](real, spotlight)
       : null
   const soup = shot ? shot.shown : real
   const brush = cutscene
@@ -106,16 +122,33 @@ export function renderSoup(entity, ctx, api) {
     drawGutter(ctx, { params: PAGE })
     ctx.restore()
   })
+  if (soup.oxygen) {
+    view.haze ??= createHaze(soup.grid)
+    const time =
+      soup.tick / soup.params.ticksPerSecond + (cutscene ? cutscene.time : 0)
+    drawOxygen(ctx, soup, view.haze, {
+      time,
+      ticks,
+      glow: shot?.glow,
+      light: shot?.light,
+      divided: shot?.divided,
+      grown: shot?.grown,
+      bubbling: shot?.bubbling,
+    })
+  }
   // the life, in the tank's units with z upwards
   ctx.scale(1, -1)
   drawFood(ctx, soup)
   const player = soup.state === PLAYING ? indexOf(soup, soup.player) : -1
   drawScents(ctx, soup, player)
+  if (soup.partners) drawPartners(ctx, soup)
+  if (shot?.leak) drawLeak(ctx, soup, shot)
   for (let index = 0; index < soup.cells.count; index++) {
     drawCell(ctx, soup, index, index === player)
   }
   drawDivisions(ctx, soup)
   drawBursts(ctx, soup)
+  if (soup.partners) drawArrivals(ctx, soup)
   drawPhages(ctx, soup)
   const pointer = brush.pointer && throughCamera(soup, brush.pointer)
   const under =
@@ -125,9 +158,18 @@ export function renderSoup(entity, ctx, api) {
   if (player >= 0 && (!shot || shot.ring)) {
     drawHand(ctx, soup, player, brush.dragging, shot?.ring)
   }
-  if (soup.state === CHOOSING) drawCandidates(ctx, soup, under)
-  if (spotlight) drawFamily(ctx, soup, shot)
+  if (soup.state === CHOOSING && !cutscene) drawCandidates(ctx, soup, under)
+  if (shot?.family) drawFamily(ctx, soup, shot)
   ctx.restore()
+  if (shot?.stroke) {
+    // the hand still in the water, over the whole tank
+    const [x, y] = onPage({ ...soup, camera }, shot.stroke.x, shot.stroke.z)
+    drawBrush(ctx, soup, [x, 0, -y], true, view.trail)
+  } else view.trail.length = 0
+  // the opening on the mats names them once they have grown; the family's spotlight needs no names
+  if (soup.oxygen && !spotlight && !entity.legend && shot?.bubbling !== 0) {
+    drawPlaceNames(ctx, soup, zoom, (x, z) => onPage({ ...soup, camera }, x, z))
+  }
   if (cutscene) return
 
   // the words make way for a panel; the tip goes over them
@@ -135,7 +177,7 @@ export function renderSoup(entity, ctx, api) {
   if (!panelOpen && soup.state === CHOOSING) drawDeathWords(ctx, soup)
   else if (!panelOpen && player >= 0) drawHint(ctx, soup)
   if (under >= 0) drawCandidateTip(ctx, soup, under)
-  if (entity.observatory) drawObservatory(ctx, view.traits)
+  if (entity.observatory) drawObservatory(ctx, view.traits, soup)
   if (entity.legend) drawLegend(ctx, soup, brush.pointer)
   if (brush.pointer && !showsSystemCursor(api)) {
     drawPointer(ctx, brush.pointer, brush.dragging)
@@ -175,14 +217,37 @@ export function onPage({ camera, params }, x, z) {
   ]
 }
 
+/** The chapter this soup is of, for its texts: 7, 8 with oxygen, 9 with partners too. */
+function chapterOf({ oxygen, partners }) {
+  return partners ? "chapter-9" : oxygen ? "chapter-8" : "chapter-7"
+}
+
 /** What to do, at the bottom, through the first life. */
 function drawHint(ctx, soup) {
-  if (soup.lives <= HINT_LIVES) drawWords(ctx, [t("chapter-7.hint")], false)
+  if (soup.lives <= HINT_LIVES) {
+    drawWords(ctx, [t(`${chapterOf(soup)}.hint`)], false)
+  }
 }
 
 /** What happened, said plainly: dying is how things go, not a mistake; or that the player let the cell go. */
-function drawDeathWords(ctx, { death }) {
+function drawDeathWords(ctx, soup) {
+  const { death, oxygen } = soup
+  const own = chapterOf(soup)
   const { cause, divisions, descendants } = death
+  if (oxygen) {
+    const chapter = cause === "oxygen" ? own : "chapter-7"
+    drawWords(
+      ctx,
+      [
+        t(`${chapter}.death.${cause}`),
+        descendants > 0
+          ? t(`${own}.death.family`, { descendants })
+          : t(`${own}.death.alone`),
+      ],
+      true,
+    )
+    return
+  }
   const lines = [t(`chapter-7.death.${cause}`)]
   if (divisions > 0) {
     lines.push(t("chapter-7.death.divided", { count: divisions, descendants }))
@@ -238,7 +303,9 @@ function drawCandidateTip(ctx, soup, index) {
   ctx.shadowColor = theme.drop.waterEdge
   ctx.shadowBlur = 4
   ctx.fillText(
-    t("chapter-7.candidate", {
+    t(`${chapterOf(soup)}.candidate`, {
+      lodgers: cells.lodgers[index],
+      shield: cells.tolerance[index],
       store,
       swimmer: t(`chapter-7.swimmer.${swimmerOf(cells.flagellum[index])}`),
     }),

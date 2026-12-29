@@ -36,6 +36,8 @@ const LANGUAGES = {
   "chapter-1-it": "it",
   "chapter-6-it": "it",
   "chapter-7-it": "it",
+  "chapter-8-legend-it": "it",
+  "chapter-9-it": "it",
   "legend-it": "it",
   "legend-1-it": "it",
 }
@@ -57,6 +59,10 @@ const CHAPTER_2 = [
   "chapter-3-opening",
   "chapter-5-opening",
   "chapter-7-opening",
+  "chapter-8",
+  "chapter-8-legend-it",
+  "chapter-9",
+  "chapter-9-it",
   "spotlights",
 ]
 // Chapter 1's scenarios, with bricks.
@@ -112,6 +118,10 @@ const ON_CARD = [
   "chapter-3-opening",
   "chapter-5-opening",
   "chapter-7-opening",
+  "chapter-8",
+  "chapter-8-legend-it",
+  "chapter-9",
+  "chapter-9-it",
   "chapter-3",
   "chapter-3-it",
   "chapter-4",
@@ -393,12 +403,141 @@ const SCENARIOS = {
   // Chapter 7's: the player's cell growing its flagellum, the ring closing in.
   "chapter-7-opening": (context) =>
     playOpening(context, 6, "chapter-7-opening", [
-      ["bare", 600],
-      ["growing", 1200],
-      ["beating", 1400],
-      ["ring", 1200],
-      ["pulling-back", 1000],
+      ["stirring", 900],
+      ["on-the-cell", 1200],
+      ["bare", 1200],
+      ["growing", 900],
+      ["beating", 1300],
+      ["ring", 900],
+      ["pulling-back", 700],
     ]),
+  // Chapter 8's opening, on the mats; its title card; a while in; choosing the next
+  // cell; the legend and the observatory; its closing card.
+  "chapter-8-legend-it": legendOf8,
+  async "chapter-9"(context) {
+    const { page, shoot } = context
+    await playOpening(context, 8, "chapter-9", [
+      ["tank", 500],
+      ["feeding", 3200],
+      ["back", 3000],
+    ])
+    await page.waitForTimeout(300)
+    await shoot("chapter-9-card")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(600)
+    await shoot("chapter-9-start")
+    // a lodger for the player's cell, just in, and a family with some
+    await page.evaluate(() => {
+      const { soup } = window.engine._store.getEntity("soup")
+      const { cells } = soup
+      for (let index = 0; index < cells.count; index++) {
+        cells.lodgers[index] = 1 + (index % 4)
+        cells.store[index] = 0.9
+      }
+      cells.lodgedAt.fill(soup.tick, 0, cells.count)
+    })
+    await page.waitForTimeout(400)
+    await shoot("chapter-9-lodger")
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(200)
+    await shoot("chapter-9-legend")
+    await page.keyboard.press("KeyL")
+    await page.keyboard.press("KeyO")
+    await page.waitForTimeout(200)
+    await shoot("chapter-9-observatory")
+    await page.keyboard.press("KeyO")
+    // to the goal: the spotlight on a division
+    await page.keyboard.press("ArrowRight")
+    await page.waitForFunction(
+      () => window.engine._store.getEntity("game").state === "spotlight",
+    )
+    await page.waitForTimeout(2400)
+    await shoot("chapter-9-one-cell")
+    await page.waitForTimeout(1500)
+    await shoot("chapter-9-splitting")
+    await page.waitForTimeout(1500)
+    await shoot("chapter-9-two-cells")
+    await page.waitForFunction(
+      () => window.engine._store.getEntity("game").state === "complete",
+    )
+    await page.waitForTimeout(400)
+    await shoot("chapter-9-complete")
+    // nine chapters in the list
+    await page.evaluate(() => {
+      const store = window.engine._store
+      store.notify("menuOpen")
+      store.notify("chaptersOpen")
+    })
+    await page.waitForTimeout(400)
+    await shoot("chapter-9-chapters")
+  },
+  async "chapter-9-it"(context) {
+    const { page, shoot } = context
+    await playOpening(context, 8, "chapter-9-it", [])
+    for (const label of ["card", "start"]) {
+      await page.waitForTimeout(600)
+      if (label === "card") await page.keyboard.press("Space") // skips the opening
+      await page.waitForTimeout(400)
+      await shoot(`chapter-9-it-${label}`)
+      await page.keyboard.press("Space")
+    }
+    await page.evaluate(() => {
+      const store = window.engine._store
+      store.notify("menuOpen")
+      store.notify("chaptersOpen")
+    })
+    await page.waitForTimeout(400)
+    await shoot("chapter-9-it-chapters")
+  },
+  async "chapter-8"(context) {
+    const { page, shoot } = context
+    await playOpening(context, 7, "chapter-8", [
+      ["light", 2300],
+      ["dividing", 900],
+      ["thread", 1700],
+      ["growing", 1700],
+      ["mats", 1800],
+      ["spreading", 2300],
+      ["closing-in", 1000],
+    ])
+    await page.waitForTimeout(300)
+    await shoot("chapter-8-card")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(1000)
+    await shoot("chapter-8-start")
+    for (let press = 0; press < 3; press++)
+      await page.keyboard.press("ArrowRight")
+    await page.waitForFunction(
+      () => window.engine._store.getEntity("soup").soup.tick > 2400,
+    )
+    await shoot("chapter-8-choosing")
+    // the cell nearest the source taken over: its name and the bubbles close up
+    for (let press = 0; press < 3; press++)
+      await page.keyboard.press("ArrowLeft")
+    const [x, z] = await page.evaluate(() => {
+      const { cells, params } = window.engine._store.getEntity("soup").soup
+      const [vent] = params.sources
+      const away = (index) =>
+        Math.hypot(cells.x[index] - vent.x, cells.z[index] - vent.z)
+      let near = 0
+      for (let index = 1; index < cells.count; index++)
+        if (away(index) < away(near)) near = index
+      return [cells.x[near], cells.z[near]]
+    })
+    await page.mouse.click(...context.at(x, z))
+    await page.waitForTimeout(1500)
+    await shoot("chapter-8-source")
+    await page.keyboard.press("KeyL")
+    await page.waitForTimeout(200)
+    await shoot("chapter-8-legend")
+    await page.keyboard.press("KeyL")
+    await page.keyboard.press("KeyO")
+    await page.waitForTimeout(200)
+    await shoot("chapter-8-observatory")
+    await page.keyboard.press("KeyO")
+    await reachGoal(page)
+    await shoot("chapter-8-complete")
+  },
   // Chapter 6's opening, a protocell's replicators linking into the founder's
   // chromosome; its title card; its cells a few seconds in; at 16× a minute or so
   // later, crowding the source; a drag carrying some out; paused, the tip over a
@@ -1463,6 +1602,21 @@ export default {
  * Plays chapter `number`'s opening (counting from 0) from the chapters' list,
  * shooting `name-label` after each wait in `moments`, then waits for its title card.
  */
+/** Chapter 8's legend, the longest texts of all in Italian. */
+async function legendOf8(context) {
+  const { page, shoot, name } = context
+  await playOpening(context, 7, name, [])
+  // skips the opening, then begins
+  for (let press = 0; press < 2; press++) {
+    await page.waitForTimeout(500)
+    await page.keyboard.press("Space")
+  }
+  await page.waitForTimeout(500)
+  await page.keyboard.press("KeyL")
+  await page.waitForTimeout(200)
+  await shoot(name)
+}
+
 /** The goal reached by hand: past the spotlight, if any, to the closing card. */
 async function reachGoal(page) {
   await page.evaluate(() => window.engine._store.notify("chapterComplete"))

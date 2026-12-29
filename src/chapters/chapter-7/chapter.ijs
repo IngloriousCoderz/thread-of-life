@@ -13,8 +13,8 @@ import { renderSoup } from "./view/soup-view.js"
  * hunger or of a virus. When it does, the player picks the cell to carry on with.
  * See docs/cell-phase-technical-design.md, Chapter 7.
  *
- * Its `opening` shows the player's cell growing its flagellum
- * (`view/flagellum.js`), its `spotlight` the camera pulling back from it to the
+ * Its `opening` shows the hand leaving the water for the player's cell, which grows
+ * its flagellum (`view/flagellum.js`), its `spotlight` the camera pulling back from it to the
  * family this life made, lit in gold one by one (`view/pull-back.js`). Its soup is its own (`sim/`); the player steers it with `handOf`, the
  * brush's hold and presses, rather than with strokes. Nothing is lost while any cell
  * lives. The player may let their cell go (C or the button) to choose another,

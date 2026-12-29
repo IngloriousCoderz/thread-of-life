@@ -10,8 +10,11 @@ import {
   copyGenome,
   flagellumOf,
   GENOME_LENGTH,
+  toleranceOf,
   writeGenome,
 } from "./genome.js"
+import { oxygenAt, oxygenBurn } from "./oxygen.js"
+import { breathOf, shareLodgers } from "./partners.js"
 import { addPhage } from "./phages.js"
 
 /**
@@ -34,6 +37,7 @@ export const DYING = "dying"
 export const CHOOSING = "choosing"
 const NO_BITE = -1e9
 const NOBODY = -1
+const LOOK_AHEAD = 25 // how far ahead a cell compares the oxygen: two grid cells
 
 export function createCells(capacity, tasteMemory) {
   return createPool(capacity, {
@@ -45,6 +49,7 @@ export function createCells(capacity, tasteMemory) {
     vz: Float64Array,
     heading: Float64Array,
     flagellum: Uint8Array, // 0 to 6, read from the genome at birth
+    tolerance: Uint8Array, // of oxygen, 0 to 6, read as the flagellum is
     genome: { type: Uint8Array, stride: GENOME_LENGTH },
     store: Float64Array,
     running: Uint8Array,
@@ -54,6 +59,9 @@ export function createCells(capacity, tasteMemory) {
     beat: Float64Array, // how hard it beats, from limp (0) to running (1)
     tasted: { type: Float32Array, stride: tasteMemory }, // food around, tick by tick
     better: Float64Array, // how much richer than `tasteMemory` ticks ago
+    sting: Float64Array, // how much oxygen has hurt it lately, 0 to 1 (chapter 8)
+    lodgers: Uint8Array, // partners living inside (chapter 9)
+    lodgedAt: { type: Int32Array, fill: NO_BITE }, // the tick one got in
     lastBite: { type: Int32Array, fill: NO_BITE },
     infected: Int32Array, // ticks until a virus bursts it, 0 if none
     infectedAt: Float64Array, // where it got in, as an angle from the heading
@@ -83,8 +91,15 @@ export function addCell(soup, x, z, rng, write) {
   cells.heading[index] = rng.random() * Math.PI * 2
   cells.phase[index] = rng.random() * Math.PI * 2
   write(cells.genome, index * GENOME_LENGTH)
-  cells.flagellum[index] = flagellumOf(cells.genome, index * GENOME_LENGTH)
+  readTraits(cells, index)
   return index
+}
+
+/** What a cell's genome makes of it. */
+function readTraits(cells, index) {
+  const offset = index * GENOME_LENGTH
+  cells.flagellum[index] = flagellumOf(cells.genome, offset)
+  cells.tolerance[index] = toleranceOf(cells.genome, offset)
 }
 
 /** A cell with a random genome and a flagellum `length` long. */
@@ -107,15 +122,32 @@ export function playerIndex(soup) {
   return soup.state === PLAYING ? indexOf(soup, soup.player) : -1
 }
 
-/** The player takes over a cell: a new life, whose goal is to divide before it ends. */
+/**
+ * The player takes over a cell: a new life, whose goal is to divide before it ends.
+ * Where a family is the goal (`familyGoal`, chapter 8), one of the last cell's
+ * descendants carries the same family on.
+ */
 export function possess(soup, index) {
   const { cells } = soup
   soup.player = cells.id[index]
   soup.lives += 1
-  soup.life = { id: soup.lives, divisions: 0 }
+  const heir =
+    soup.params.familyGoal > 0 &&
+    soup.life !== null &&
+    cells.kin[index] === soup.life.id
+  soup.life = { id: heir ? soup.life.id : soup.lives, divisions: 0 }
   cells.kin[index] = soup.life.id
   soup.state = PLAYING
   soup.stateTicks = 0
+}
+
+/** The cells descended from the player's this life, theirs among them. */
+export function familySize({ cells, life }) {
+  let size = 0
+  for (let index = 0; index < cells.count; index++) {
+    if (cells.kin[index] === life?.id) size++
+  }
+  return size
 }
 
 /** The live cell nearest `x, z`, if one is near enough to be pressed, else -1. */
@@ -199,14 +231,17 @@ function steerPlayer({ cells, params }, index, run, rng) {
 /**
  * Any other cell is a plain bacterium: it runs, tumbling less while food around rises
  * and more while it falls; in food it tumbles often, so it keeps turning within the
- * patch rather than running out of it (area-restricted search).
+ * patch rather than running out of it (area-restricted search). Danger ahead comes
+ * before food (`headsForDanger`): it turns as when food falls.
  */
-function steerOther({ cells, params, tick }, index, rng) {
+function steerOther(soup, index, rng) {
+  const { cells, params, tick } = soup
   cells.running[index] =
     cells.flagellum[index] > 0 && cells.twist[index] === 0 ? 1 : 0
   const better = cells.better[index]
-  const chance =
-    tick - cells.lastBite[index] < params.inFood
+  const chance = headsForDanger(soup, index)
+    ? params.tumbleFalling
+    : tick - cells.lastBite[index] < params.inFood
       ? params.tumbleInFood
       : better > 0.1
         ? params.tumbleRising
@@ -214,6 +249,34 @@ function steerOther({ cells, params, tick }, index, rng) {
           ? params.tumbleFalling
           : params.tumbleAnyway
   if (rng.random() < chance) tumble(cells, index, params, rng)
+}
+
+/**
+ * Whether a cell heads for danger: more oxygen than here, once what is here hurts it
+ * (`oxygenFelt`, less with tolerance); or an infected cell near (`distressRadius`),
+ * which gives off a signal of distress that others keep away from. Viruses themselves
+ * it cannot sense.
+ */
+function headsForDanger(soup, index) {
+  const { cells, oxygen, params } = soup
+  const x = cells.x[index]
+  const z = cells.z[index]
+  const alongX = Math.cos(cells.heading[index])
+  const alongZ = Math.sin(cells.heading[index])
+  if (oxygen && cells.sting[index] > params.oxygenFelt) {
+    const aheadX = clamp(x + alongX * LOOK_AHEAD, 0, params.width - 1)
+    const aheadZ = clamp(z + alongZ * LOOK_AHEAD, 0, params.depth - 1)
+    if (oxygenAt(soup, aheadX, aheadZ) > oxygenAt(soup, x, z)) return true
+  }
+  if (!params.distressRadius) return false
+  for (let other = 0; other < cells.count; other++) {
+    if (!cells.infected[other] || other === index) continue
+    const dx = cells.x[other] - x
+    const dz = cells.z[other] - z
+    if (Math.hypot(dx, dz) > params.distressRadius) continue
+    if (dx * alongX + dz * alongZ > 0) return true
+  }
+  return false
 }
 
 function tumble(cells, index, { tumbleMean }, rng) {
@@ -300,11 +363,17 @@ function live(soup, index, rng) {
   } else if (cells.store[index] >= 1 && ready(soup, index)) {
     divide(soup, index, rng)
   }
-  cells.store[index] -= params.upkeep
+  const burn = oxygenBurn(soup, index)
+  const sting = burn / params.oxygenHarm
+  cells.sting[index] += (sting - cells.sting[index]) / params.tasteMemory
+  cells.store[index] += breathOf(soup, index) - params.upkeep - burn
   if (cells.running[index]) {
     cells.store[index] -= (params.swimCost * cells.flagellum[index]) / 6
   }
-  if (cells.store[index] <= 0) die(soup, index, "starved", rng)
+  if (cells.store[index] <= 0) {
+    // what cost it most: living, or the oxygen
+    die(soup, index, burn > params.upkeep ? "oxygen" : "starved", rng)
+  }
 }
 
 /** It bursts, and what it was made of goes back to the water: food for others. */
@@ -399,6 +468,8 @@ function divide(soup, index, rng) {
   cells.vx[twin] = cells.vx[index]
   cells.vz[twin] = cells.vz[index]
   cells.kin[twin] = cells.kin[index]
+  cells.sting[twin] = cells.sting[index]
+  shareLodgers(soup, index, twin, rng)
   cells.x[index] -= dx
   cells.z[index] -= dz
   cells.bornAt[index] = soup.tick
@@ -407,7 +478,7 @@ function divide(soup, index, rng) {
   cells.splitAngle[twin] = side
   // the cell itself is the other daughter: its genome is copied too
   copyGenome(cells.genome, parent, parent, params.mutation, rng)
-  cells.flagellum[index] = flagellumOf(cells.genome, parent)
+  readTraits(cells, index)
   if (!players) return
   soup.life.divisions += 1
   if (soup.life.divisions >= params.divisionGoal) soup.goalReached = true
